@@ -9,11 +9,15 @@ use App\Models\HopAudit;
 use App\Models\IpBan;
 use App\Models\Link;
 use App\Models\LinkClick;
-use App\Models\SeoSetting;
 use App\Models\User;
 use App\Support\HopSignature;
+use App\Support\ServerErrorAlert;
 use Hop\Bio\Models\BioPage;
 use Hop\Safety\Models\DomainBlacklist;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
@@ -68,6 +72,28 @@ class HopContentApiTest extends TestCase
         $this->signed('GET', '/api/hop/content?type=link&limit=1')->assertOk()->assertJsonPath('page.next', (string) Link::where('slug', 'guest1')->first()->id);
     }
 
+    public function test_health_and_statistics_belong_to_links_not_accounts(): void
+    {
+        Process::fake(['*' => Process::result(output: 'link-version')]);
+        User::factory()->count(3)->create();
+        Link::create(['slug' => 'stats-live', 'target_url' => 'https://example.com/', 'status' => 'active']);
+        Link::create(['slug' => 'stats-off', 'target_url' => 'https://example.com/', 'status' => 'inactive']);
+        $this->signed('GET', '/api/hop/health')->assertOk()->assertJsonPath('data.app', 'linkhop')->assertJsonPath('data.version', 'link-version');
+        $response = $this->signed('GET', '/api/hop/stats')->assertOk()->assertJsonPath('data.kpi.links', 2)->assertJsonPath('data.kpi.links_live', 1);
+        $this->assertArrayNotHasKey('users', $response->json('data.kpi'));
+        $this->getJson('/api/hop/stats')->assertNotFound();
+        $this->getJson('/api/hop/health')->assertNotFound();
+    }
+
+    public function test_statistics_honour_bounded_date_ranges(): void
+    {
+        $response = $this->signed('GET', '/api/hop/stats?since=2026-01-01&until=2026-01-03')->assertOk();
+        $this->assertSame([['2026-01-01', 0], ['2026-01-02', 0], ['2026-01-03', 0]], $response->json('data.series.clicks'));
+        $this->signed('GET', '/api/hop/stats?since=2026-01-03&until=2026-01-01')->assertStatus(422);
+        $this->signed('GET', '/api/hop/stats?since=2020-01-01&until=2026-01-01')->assertStatus(422);
+        $this->signed('GET', '/api/hop/stats?since=invalid')->assertStatus(422);
+    }
+
     public function test_link_actions_and_owner_protection(): void
     {
         $u = User::factory()->create();
@@ -90,6 +116,22 @@ class HopContentApiTest extends TestCase
         $this->signed('GET', '/api/hop/content/link/'.$link->id)->assertStatus(404);
         $this->assertSame(4, HopAudit::where('target_type', 'link')->count()); // disable, enable, transfer, delete; refused actions are not audited
         $this->assertSame('7', HopAudit::first()->actor);
+    }
+
+    public function test_moderation_classification_updates_public_gate_and_manifest(): void
+    {
+        $link = Link::create(['slug' => 'moderated', 'target_url' => 'https://example.com', 'user_id' => User::factory()->create()->id]);
+        $actions = $this->signed('GET', '/api/hop/manifest')->assertOk()->json('data.content_types.0.actions');
+        foreach (['mark_sensitive' => 'sensitive', 'mark_nsfw' => 'adult', 'unmark_nsfw' => 'none'] as $action => $warning) {
+            $this->assertContains($action, $actions);
+            $this->act('link', $link->id, $action)->assertOk()->assertJsonPath('data.content_warning', $warning);
+            $response = $this->get('/l/moderated');
+            if ($warning === 'none') {
+                $response->assertRedirect('https://example.com');
+            } else {
+                $response->assertOk()->assertSee($warning === 'adult' ? 'Age Verification Required' : 'Sensitive Content Warning');
+            }
+        }
     }
 
     public function test_bio_actions(): void
@@ -121,6 +163,72 @@ class HopContentApiTest extends TestCase
         $this->signed('GET', '/api/hop/reports?status=closed')->assertOk()->assertJsonPath('page.total', 2);
     }
 
+    public function test_a_bio_page_report_is_not_in_the_link_queue_the_link_detail_or_the_open_count(): void
+    {
+        $u = User::factory()->create();
+        $link = Link::create(['slug' => 'same', 'target_url' => 'https://example.com/a', 'user_id' => $u->id]);
+        $about = AbuseReport::create(['slug' => 'same', 'url' => 'https://hel.ink/same', 'reason' => 'phishing link', 'status' => 'open']);
+        $bio = AbuseReport::create(['slug' => 'same', 'url' => 'https://hel.ink/b/same', 'reason' => 'bad bio page', 'status' => 'open', 'source' => 'biohop']);
+        $this->assertSame('linkhop', $about->fresh()->source, 'a report made through LinkHop is a LinkHop report without anyone setting it');
+
+        $ids = fn ($res) => collect($res->json('data'))->where('kind', 'report')->pluck('id')->all();
+        $this->assertSame([(string) $about->id], $ids($this->signed('GET', '/api/hop/reports')->assertOk()));
+        $this->assertSame([(string) $about->id], $ids($this->signed('GET', '/api/hop/reports?status=open')->assertOk()));
+        $this->signed('GET', '/api/hop/stats')->assertOk()->assertJsonPath('data.kpi.open_reports', 1);
+        $detail = $this->signed('GET', '/api/hop/content/link/'.$link->id)->assertOk();
+        $this->assertSame([(string) $about->id], collect($detail->json('data.reports'))->pluck('id')->all());
+
+        $this->signed('POST', "/api/hop/reports/report/{$about->id}/actions", ['action' => 'close'])->assertOk();
+        $this->signed('GET', '/api/hop/stats')->assertOk()->assertJsonPath('data.kpi.open_reports', 0);
+        $this->assertSame([(string) $about->id], $ids($this->signed('GET', '/api/hop/reports?status=closed')->assertOk()));
+        $this->assertSame('open', $bio->fresh()->status, 'LinkHop never touches the status of a bio page report');
+    }
+
+    public function test_a_bio_page_report_cannot_be_acted_on_through_the_link_queue(): void
+    {
+        $bio = AbuseReport::create(['slug' => 'page', 'url' => 'https://hel.ink/b/page', 'reason' => 'bad bio page', 'status' => 'open', 'source' => 'biohop']);
+        $about = AbuseReport::create(['slug' => 'page', 'url' => 'https://hel.ink/page', 'reason' => 'bad link', 'status' => 'open']);
+
+        foreach (['investigate', 'close', 'reopen', 'dismiss', 'resolve'] as $action) {
+            $this->signed('POST', "/api/hop/reports/report/{$bio->id}/actions", ['action' => $action])->assertNotFound()->assertJsonPath('error', 'not_found');
+        }
+        $this->assertSame('open', $bio->fresh()->status, 'the bio page report is untouched');
+        $this->assertSame(0, HopAudit::count(), 'and nothing is audited as if it had been handled');
+
+        $this->signed('POST', "/api/hop/reports/report/{$about->id}/actions", ['action' => 'investigate'])->assertOk()->assertJsonPath('data.status', 'investigating');
+    }
+
+    public function test_the_report_queue_still_works_before_the_source_migration_has_run(): void
+    {
+        $r = AbuseReport::create(['slug' => 'spam', 'url' => 'https://hel.ink/spam', 'reason' => 'phishing', 'status' => 'open']);
+        Schema::table('abuse_reports', function (Blueprint $table) {
+            $table->dropIndex(['source']);
+            $table->dropColumn('source');
+        });
+
+        $this->assertSame([(string) $r->id], collect($this->signed('GET', '/api/hop/reports')->assertOk()->json('data'))->pluck('id')->all());
+        $this->signed('GET', '/api/hop/stats')->assertOk()->assertJsonPath('data.kpi.open_reports', 1);
+        $this->signed('GET', '/api/hop/content?type=link')->assertOk();
+    }
+
+    public function test_unban_and_a_changed_ban_take_effect_on_the_next_request(): void
+    {
+        $visit = fn () => $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.50'])->get('/l/nobody-here');
+
+        $this->signed('POST', '/api/hop/x/ip/actions', ['action' => 'ban', 'params' => ['ip' => '203.0.113.50', 'reason' => 'spam']])->assertOk();
+        $visit()->assertForbidden(); // the ban is now cached for the middleware
+        $this->signed('POST', '/api/hop/x/ip/actions', ['action' => 'unban', 'params' => ['ip' => '203.0.113.50']])->assertOk();
+        $this->assertNotSame(403, $visit()->getStatusCode(), 'an unbanned address is let in at once, not when the cache expires');
+
+        $this->signed('POST', '/api/hop/x/ip/actions', ['action' => 'ban', 'params' => ['ip' => '203.0.113.50']])->assertOk();
+        $visit()->assertForbidden();
+        // lifting it by id forgets the cached ban as well
+        $id = IpBan::where('ip_address', '203.0.113.50')->value('id');
+        $this->signed('POST', '/api/hop/x/ip/actions', ['action' => 'unban', 'params' => ['id' => $id]])->assertOk();
+        $this->assertNotSame(403, $visit()->getStatusCode());
+        $this->assertSame('ip-ban:203.0.113.50', IpBan::cacheKey('203.0.113.50'));
+    }
+
     public function test_ip_and_domain_extensions(): void
     {
         $this->signed('POST', '/api/hop/x/ip/actions', ['action' => 'ban', 'params' => ['ip' => '203.0.113.9', 'reason' => 'spam']])->assertOk();
@@ -140,12 +248,26 @@ class HopContentApiTest extends TestCase
     {
         $res = $this->signed('GET', '/api/hop/settings')->assertOk();
         $keys = collect($res->json('data'))->pluck('key')->all();
-        $this->assertContains('seo.site_title', $keys);
         $this->assertContains('abuse.threshold_disable', $keys);
-        $this->signed('PUT', '/api/hop/settings', ['seo.site_title' => 'LinkHop test', 'abuse.threshold_disable' => 5])->assertOk();
-        $this->assertSame('LinkHop test', SeoSetting::first()->site_title);
+        $this->assertContains(ServerErrorAlert::SETTING, $keys);
+        $this->assertSame([], array_values(array_filter($keys, fn ($k) => str_starts_with($k, 'seo.'))), 'the retired seo.* settings are not offered');
+        $manifest = collect($this->signed('GET', '/api/hop/manifest')->assertOk()->json('data.settings_schema'))->pluck('key')->all();
+        $this->assertSame([ServerErrorAlert::SETTING], $manifest);
+        $this->signed('PUT', '/api/hop/settings', ['abuse.threshold_disable' => 5, ServerErrorAlert::SETTING => 'owner@example.test'])->assertOk();
         $this->assertSame(60, config('safety.thresholds.disable'), 'read-only keys are ignored');
+        $this->assertSame('owner@example.test', ServerErrorAlert::stored());
         $this->signed('PUT', '/api/hop/settings', ['nothing' => 1])->assertStatus(422);
+    }
+
+    public function test_an_older_imperium_that_still_sends_seo_keys_gets_no_error_and_nothing_is_stored(): void
+    {
+        // Only retired keys: answered like a save with nothing to change.
+        $res = $this->signed('PUT', '/api/hop/settings', ['seo.site_title' => 'LinkHop test', 'seo.logo' => 'x'])->assertOk();
+        $this->assertTrue($res->json('ok'));
+        // Mixed with the address: the address is saved, the retired keys are dropped.
+        $this->signed('PUT', '/api/hop/settings', ['seo.site_title' => 'LinkHop test', ServerErrorAlert::SETTING => 'ops@example.test'])->assertOk();
+        $this->assertSame('ops@example.test', ServerErrorAlert::stored());
+        $this->assertSame(0, DB::table('seo_settings')->count(), 'no row is written for the retired keys');
     }
 
     public function test_needs_admin_client(): void
@@ -170,7 +292,7 @@ class HopContentApiTest extends TestCase
         LinkClick::create(['link_id' => $l1->id, 'country' => 'US', 'country_name' => 'United States', 'referer' => 'https://twitter.com', 'clicked_at' => now()->subHours(5)]);
 
         // Manifest should expose analytics extension
-        $this->signed('GET', '/api/hop/manifest')->assertOk()->assertJsonPath('data.extensions', ['ip', 'domains', 'queue', 'analytics']);
+        $this->signed('GET', '/api/hop/manifest')->assertOk()->assertJsonPath('data.extensions', ['ip', 'domains', 'queue', 'analytics', 'guest_digest']);
 
         $res = $this->signed('GET', '/api/hop/x/analytics');
         $res->assertOk()

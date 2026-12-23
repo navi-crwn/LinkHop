@@ -5,6 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Link;
 use App\Services\LinkService;
+use App\Services\PinnedFetch;
+use App\Services\QuotaService;
+use App\Support\EncryptedNoteLink;
+use App\Support\LinkRouting;
 use GuzzleHttp\Client;
 use Hop\Bio\Contracts\ShortlinkCreator;
 use Hop\Safety\LinkSafety;
@@ -19,7 +23,7 @@ class LinkController extends Controller
         if (! $user) {
             return response()->json([], 200);
         }
-        $query = trim((string) $request->get('query', ''));
+        $query = trim($this->textInput($request, 'query'));
         $links = Link::query()
             ->where('user_id', $user->id)
             ->when($query !== '', function ($q) use ($query) {
@@ -45,7 +49,7 @@ class LinkController extends Controller
         return response()->json($result);
     }
 
-    public function shorten(Request $request, LinkService $linkService)
+    public function shorten(Request $request, LinkService $linkService, QuotaService $quotas)
     {
         $user = $request->user();
         if (! $user) {
@@ -60,18 +64,21 @@ class LinkController extends Controller
         if ($reason = app(LinkSafety::class)->rejectionReason($url, (string) ($data['title'] ?? ''))) {
             return response()->json(['message' => $reason, 'errors' => ['url' => [$reason]]], 422);
         }
-        // Use LinkService to create a shortlink for the user
-        $link = $linkService->createShortlink(
+        // Use LinkService to create a shortlink for the user (within the account's limits, checked with the insert)
+        $link = $quotas->createWithinLimits($user->id, fn () => $linkService->createShortlink(
             $user,
             $url,
             $data['title'] ?? 'Bio Link',
             (bool) ($data['is_public'] ?? false)
-        );
+        ));
+        if (! $link) {
+            return response()->json(['message' => 'Link quota exceeded.'], 429);
+        }
 
         return response()->json([
             'id' => $link->id,
-            'title' => $link->title,
-            'url' => $link->url,
+            'title' => $link->custom_title,
+            'url' => $link->target_url,
             'short_url' => $link->short_url,
         ], 201);
     }
@@ -104,25 +111,22 @@ class LinkController extends Controller
         return response()->json($link, $link['reused'] ? 200 : 201);
     }
 
+    /** The same reading of a typed destination as the web forms (LinkRouting::address): "example.com:8080/x" is a host and a port, not a scheme. */
     private function normalizeUrl(string $url): string
     {
-        $url = trim($url);
-        if (! preg_match('/^[a-z][a-z0-9+.\-]*:/i', $url)) {
-            $url = 'https://'.ltrim($url, '/');
-        }
-
-        return $url;
+        return LinkRouting::address($url);
     }
 
     public function fetchTitle(Request $request)
     {
         $request->validate(['url' => 'required|url']);
-        $url = $request->input('url');
+        // no fragment on the way out: it is not part of a request, and for an encrypted note it is the key
+        $url = (string) EncryptedNoteLink::withoutFragment($request->input('url'));
         if (! app(UrlGuard::class)->isSafe($url)) {
             return response()->json(['title' => null], 422);
         }
         try {
-            $client = new Client(['timeout' => 5, 'verify' => true, 'allow_redirects' => false]);
+            $client = new Client(['timeout' => 5, 'curl' => PinnedFetch::curl($url), 'verify' => true, 'allow_redirects' => false]);
             $response = $client->get($url, [
                 'headers' => [
                     'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',

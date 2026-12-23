@@ -1,170 +1,220 @@
 # Changelog
 
-All notable changes to LinkHop (hel.ink) will be documented in this file.
+All notable changes to LinkHop (hel.ink) are written here in plain language, newest first: what changed, where you
+see it, what it means for you, and why. The page https://link.hel.ink/changelog is built from this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### LinkHop becomes a HOP ID consumer (Fase C, 28 October 2026)
-The accounts moved to the hub (`navi-crwn/HEL.ink`, hel.ink + hub.hel.ink); LinkHop keeps the links. Nothing changes for production until the family cutover (`APP_URL` decides the host).
-- **Sign-in through the hub.** `/login` starts the hub's SSO (`hop/auth`: `/auth/sso`, `/auth/sso/callback`, `/auth/sso/logout`); a verified ticket signs the same user in from the shared `users` table (`Auth::loginUsingId`). `/logout` ends the session here and goes on to the hub, which ends it in the other apps. Protected pages use the `hop.auth` middleware. A suspended account (`users.status`) is signed out and sent to the hub's notice
-- **Removed:** registration, password sign-in and reset, Google sign-in, email verification, two-factor, Turnstile on auth forms, onboarding, the profile and security pages, account export and deletion, API token creation, the SSO issuer for PixelHop/NoteHop (`/sso/{app}`, `/api/pixelhop/*`, `/api/apps/{app}/*`), the HOP ID profile and user-admin API (`/api/hop/profile*`, `/users*`, `/stats`, `/audit`, `/search`, `/health`), and the marketing pages, landing page, ToS and guest shortening form (all the hub's now). `/profile` and the Settings page point at the hub
-- **Hosts:** `APP_URL=https://link.hel.ink` is the dashboard and API, `PUBLIC_URL=https://hel.ink` the short links, old `/{slug}` redirect, `/b/*`, sitemap and QR codes. `/` on the dashboard host goes to the dashboard or the hub's sign-in. The sitemap lists only this app's public pages
-- **Shared packages** from GitHub (`navi-crwn/hop-auth`, `hop-ui`, `hop-safety`, `dev-main`): `hop/ui` draws the app switcher (pill in the top bar, "HOP apps" in the sidebar, from `config/hop.php`, a copy of the hub's); `hop/safety` replaces the local `LinkSafety`, `UrlGuard`, `SafeContent`, `DomainBlacklist`, `abuse:feeds` and `config/abuse.php` (now `config('safety')`); `hop/auth` validates API tokens
-- **API** stays at `/api/…` on this app: `POST /api/shorten` needs scope `link:create` (BioHop uses it), new `GET /api/links/{slug}` (`link:read`) and `DELETE /api/links/{slug}` (`link:delete`); a token without scopes keeps full access. Request and response documented in README, "API"
-- **Hub-to-app endpoints** signed with the shared SSO secret (`hub.signed`, `X-Hop-Timestamp` + `X-Hop-Signature`): `GET /internal/accounts/{id}/export` (links, folders, tags) and `DELETE /internal/accounts/{id}` (purge this app's rows and files; the hub deletes the user)
-- **Migrations:** the account tables (`users`, `login_histories`, `activity_logs`, `api_tokens`, `sessions`, `password_reset_tokens`, roles, username history) moved to `database/migrations-archive` and are not run any more; a new idempotent migration keeps the `apps` registry (Imperium's signed admin API) with LinkHop. Tests and the E2E server build the schema from the archive
-- **E2E:** the suite signs personas in through `POST /_e2e/login` (E2E_HOOKS only) instead of the login form; the guest states are the link checker and bio pages
-- Dropped dependencies: laravel/socialite, pragmarx/google2fa-laravel, propaganistas/laravel-disposable-email, laravel/breeze
+## [2.6.0] - 2026-11-16 - A Feedback link in the sidebar and the footer
 
-### Short links moved to hel.ink/l/{slug} (28 October 2026)
-hel.ink is becoming the home of several HOP apps (the hub, LinkHop, BioHop, PixelHop), so short links got their own path. This is the first step of that split, released on its own so the 30-day clock starts now.
-- **Short links** are `hel.ink/l/{slug}` (new route, GET and POST for link passwords). The dashboard, link lists, QR codes, `short_url` in the API, the HOP admin API and the account export show the new form; the slug inputs say `hel.ink/l/`
-- **The old form** `hel.ink/{slug}` answers with a 301 to `/l/{slug}` for a slug that is or was a link, and 404 otherwise, until `LEGACY_SLUG_UNTIL` (27 November 2026). After that date it is a 404 here too; at cutover the router stops forwarding it. The `hel.ink/{slug}` alias for bio pages is gone: bio pages are only at `hel.ink/b/{slug}`
-- **`PUBLIC_URL`** (default `APP_URL`) is where the public reaches short links and bio pages; `public_url()` and `public_host()` build every public URL (short links, QR codes, `og:url`, the sitemap, the API). `url()` and `route()` keep pointing at `APP_URL`, so the dashboard can move to `link.hel.ink` later without touching links
-- **Reserved slugs** no longer include every app route segment (there is no collision under `/l/`); `l`, `b` and `api` are always reserved, plus the configured words
-- **Notice to users:** a banner on the dashboard with the date, the page `/changes/short-links` explaining what to do, and `php artisan links:announce-migration` which queues an email to every account that owns links listing them in the new form (`--reminder` on day 23, `--dry-run`, `--user=`). The Terms of Service gain section 11A: the service is free, changes to it are announced on the dashboard beforehand and must be followed
-- **Session cookie** is `linkhop_session` (`SESSION_COOKIE`), so the HOP apps on `*.hel.ink` never share a cookie name
-- **Link in Bio is the `hop/bio` package** in `packages/bio` (Composer path repository, namespace `Hop\Bio`): controllers, models, policy, support classes, views (`bio::`), migrations, themes config and tests. It reaches the app only through four contracts bound in `AppServiceProvider` (`ShortlinkCreator`, `UrlSafety`, `GeoLookup`, `UserAgentParser`). `BIO_ENABLED=false` switches it off: no `/bio` or `/b/` routes, no bio menu or quota, and `abuse:scan`, `privacy:prune`, the account export, account deletion, the sitemap, the link checker and the HOP admin API work without the bio tables (CI runs the suite both ways). `BIO_SLUG_MIN_LENGTH` moved from `shortener` to `bio.slug_min_length`; the generic QR endpoint `/api/qr-generate` is `QrController` in the app
-- The link checker understands `hel.ink/l/slug`, the old form and the public host
-- The plan behind this: `docs-planning/PLAN-pemisahan-aplikasi.md`
+You can now tell us about a problem or an idea from inside LinkHop, without sending an email.
 
-### HOP ID
-- Content side of the HOP admin API for Imperium: `/api/hop/manifest`, `/content` (links, bio pages: list, detail, disable/enable/unpublish/publish/delete/transfer/rescan, owner's content protected), `/reports` (people's reports and scanner findings in one queue with investigate/close/confirm/restore), `/x/ip` (bans incl. expiry, watchlist), `/x/domains` (blacklist), `/x/queue` (worker heartbeat, backlog, last abuse scan), `/settings` (Site & SEO editable, .env facts read-only). Every change lands in `hop_audit`
-- **LinkHop** is the new name of this app; the domain stays hel.ink ("Hop Easy Link"). It is the account server ("HOP ID") of the HOP family: the sign-in and sign-up buttons say "Login with HOP" and "Join HOP", and the sign-in page says which app you are on your way to
-- **App registry.** The other HOP apps are rows in the new `apps` table instead of `PIXELHOP_*` / `NOTEHOP_*` keys: `/sso/{app}`, `/sso/{app}/google` and `/apps/{app}` work for any registered app, the sidebar lists them, and an app can be put in maintenance or switched off. `php artisan hop:bootstrap` moves the old keys over once (`/pixelhop` and `/notehop` redirect to `/apps/…`)
-- **Roles.** `owner`, `admin`, `moderator`, `support` and app-scoped `admin` (new `roles` table) replace the single `SUPERADMIN_EMAIL` check, which stays as a fallback so the owner is never locked out. Admin pages now also require the two-factor check when the admin has 2FA on
-- **One profile for every app.** Username (one rule everywhere: 3–30 lowercase letters, digits, dots, dashes, underscores; reserved names; a released name stays on hold 90 days), bio, website, location, a profile photo stored here, and "show my name and photo on what I share". New accounts get a username automatically; `hop:usernames` assigns one to existing accounts and can import the ones PixelHop and NoteHop already use (earliest claim wins)
-- **SSO ticket v2** carries the profile, roles, `profile_version`, `verified` and `mfa`; every v1 field is unchanged
-- **HOP App Protocol.** Signed server-to-server API for the apps and the Imperium control center: `GET /api/hop/profile/{id}`, `/api/hop/profiles`, `/api/hop/apps`, and `/api/apps/{app}/login|register` for an app's own forms (the old `/api/pixelhop/*` endpoints keep working for PixelHop 3.x). Secrets can be rotated with a grace period
-- **Admin API for Imperium.** Signed `/api/hop/*` endpoints for an app registered with the `admin_client` capability (anyone else gets `403 forbidden`): `GET /stats` (KPIs and 14-day signup/click series, cached a minute), `GET /users` (search, status and role filters, id cursor), `GET /users/{id}` ("User 360": profile, counts, sessions, logins, activity, roles, notes, recent links), `POST /users/{id}/actions` (`suspend`, `activate`, `revoke_sessions`, `revoke_tokens`, `set_roles`, `note`, `delete`; the owner can never be suspended or deleted and the last owner cannot be demoted), `GET /audit` (every action, with the `X-HOP-Actor` and the calling app, in the new `hop_audit` table), `GET /search` (users, links, bio pages) and `GET /health` (signed only). `GET /apps` also returns each app's secret to an admin client. Admin notes live in the new `hop_user_notes` table
-- **Imperium is a hidden app.** `hop:bootstrap` registers it from `IMPERIUM_URL` / `IMPERIUM_SSO_SECRET` with `apps.hidden` set, so it signs in through HOP ID and is allowed as a CSP form-action origin but never shows in the sidebar
-- **The built-in admin panel is retired.** Imperium takes over through the signed admin API: the `/admin/*` pages, their controllers and views are gone, `GET /admin` (and anything under it) sends an admin to `HOP_CONTROL_URL` or, when that is not set, shows a page saying where the panel went. Admins get the normal dashboard with a banner and one sidebar item (`HOP_CONTROL_NAME`, default "Control center") instead of the Admin menus. The scanner (`abuse:scan`), IP bans, the watchlist, the domain blacklist, SEO settings and `queue:heartbeat` keep working underneath; `/api/hop/search` now returns public URLs for links and bio pages and no URL for users
-- **Events.** Apps that declare the `events` capability are told about profile changes, status changes (suspend) and account deletion (`POST /hop/events`, signed, retried with backoff)
-- Sign-ins with Google and into the apps are now recorded in the login history like password sign-ins
-- Sign-in, sign-up, forgot- and reset-password forms: one full-width HOP button, the Cloudflare check as wide as the form, and the secondary links (forgot password, join, log in) as small text underneath; the header shows a HOP ID chip. Mails get a HOP ID header (dark band with the logo) and a footer naming every HOP app
-- Password reset speaks HOP ID: the mail (with the logo) says the new password works on every HOP app, the form shows the address the link is for without letting it be edited (the token was always bound to that address), and opening the link while signed in as another account signs that session out instead of bouncing to the dashboard
+### Added
 
-
-### Fixed
-- A short link or bio slug can no longer be the first part of an app route (`analytics`, `api-docs`, `goodbye`, `up`, ...): the route always won, so such a link never opened. The list is read from the router, so new routes are covered automatically; matching ignores case. Links that already have such a slug can still be edited
-- The example short link for the API reference is now `hel.ink/documentation`; `hel.ink/api-docs` is the app's API page for members. `ExampleBioSeeder` removes its old `api-docs` link only when the example owner still has it pointing at the docs
-- Logout no longer shows "419 Page Expired" when the page was left open past the session lifetime: the user is signed out anyway. Other forms with an expired token go back with their input (never passwords) and the message "Sesi habis, silakan coba lagi."; JSON requests still get a 419 JSON reply. Open tabs fetch a fresh token from `/csrf-token` when shown again
-- The inactivity logout now uses `SESSION_LIFETIME` (default 120 minutes) instead of a separate 60-minute setting, and actually fires (it compared times the wrong way round). `SESSION_INACTIVITY_LOGOUT` is gone
-- Admin bio page: text, divider, embed, FAQ and contact-card blocks no longer show as blank rows
-- Public bio pages: header, FAQ and contact-card text follows the theme color, so it stays readable on dark themes
+- **Dashboard, sidebar footer.** A new "Feedback" link sits right under "Help" and opens the HOP ID feedback form in a new tab, so what you were doing here stays open. Reason: you can reach us from any dashboard screen in one click.
+- **Public pages, footer.** The footer of the home page, Help, FAQ, Contact, About, Features, API, Status, Terms, Privacy, Changelog, the QR page and the link checker has the same "Feedback" link next to "Help". Reason: visitors who are not signed in can reach the form too. The pages that belong to a short link (the link that has ended, the link that was not found) do not get it, because they are the link owner's pages, not ours.
+- **Help and Contact pages.** One "Send feedback" link on each page opens the same form. Reason: these are the places where people look for a way to reach us.
+- **Privacy page.** One sentence says that the Feedback link opens a form on the HOP ID site, that LinkHop itself receives nothing from it, and points to the HOP ID privacy policy for what the form keeps and for how long. Reason: the form belongs to HOP ID, not to LinkHop, so its rules are written there.
+- **All nine languages.** The new words are translated into every language LinkHop offers. Reason: the link should read naturally for everyone.
 
 ### Changed
-- Tailwind CSS 3 → 4 (`@tailwindcss/vite`, CSS-first config in `resources/css/app.css`; `tailwind.config.js`, `postcss.config.js`, `autoprefixer` and `postcss` removed). The v3 look is kept: v3 border color, button cursor and `space-x/y` rule are put back, and the component classes keep their v3 order. `npm audit` is clean and CI now runs it in full. `scripts/ui-screenshots.mjs` compares the main pages before and after a styling change
-- `storage/framework/disposable_domains.json` (written by `disposable:update`) is git-ignored
-- README: why Cloudflare Email Obfuscation and Rocket Loader fill the CSP report log, and what to do about it
-- Guest links are deleted at 00:00 (in `GUEST_LINK_TIMEZONE`) after 14 full days in a row without a click, and after day 30 at most; the server `.env` can no longer stretch the idle limit past 14 days. `links:prune-guest` now runs at midnight
-- Home page: the Cloudflare security check sits to the right of the Shorten button on wide screens and only takes room when Cloudflare asks for a click
 
-### Added
-- `ExampleBioSeeder` builds the example bio page (`/b/hel`) and short links shown in the README and on the website
-- Slugs of deleted guest links stay blocked for 90 days (`RETIRED_SLUG_DAYS`) and show a "Link Expired" page (HTTP 410), so nobody can take over a link that is still shared somewhere
+- **Short link names.** "feedback" can no longer be chosen as the name of a new short link. Reason: that word is the address of the feedback form, and a short link with the same name would be confused with it. Links that already exist are not touched.
 
-### Security
-- `npm audit fix` (no `--force`): 21 advisories (2 critical) down to 7, all from Tailwind CSS 3 build tooling; axios 1.20, vite 7.3 and concurrently 9.2.5 within their ranges. CI now fails on critical npm advisories
-- Bio shortlink endpoints (`/api/bio/shorten`, `/api/shorten-web`) now enforce the domain blacklist, quota and rate limits
-- Bio blocks reject `javascript:`/`data:` URLs and blocked domains; public bio pages sanitize HTML/text blocks, custom CSS and background styles
-- Users can no longer edit or delete bio blocks that belong to another page (scoped route bindings)
-- Registration no longer derives a role from the email domain, rejects disposable emails and is rate limited per IP
-- Dependencies updated within their constraints (Laravel 12.70); `composer audit` is clean
+## [2.5.2] - 2026-11-16 - Reports about bio pages stay out of the link list
 
-### Added
-- Project website on GitHub Pages (`docs/`, English and Indonesian, light and dark) and an Indonesian README (`README.id.md`); README images are rendered from the website by `scripts/readme-images.mjs`
-- `abuse:scan` command, scheduled hourly (new/edited items) and nightly (full sweep + purge): blacklist, keyword categories (CSAM, gambling, phishing, scam, adult), risky URL traits and optional Google Safe Browsing / URLhaus lookups (`SAFE_BROWSING_KEY`, `URLHAUS_AUTH_KEY`)
-- Automated findings on the admin Abuse page with Confirm / Restore
-- `config/abuse.php` for patterns, weights and thresholds
+A report that a visitor sends about a bio page is no longer listed as if it were about a short link.
 
 ### Fixed
-- Bio editor: the URL field disappeared after once choosing "Select existing link"
-- Bio editor: the URL field was rewritten while typing
-- Bio editor: smooth drag & drop (no re-render or Sortable re-init per drop; SortableJS bundled instead of loaded twice from CDN)
-- Bio editor: visibility toggles in the block list were not saved
-- Bio editor: requests broke after renaming the page slug
-- Bio link clicks were never recorded (public links bypassed the click tracker); disabled blocks no longer redirect
-- Bio click tracking crashed (missing `jenssegers/agent` dependency)
-- Fresh installs failed on the early `2024_12_05` bio migrations
-- Login of `@superadmin.com` accounts errored on a non-existent route
+
+- **Report list in the HOP control center.** Visitors report a bio page with the report form on the bio site, and that report is saved in the same place as reports about short links. Until now it showed up in LinkHop's report list and was labelled as a short link, so the people handling reports saw the wrong kind of item. Every report now remembers which app it is about, and LinkHop's list, its count of open reports and the check that stops a reported guest link from being claimed only use reports about short links. Older reports whose address points to a bio page are sorted the same way once, as a best guess. Nothing is deleted. Bio pages get their own report list, with a button to switch the page off, in a later BioHop update.
+
+## [2.5.1] - 2026-11-16 - Public pages in your language
+
+Every public page now speaks the language you picked, and each one has a proper short summary in search results.
+
+### Fixed
+
+- **Pages in your language.** The About, FAQ, API, Features, Help, Contact, Terms and Privacy pages, and the link checker, now show their title, short summary and headings in the language you picked, in all nine languages. Before, some of them stayed in English even with the German or Indonesian address, and the link checker was English only. Fixed so that search engines and visitors get the language the address promises.
+- **Page summaries.** The short text that search results show under each LinkHop page is now written for every page, 70 to 155 characters long, in all nine languages. The FAQ and Changelog summaries were too short to be useful, and the Status page shared its summary with the home page.
+
+## [2.5.0] - 2026-11-14 - Announcements, Library and a lighter Analytics
+
+News from the HOP team now reaches you on the dashboard, the sidebar is tidier, and Analytics opens quickly even with thousands of links.
+
+### Added
+
+- **Dashboard announcement.** When the HOP team posts an announcement for LinkHop or for all of HOP, one card with its title and a short text shows on your dashboard, and the title opens the full message. Hide it and it stays away for a week; an urgent one cannot be hidden. If the announcement service cannot be reached, the dashboard simply shows no card and opens as fast as before. Asked for so that one message written once reaches every HOP app.
+
+- **Colour sets.** At the bottom of the dashboard sidebar you can now choose Classic, Mist or Sand. Mist and Sand change the accent colour and the soft background and card colours, in light and dark, and your choice is remembered in this browser and shared with the other HOP apps that offer it. Classic looks exactly as before, and public pages stay Classic. Asked for so that the whole HOP family can share one look.
+
+### Changed
+
+- **Sidebar menu.** The group that held My links, QR codes, Import CSV, Folders and Tags is now called Library, in all nine languages, because it holds more than links. The word Links is unchanged where it means links, such as the Analytics tab.
+- **Sidebar footer.** The small links at the bottom of the sidebar are now one list, a line each: Help, Terms, Privacy, Changelog, GitHub and Announcement, with "Part of Hop Easy Link" below. On a phone the list scrolls together with the menu. Asked for so that every HOP dashboard has the same footer.
+- **Analytics link list.** The list of links above the charts now loads the newest few and finds the rest as you type, instead of sending every link you own along with the page. With 5,000 links the page is about 85% smaller and opens faster; choosing a link works as before.
+
+### Fixed
+
+- **Analytics map.** Leaving the Analytics page while the world map was still loading no longer counts as a map error; a map that truly fails to load still says so. This was causing a false alarm in the nightly automatic checks.
 
 ### Removed
-- Unused legacy bio editor views and the `/test-modal` debug route
 
-## [2.0.0] - 2025-12-12
+- **Short links notice on the dashboard.** The fixed card about short links moving to the new address is gone from the dashboard; the same message can be posted as a HOP announcement, and the explanation page stays available.
+
+## [2.4.0] - 2026-11-14 - QR codes page and calmer analytics
+
+A new QR codes page inside the dashboard, and a tidier create dialog, analytics page and sidebar.
 
 ### Added
-- **Link in Bio** - Create beautiful bio pages at hel.ink/b/username
-  - 20+ themes with dark/light variants
-  - Background animations (rain, snow, stars, confetti, fireflies)
-  - Hover effects (glow, scale, tilt, shake)
-  - Entrance animations (fade, slide, pop, bounce)
-  - Attention animations (pulse, bounce, glow, shake, heartbeat)
-  - Custom fonts (Inter, Poppins, Roboto, Playfair, Space Grotesk, JetBrains Mono)
-  - Social media icons with multiple positions
-  - Block types: links, text, video embeds, Spotify, maps, countdowns, dividers
-  - Password protection for bio pages
-  - QR code generation for bio pages
-  - Analytics tracking (views, clicks, referrers, devices, countries)
-- **Brand Icons** - 150+ SVG brand icons from Simple Icons
-- **Animation System** - Full animation support for bio page elements
-- **Admin Bio Dashboard** - Monitor and manage all bio pages
+
+- **QR codes page.** The "QR codes" entry in the dashboard menu now opens a page inside the dashboard instead of the public tool. It lists the QR codes of your short links and the codes you keep yourself (Wi-Fi, contact card, link or text). Create QR makes a new one, Save keeps it, and each saved code can be viewed, downloaded as PNG or SVG, renamed or deleted. What a saved code carries, such as a Wi-Fi password, is stored encrypted and shown only to you, up to 50 codes per account. Asked for because the menu used to leave the dashboard and a made code could not be kept.
 
 ### Changed
-- Rebranded from "Hop Easy Link" to "HEL.ink"
-- Updated all marketing pages with casual professional tone
-- Improved README with collapsible sections
-- Cleaned up codebase (removed debug logs, redundant comments)
-- Updated footer and navigation branding
+
+- **Create dialog.** The Folder picker is now on the left, next to Tags, and the right side shows only the link preview, also for the QR and Deep link entries of the Create menu. Reported by a user: the folder belongs with the other fields you fill in.
+- **Analytics.** The list of links is as wide as its button instead of stretching across the page. On wide screens (1280 px and up) the chart sits beside the four key numbers and is taller. The smaller tabs under a tab (Countries, Domains, Devices, Links) now look smaller and sit right under their tab, and the main tabs wrap onto a second line on a phone instead of scrolling sideways. Reported by a user: the page looked stretched and the two rows of tabs looked alike.
+- **Sidebar.** "Part of Hop Easy Link" is now at the bottom of the sidebar on every dashboard page, no longer under the page content, where its place changed with the length of the page.
+- **Public pages when signed in.** On information pages, the changelog, the public QR tool and the link checker, the logo and the back link now take a signed-in person to the dashboard and say so; visitors still go to the front page.
+- **Public top bar on a phone.** The Sign up (or Dashboard) button now lives in the menu on small screens. In German and Russian the bar was wider than the screen and pushed the menu button out of sight.
 
 ### Fixed
-- Fixed broken brand icons in bio pages
-- Fixed "Explore Features" link pointing to non-existent route
-- Fixed emdash usage across marketing pages
-- Fixed inconsistent branding across error pages
+
+- **QR sheet in the create dialog.** Reset now only restores the colours and logo; it used to switch the QR code off as well. After the sheet closes, the keyboard focus returns to a control you can see.
+- **Confirm questions.** Questions such as "Delete this QR code?" did nothing when the family's own dialogs could not load and the browser's plain question was used instead; the action now goes ahead after you confirm.
 
 ### Security
-- Added Content Security Policy headers
-- Improved rate limiting on API endpoints
-- Enhanced abuse reporting system
 
-## [1.0.0] - 2025-11-18
+- **Framework update.** The web framework LinkHop runs on is updated to a version that closes a security advisory published on 2026-11-13, together with a few small packages it relies on. Nothing changes in how the site looks or works.
+
+### Removed
+
+- **Control center settings.** Eight site and search settings that never changed any page are no longer offered to the control center; an older control center that still sends them gets no error and nothing is stored.
+
+## [2.3.3] - 2026-11-14 - API rules and cookies
+
+### Fixed
+
+- **API alias rule.** A new link made through the token API takes an alias of 3 to 48 letters, numbers and hyphens, the same as the link form. Older links with an underscore stay readable and can still be deleted through the API.
+- **API link password.** A link password set through the token API must be at least six characters, the same as the link form (it used to accept four). The API page now states both rules.
+- **Language cookie and caches.** Pages now tell shared caches that they depend on the visitor's cookies, so a cache never keeps one visitor's language for another. Public images and files keep their own caching.
+- **First visit.** A visit without a language cookie no longer receives the one-time clean-up cookies; the clean-up runs on the first visit that carries a language cookie. A plain page is now free of preference cookies, like the bio pages.
+
+## [2.3.2] - 2026-11-13 - A calmer create dialog and analytics
+
+### Changed
+
+- **Create dialog.** A short core (destination, short link, tags) with the preview beside it, and every other option group in its own small sheet that opens from a button: campaign tags, QR code, social preview, schedule and limits, protection, open in the app, routing and split, WhatsApp rotator. A button that was filled in shows a short summary.
+- **Create button.** The top bar action is now "Create". The main button opens the dialog as before, and the arrow beside it offers Link, QR code and Deep link. On pages without the dialog these entries open the links page with the matching sheet.
+- **Analytics.** More compact, especially on a phone: one toolbar row (link picker, time range, and Location and Device together in one Filter menu), one card with the four key numbers, the chart, and one card with tabs for every breakdown.
+- **Languages.** About 150 texts of the create dialog and analytics that were English in every language are now translated in all nine languages.
+
+### Fixed
+
+- **Analytics chart and map.** The chart, the map and the country focus work again on the reworked page; a script error stopped the whole block from loading. Pages are now checked for this automatically.
+- **QR chip.** Opening the QR sheet no longer switches the QR on; a switch inside the sheet (or the Create menu entry) does, and it switches off again for the next link. The dialog and its sheets are solid surfaces instead of half see-through.
+- **Create dialog address.** The link that opens the dialog is read once, so the dialog no longer reopens after the page reloads for a new link. The campaign tag sheet no longer carries over the previous link's fields, the QR sheet keeps its buttons in view on a short window, and the WhatsApp rotator and app store sheets say why they are paused.
+- **Analytics texts.** The page has a hidden main heading again for screen readers, and "24h", "via proxy/VPN" and the empty list texts follow the reader's language.
+
+## [2.3.1] - 2026-11-12 - Analytics list, slugs and search engines
+
+### Fixed
+
+- **Analytics link list.** The open list of links was painted under the number cards; it now sits above them with a solid background, and Escape closes it and returns to its button.
+- **Create dialog.** On wide screens the preview column stays in view while the options scroll.
+- **Slug fields.** All forms now accept exactly what the server accepts: letters, digits and hyphens, 3 to 48. The dialog used to allow underscores and any length, so such links came back with an error.
+- **API deleting links.** A hub token with the "edit and delete short links" permission can delete a link through the API, and the docs page says so in nine languages.
+
+### Changed
+
+- **Search engines.** Every public page names its canonical address, its language versions and a picture for sharing, the same way the hub does, and the home page and QR page describe what they do in their titles.
+- **Theme and language.** The chosen theme and language are shared with the other HOP apps through cookies, so a choice made in one app holds in the others.
+
+## [2.3.0] - 2026-11-12 - WhatsApp rotator, claiming guest links and app store links
 
 ### Added
-- Initial release
-- URL shortening with custom slugs
-- Password protection for links
-- Link expiration with custom dates
-- Folder organization system
-- Tag-based categorization
-- QR code generation (PNG/SVG)
-- Click analytics with geographic data
-- Device and browser tracking
-- Referrer tracking
-- Admin dashboard
-- User management
-- IP ban system
-- Domain blacklist
-- Abuse reporting
-- Google OAuth integration
-- Two-factor authentication
-- API with token authentication
-- Cloudflare Turnstile integration
-- Email verification system
 
----
+- **WhatsApp rotator.** A link can hold up to 10 WhatsApp numbers, each with a weight and an optional prefilled message; every visit goes to one of them, in turn or by weight, so a team can share incoming chats. Accounts only.
+- **Claiming guest links.** After signing in, the browser that made guest links sees "You made N links before signing in" with a Claim button on the dashboard and My links. Claiming respects your active-link limit and says how many are left.
+- **App store link.** One short link that sends each system to its own app store: Google Play, the App Store, the Mac App Store or the Microsoft Store; everyone else goes to the destination.
 
-## Migration Notes
+### Changed
 
-### Upgrading to 2.0.0
-1. Run database migrations: `php artisan migrate`
-2. Clear caches: `php artisan optimize:clear`
-3. Rebuild assets: `npm run build`
-4. Update environment variables if needed
+- **Open in the app.** The list of known apps now comes from the shared safety package and is stricter: only secure (https) destinations are opened in an app, and the address must match the app's own name exactly. Everything else is a normal redirect, never an error.
+- **WhatsApp rotator counts.** Each number counts only the clicks from the time it was added.
 
-### New Environment Variables (2.0.0)
-No new required environment variables. Bio pages use existing database.
+## [2.2.0] - 2026-11-11 - QR page, PayHop and a family look
+
+### Added
+
+- **QR page.** A public page that makes QR codes in your browser: Wi-Fi, contact card, and link or text, with colours, shapes, a centre logo, scan advice, PNG and SVG download and a printable table card in nine languages. Nothing you type is sent to a server.
+- **QR codes link.** A "QR codes" link in the top bar and account menu, and a note on the link page: the code holds the short address, so a new destination keeps the printed code working.
+- **PayHop.** PayHop joins the family and is named on the FAQ, features and home pages in nine languages.
+- **Account check.** Switching accounts at the hub no longer leaves the old account here: pages that show the account confirm it with the hub every few minutes.
+- **Changelog page.** The changelog page can be rebuilt on each update.
+
+### Changed
+
+- **Family assets.** The family's shared pictures and 3D marks are updated, so the home page shows the new marks.
+- **Sitemap.** The sitemap lists only pages of the address that serves it.
+- **Error pages.** The public error pages use the family look in light and dark, and their texts were already in nine languages.
+- **Short link notice.** The page about the move to /l/ is now translated in nine languages.
+- **Reserved words.** Words used by other HOP apps, such as qr, wifi, pay and send, can no longer become a new short link; existing links keep working.
+- **Family row.** Every app shows "Part of Hop Easy Link" with the HOP ID mark at the start of its footer, the footer no longer has a language row, and signing out brings you back to this app.
+
+### Removed
+
+- **Unused pictures.** Screenshots and image files that nothing used.
+
+### Fixed
+
+- **Guest form.** The form on the home page has a tidier layout; the human check opens only when asked and no longer overlaps the rows below.
+- **Changelog page.** The page lists every release again.
+
+## [2.1.0] - 2026-11-10 - FileHop and guest link limits
+
+### Added
+
+- **FileHop.** FileHop joins the family and is named wherever LinkHop lists its sibling apps, in nine languages.
+- **Link picker for other apps.** Other HOP apps can list your links for you to pick from, with a token that allows reading links.
+- **Guest link limits.** Guest links are limited per hour and per rolling 24 hours, and many different visitors sending the same destination in a short time are held behind the warning page. Why: to stop abuse without bothering normal visitors.
+
+### Changed
+
+- **Controls.** Inputs, selects, buttons and search follow the family's control standard: one shape and height, comfortable touch targets on phones, and no motion for people who ask for less.
+
+### Fixed
+
+- **Phishing kit.** Links of a known account-takeover kit are now recognised and held for review, also on ordinary domains.
+
+## [2.0.0] - 2025-12-12 - Link in Bio
+
+### Added
+
+- **Link in Bio.** Bio pages at hel.ink/b/username with themes, animations, fonts, social icons, many block types, password protection, QR codes and analytics.
+- **Brand icons.** More than 150 brand icons for bio pages.
+- **Admin bio view.** Admins can monitor and manage all bio pages.
+
+### Changed
+
+- **Name.** The service is now called HEL.ink, and marketing pages and the footer were updated.
+
+### Fixed
+
+- **Pages.** Broken brand icons, a link to a missing page and inconsistent branding on error pages.
+
+### Security
+
+- **Protection.** Content security headers, stricter rate limits on the API and a better abuse reporting system.
+
+## [1.0.0] - 2025-11-18 - First release
+
+### Added
+
+- **Short links.** Custom slugs, password protection, expiry dates, folders and tags.
+- **QR codes and analytics.** QR codes as PNG or SVG, click analytics with country, device, browser and referrer.
+- **Accounts.** Sign-in with Google, two-factor authentication, email verification and an API with tokens.
+- **Admin and safety.** Admin dashboard, user management, IP bans, a domain blacklist, abuse reports and a human check on forms.

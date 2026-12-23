@@ -56,11 +56,19 @@ async function nav(page: Page, path: string) {
     // The bio editor asks before leaving with unsaved changes; a person confirms.
     // isVisible() looks only once (its timeout is ignored), so wait for either the
     // new page or the dialog, whichever comes first.
-    const arrived = page.waitForURL(u => u.pathname.endsWith(path), { waitUntil: 'domcontentloaded' });
+    const arrival = () => page.waitForURL(u => u.pathname.endsWith(path), { waitUntil: 'domcontentloaded' });
+    const arrived = arrival();
     const discard = page.getByRole('button', { name: 'Discard Changes' });
     const confirmed = discard.waitFor({ state: 'visible' }).then(() => discard.click()).catch(() => {});
-    await Promise.race([arrived, confirmed]);
-    await arrived;
+    await Promise.race([arrived, confirmed]).catch(() => {});
+    try {
+      await arrived;
+    } catch (e) {
+      // The editor replaces the click's navigation with its own after "Discard Changes"; the first one is
+      // then aborted (net::ERR_ABORTED, nightly pair-user-026), while a person still lands on the page.
+      if (!String(e).includes('ERR_ABORTED')) throw e;
+      if (!new URL(page.url()).pathname.endsWith(path)) await arrival();
+    }
   } else {
     await page.goto(path);
   }
@@ -141,17 +149,13 @@ export const ACTIONS: Action[] = [
     // Log out ends here and goes on to the hub (another host): the suite only follows the first hop.
     id: 'logout', from: 'any-user', to: 'guest_check',
     run: async ({ page }) => {
-      // The cookie banner sits on top of the sidebar's log out button; a person dismisses it first.
-      const decline = page.locator('button:has-text("Decline")').first();
-      if (await decline.isVisible().catch(() => false)) await decline.click();
-      let btn = page.locator('button[aria-label="Log out"]').first();
-      if (!(await btn.isVisible().catch(() => false))) {
-        // Public pages and the mobile layout have no visible log out button: use the dashboard's.
+      // The log out form lives in the account menu (a hidden field is enough: only its token is needed).
+      let form = page.locator('form[action$="/logout"]').first();
+      if (!(await form.count())) {
+        // Public pages have no account menu: use the dashboard's.
         await page.goto('/dashboard');
-        if (await decline.isVisible().catch(() => false)) await decline.click();
-        btn = page.locator('button[aria-label="Log out"]').first();
+        form = page.locator('form[action$="/logout"]').first();
       }
-      const form = btn.locator('xpath=ancestor::form[1]');
       const token = await form.locator('input[name=_token]').inputValue();
       // Submit the form through the request API: the browser would follow the redirect to the hub.
       const res = await page.request.post('/logout', { form: { _token: token }, maxRedirects: 0 });
@@ -171,7 +175,7 @@ export const ACTIONS: Action[] = [
   {
     id: 'modal_toggle_dropdowns', from: ['user_link_modal'], to: 'user_link_modal',
     run: async ({ page }) => {
-      await page.locator('button:has-text("No Tags Selected")').first().click();
+      await page.locator('button:has-text("No tags selected")').first().click();
       await page.locator('button:has(span[x-text*="folders.find"])').first().click();
       await page.locator('[x-data="linkCreationModal()"] input[x-model="formData.target_url"]').first().click();
     },
@@ -183,7 +187,7 @@ export const ACTIONS: Action[] = [
       memo.createdUrl = url;
       await page.locator('[x-data="linkCreationModal()"] input[x-model="formData.target_url"]').first().fill(url);
       await page.locator('[x-data="linkCreationModal()"] button[type=submit]').first().click();
-      await page.getByText('Link Created Successfully').first().waitFor({ timeout: 10000 });
+      await page.getByText('Link created').first().waitFor({ timeout: 10000 });
     },
   },
   {
@@ -230,10 +234,25 @@ export const ACTIONS: Action[] = [
     },
   },
 
+  // ---- settings ----
+  {
+    // The activity log shows each time in the reader's own zone once the script has run; a formatter that
+    // throws leaves the time empty (nightly pair-user-009). Every persona starts with one entry.
+    id: 'settings_activity_times', from: ['user_settings'], to: 'same',
+    run: async ({ page }) => {
+      await page.goto('/settings#activity');
+      const times = page.locator('time[datetime]');
+      await times.first().waitFor({ state: 'attached' }); // an empty time has no box: it never becomes visible
+      const texts = await times.allTextContents();
+      const empty = texts.filter(t => !t.trim()).length;
+      if (empty) throw new Error(`INVARIANT ${empty} of ${texts.length} activity times are empty`);
+    },
+  },
+
   // ---- folders / tags ----
-  { id: 'open_folder_modal', from: ['user_folders'], to: 'user_folder_modal', run: async ({ page }) => { await page.locator('button[data-call="openFolderModal"]').first().click(); await page.getByRole('heading', { name: 'Create New Folder' }).waitFor(); } },
+  { id: 'open_folder_modal', from: ['user_folders'], to: 'user_folder_modal', run: async ({ page }) => { await page.locator('button[data-call="openFolderModal"]').first().click(); await page.getByRole('heading', { name: 'Create new folder' }).waitFor(); } },
   { id: 'close_folder_modal', from: ['user_folder_modal'], to: 'user_folders', run: async ({ page }) => { await page.keyboard.press('Escape'); await page.waitForTimeout(400); } },
-  { id: 'open_tag_modal', from: ['user_tags'], to: 'user_tag_modal', run: async ({ page }) => { await page.locator('button[data-call="openTagModal"]').first().click(); await page.getByRole('heading', { name: 'Create New Tag' }).waitFor(); } },
+  { id: 'open_tag_modal', from: ['user_tags'], to: 'user_tag_modal', run: async ({ page }) => { await page.locator('button[data-call="openTagModal"]').first().click(); await page.getByRole('heading', { name: 'Create new tag' }).waitFor(); } },
   { id: 'close_tag_modal', from: ['user_tag_modal'], to: 'user_tags', run: async ({ page }) => { await page.keyboard.press('Escape'); await page.waitForTimeout(400); } },
 
   // ---- link in bio ----
@@ -314,7 +333,7 @@ export const ACTIONS: Action[] = [
   {
     id: 'editor_save', from: ['user_bio_editor'], to: 'user_bio_editor',
     run: async ({ page, memo }) => {
-      await page.getByRole('button', { name: 'Save Changes' }).first().click();
+      await page.getByRole('button', { name: 'Save changes' }).first().click();
       await page.waitForTimeout(2000);
       memo.orderBeforeReload = await editorData(page);
     },

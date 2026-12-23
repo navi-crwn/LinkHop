@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Mail\AdminNotification;
+use App\Mail\LinkDestinationBroken;
+use App\Models\Link;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -169,38 +171,6 @@ class NotificationService
     }
 
     /**
-     * Send critical exception notification to admin
-     */
-    public function notifyCriticalException(\Throwable $exception, array $context = []): void
-    {
-        try {
-            $data = [
-                'message' => $exception->getMessage(),
-                'file' => $exception->getFile(),
-                'line' => $exception->getLine(),
-                'trace' => $exception->getTraceAsString(),
-                'context' => $context,
-                'url' => request()->fullUrl(),
-                'method' => request()->method(),
-                'ip' => request()->ip(),
-                'user_agent' => request()->userAgent(),
-                'timestamp' => now()->toDateTimeString(),
-            ];
-            Mail::to(config('mail.addresses.admin'))
-                ->send(new AdminNotification(
-                    'critical_exception',
-                    '🚨 Critical Exception: '.class_basename($exception),
-                    $data
-                ));
-        } catch (\Exception $e) {
-            Log::error('Failed to send critical exception notification', [
-                'error' => $e->getMessage(),
-                'original_exception' => $exception->getMessage(),
-            ]);
-        }
-    }
-
-    /**
      * Send feature request notification
      */
     public function notifyFeatureRequest(array $data): void
@@ -216,6 +186,28 @@ class NotificationService
             Log::error('Failed to send feature request notification', [
                 'error' => $e->getMessage(),
                 'data' => $data,
+            ]);
+        }
+    }
+
+    /**
+     * Tell the owner of a link that its destination has stopped answering (sent once per episode by
+     * links:check-destinations). Queued, in the owner's language.
+     */
+    public function notifyLinkBroken(Link $link, ?int $status = null): void
+    {
+        $owner = $link->user;
+        if (! $owner || blank($owner->email)) {
+            return;
+        }
+        try {
+            Mail::to($owner->email, $owner->name)
+                ->locale($owner->locale ?: config('app.locale'))
+                ->queue(new LinkDestinationBroken($link, $status));
+        } catch (\Exception $e) {
+            Log::error('Failed to send broken destination notification', [
+                'error' => $e->getMessage(),
+                'link_id' => $link->id,
             ]);
         }
     }

@@ -18,6 +18,7 @@
 /public/storage
 /storage/*.key
 /storage/pail
+/storage/framework/bio-upload.lock
 /vendor
 Homestead.json
 Homestead.yaml
@@ -33,3 +34,11 @@ docs/AI_BRIEFING.md
 /PROD-*.md
 /*HANDOFF*.md
 /*-handoff/
+
+# Written by install.sh / update.sh
+/start.sh
+/backups/
+/.env.backup-*
+# Any other copy of the environment file (.env.bak-*, .env.old, temp files from set_env): only the example is tracked
+.env.*
+!.env.example

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Edit Bio - ' . $bioPage->title)
+@section('title', __('Edit bio page').': '.$bioPage->title)
 @section('container-width', 'max-w-full')
 @push('styles')
 <style>
@@ -146,6 +146,9 @@
         background: var(--editor-card-bg);
         border-bottom: 1px solid var(--editor-border);
         overflow-x: auto;
+        /* A tab cut off by the edge fades out, so the strip reads as scrollable. The padding keeps the first and last tab clear of the fade. */
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+        mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
         position: sticky;
         top: 0;
         z-index: 40;
@@ -550,6 +553,7 @@
 </style>
 @endpush
 @section('content')
+<p id="bio-storage-warning" role="status" class="p-4 text-amber-700 dark:text-amber-300" hidden></p>
 <div x-data="window.bioEditorV2()">
     <!-- Screen reader announcements (reorder, save results) -->
     <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" x-text="announcement"></div>
@@ -559,16 +563,16 @@
     <div class="editor-container" autocomplete="off">
         <div class="editor-panel">
             <div class="border-b px-6 py-4 sticky top-0 z-40" style="background: var(--editor-card-bg); border-color: var(--editor-border);">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex min-w-0 items-center gap-4">
                     <a href="{{ route('bio.index') }}" @click.prevent="handleNavigation('{{ route('bio.index') }}')" class="hover:opacity-70" style="color: var(--editor-text-muted);" aria-label="Back to bio pages">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                         </svg>
                     </a>
-                    <div>
-                        <h1 class="text-lg font-semibold" style="color: var(--editor-text);" x-text="bioPage.title || 'Untitled'"></h1>
-                        <a :href="'{{ public_url('b') }}/' + bioPage.slug" target="_blank" class="text-sm text-blue-700 dark:text-blue-400 hover:underline flex items-center gap-1">
+                    <div class="min-w-0">
+                        <h1 class="truncate text-lg font-semibold" style="color: var(--editor-text);" x-text="bioPage.title || 'Untitled'"></h1>
+                        <a :href="bioPage.is_published ? '{{ public_url('b') }}/' + bioPage.slug : null" target="_blank" class="text-sm text-blue-700 dark:text-blue-400 hover:underline flex items-center gap-1">
                             <span x-text="'{{ public_host() }}/b/' + bioPage.slug"></span>
                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
@@ -576,12 +580,12 @@
                         </a>
                     </div>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3">
                     <span x-show="hasUnsavedChanges" class="text-xs text-amber-700 dark:text-amber-400 flex items-center gap-1">
                         <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
                         Unsaved
                     </span>
-                    <button type="button" data-call="toggleTheme" id="theme-toggle-button" class="p-2 rounded-lg editor-text-muted hover:editor-text hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" title="Toggle theme" aria-label="Toggle theme">
+                    <button type="button" data-call="toggleTheme" id="editor-theme-toggle-button" class="p-2 rounded-lg editor-text-muted hover:editor-text hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" title="Toggle theme" aria-label="Toggle theme">
                         <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
                         </svg>
@@ -652,7 +656,7 @@
     <div class="preview-panel">
         <div class="preview-header">
             <span class="text-sm font-medium editor-text">Live Preview</span>
-            <a :href="'{{ public_url('b') }}/' + bioPage.slug" target="_blank" 
+            <a x-show="bioPage.is_published" :href="bioPage.is_published ? '{{ public_url('b') }}/' + bioPage.slug : null" target="_blank" 
                class="text-xs text-blue-700 dark:text-blue-400 hover:underline flex items-center gap-1">
                 Open in new tab
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1547,6 +1551,24 @@
 @endsection
 @push('scripts-head')
 <script nonce="{{ Vite::cspNonce() }}">
+(function () {
+    function refreshStorage() {
+        fetch(@json(route('bio.upload-status')), { cache: 'no-store', headers: { Accept: 'application/json' } })
+            .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+            .then(status => {
+                const warning = document.getElementById('bio-storage-warning');
+                if (!warning) return;
+                warning.hidden = status.available;
+                warning.textContent = status.message;
+                document.querySelectorAll('input[type="file"]').forEach(input => {
+                    if (!status.available && !input.disabled) { input.dataset.storagePaused = '1'; input.disabled = true; }
+                    else if (status.available && input.dataset.storagePaused) { delete input.dataset.storagePaused; input.disabled = false; }
+                });
+            }).catch(() => {});
+    }
+    refreshStorage();
+    setInterval(() => { if (!document.hidden) refreshStorage(); }, 30000);
+})();
 // Editor API URLs follow the *saved* slug, so renaming the page doesn't break later requests.
 window.bioEditorSlug = @json($bioPage->slug);
 window.bioEditorUrl = (path = '') => '/bio/' + encodeURIComponent(window.bioEditorSlug) + path;
@@ -2250,7 +2272,7 @@ window.bioEditorV2 = function() {
                 )
             );
         },
-        uploadAvatar(event) {
+        async uploadAvatar(event) {
             const file = event.target.files[0];
             if (!file) return;
             // Validate file size (max 2MB)
@@ -2265,10 +2287,17 @@ window.bioEditorV2 = function() {
                 event.target.value = '';
                 return;
             }
+            // Avatar updates share the page-save lane and its revision token.
+            if (this._saveInFlight) {
+                this.showNotification('Please wait for the current save, then upload the avatar.', 'info');
+                event.target.value = '';
+                return;
+            }
+            this._saveInFlight = true;
             const formData = new FormData();
             formData.append('avatar', file);
             this.showNotification('Uploading avatar...', 'info');
-            fetch(bioEditorUrl('/upload-avatar'), {
+            await fetch(bioEditorUrl('/upload-avatar'), {
                 method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
@@ -2289,6 +2318,7 @@ window.bioEditorV2 = function() {
                     // Store just the path without /storage/ prefix for consistency
                     const avatarPath = data.avatar_url.replace('/storage/', '');
                     this.bioPage.avatar_url = avatarPath;
+                    this.noteRevision(data.page_updated_at);
                     this.showNotification('Avatar uploaded!', 'success');
                 } else if (data.success === false) {
                     throw new Error(data.message || 'Upload failed');
@@ -2300,7 +2330,34 @@ window.bioEditorV2 = function() {
             })
             .finally(() => {
                 event.target.value = '';
+                this._saveInFlight = false;
+                if (this._saveQueued) {
+                    this._saveQueued = false;
+                    this.saveBioPage();
+                }
             });
+        },
+        uploadFavicon(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('_token', '{{ csrf_token() }}');
+            fetch(bioEditorUrl('/upload-image'), { method: 'POST', body: formData })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.path) {
+                    this.bioPage.favicon = data.path;
+                    this.showNotification(@json(__('Favicon uploaded. Save the page to use it.')), 'success');
+                } else {
+                    throw new Error(data.message || 'Upload failed');
+                }
+            })
+            .catch(error => this.showNotification(error.message || 'Failed to upload', 'error'))
+            .finally(() => { event.target.value = ''; });
+        },
+        faviconUrl(path) {
+            return !path ? '' : (path.startsWith('/') || path.startsWith('http') ? path : '/storage/' + path);
         },
         uploadBackgroundImage(event) {
             const file = event.target.files[0];
@@ -2319,9 +2376,11 @@ window.bioEditorV2 = function() {
                     this.bioPage.background_value = data.url;
                     this.bioPage.background_type = 'image';
                     this.showNotification('Background uploaded!', 'success');
+                } else {
+                    throw new Error(data.message || 'Upload failed');
                 }
             })
-            .catch(() => this.showNotification('Failed to upload', 'error'));
+            .catch(error => this.showNotification(error.message || 'Failed to upload', 'error'));
         },
         applyTheme(themeId) {
             this.bioPage.theme = themeId;
@@ -3829,11 +3888,8 @@ window.bioEditorV2 = function() {
             };
             const iconName = mapping[platform];
             if (!iconName) return null;
-            let url = `https://cdn.simpleicons.org/${iconName}`;
-            if (color) {
-                url += `/${color.replace('#', '')}`;
-            }
-            return url;
+            // No third-party icon host: the local icon in /images/brands is used (see getIconUrl).
+            return null;
         },
         /**
          * Get icon URL - tries Simple Icons first, falls back to local
@@ -3943,4 +3999,3 @@ window.bioEditorV2 = function() {
 }
 </script>
 @endpush
-

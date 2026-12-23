@@ -19,7 +19,8 @@ class SessionController extends Controller
         if ($request->user()) {
             return redirect()->route('dashboard');
         }
-        $next = (string) $request->query('next', $request->session()->pull('url.intended', ''));
+        $next = $request->query('next', $request->session()->pull('url.intended', ''));
+        $next = is_string($next) ? $next : '';
         if ($next !== '' && str_starts_with($next, config('app.url'))) {
             $next = substr($next, strlen(config('app.url')));
         }
@@ -34,6 +35,7 @@ class SessionController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->away(hub_url('logout'));
+        // The hub's chained logout ends on `return` (when it is a family app), so the person lands back here.
+        return redirect()->away(hub_url('logout').'?'.http_build_query(['return' => route('home')]));
     }
 }

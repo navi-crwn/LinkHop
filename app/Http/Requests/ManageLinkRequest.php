@@ -5,13 +5,21 @@ namespace App\Http\Requests;
 use App\Models\AbuseFlag;
 use App\Models\Link;
 use App\Models\RetiredSlug;
+use App\Support\DeepLinks;
+use App\Support\EncryptedNoteLink;
+use App\Support\LinkLimits;
+use App\Support\LinkRouting;
 use App\Support\ReservedSlugs;
+use App\Support\StoreLinks;
+use App\Support\WhatsAppRotator;
 use Hop\Safety\LinkSafety;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class ManageLinkRequest extends FormRequest
 {
+    use ForgetsNoteKeysOnFailure;
+
     public function authorize(): bool
     {
         return true;
@@ -44,7 +52,14 @@ class ManageLinkRequest extends FormRequest
             'password' => ['nullable', 'string', 'min:6'],
             // Editing must not fail just because a link already expired.
             'expires_at' => $linkId ? ['nullable', 'date'] : ['nullable', 'date', 'after:now'],
-            'redirect_type' => ['nullable', Rule::in(['301', '302', '307'])],
+            'redirect_type' => ['nullable', Rule::in(['301', '302', '307', '308'])],
+            ...LinkLimits::rules(),
+            ...LinkRouting::rules(),
+            ...StoreLinks::rules(),
+            ...WhatsAppRotator::rules(),
+            ...DeepLinks::rules(),
+            'content_warning' => ['nullable', Rule::in(['none', 'sensitive', 'adult'])],
+            'warning_reason' => ['nullable', 'string', 'max:255'],
             'custom_title' => ['nullable', 'string', 'max:255'],
             'custom_description' => ['nullable', 'string', 'max:1000'],
             'custom_image_url' => ['nullable', 'url', 'max:500'],
@@ -66,12 +81,22 @@ class ManageLinkRequest extends FormRequest
 
     protected function prepareForValidation()
     {
+        $this->merge(WhatsAppRotator::tidy($this->all()));
+        // A rotator link has no destination field: it stands for the first number's wa.me address.
+        $rows = $this->input('wa_numbers');
+        if ($this->input('wa_mode') && is_array($rows) && is_array($rows[0] ?? null)) {
+            $this->merge(['target_url' => WhatsAppRotator::url(WhatsAppRotator::normalize($rows[0]['number'] ?? null) ?? '')]);
+        }
         $url = $this->input('target_url');
-        if ($url && ! preg_match('/^https?:\/\//i', $url)) {
+        if ($url && is_string($url) && ! preg_match('/^https?:\/\//i', $url)) {
             $this->merge([
-                'target_url' => 'https://'.$url,
+                'target_url' => LinkRouting::address($url),
             ]);
         }
+        // The app store form writes the routing rules itself (and replaces any that were sent).
+        $this->merge(StoreLinks::tidy($this->all()));
+        $this->merge(LinkRouting::tidy($this->all()));
+        $this->merge(DeepLinks::tidy($this->all()));
     }
 
     public function messages(): array
@@ -89,12 +114,29 @@ class ManageLinkRequest extends FormRequest
             if ($url && ! filter_var($url, FILTER_VALIDATE_URL)) {
                 $validator->errors()->add('target_url', 'Invalid URL format. Please check the URL format.');
             }
+            if (! $validator->errors()->has('fallback_url') && $problem = LinkLimits::fallbackProblem($this->input('fallback_url'))) {
+                $validator->errors()->add('fallback_url', $problem);
+            }
+            // With the store form on, the rules are the form's own (checked by StoreLinks), but everything else
+            // LinkRouting::check guards, the A/B variants above all, is checked exactly as without it.
+            if (StoreLinks::active($this->all())) {
+                StoreLinks::check($validator, $this->all());
+                LinkRouting::check($validator, ['routing_rules' => []] + $this->all());
+            } else {
+                LinkRouting::check($validator, $this->all());
+            }
+            WhatsAppRotator::check($validator, $this->all());
+            DeepLinks::check($validator, $this->all());
+            if ($problem = LinkLimits::orderProblem($this->input('starts_at'), $this->input('expires_at'))) {
+                $validator->errors()->add('expires_at', $problem);
+            }
             if ($url && ! $validator->errors()->has('target_url')) {
                 $reason = app(LinkSafety::class)->rejectionReason($url, implode(' ', [$this->input('slug'), $this->input('custom_title'), $this->input('custom_description')]));
                 if ($reason) {
                     $validator->errors()->add('target_url', $reason);
                 }
             }
+            app(EncryptedNoteLink::class)->refuseIn($validator, $this->all(), ['warning_reason', 'custom_title', 'custom_description', 'custom_image_url', 'qr_logo_url', 'comment']);
         });
     }
 }

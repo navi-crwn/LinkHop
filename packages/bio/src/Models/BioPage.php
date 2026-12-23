@@ -56,6 +56,7 @@ class BioPage extends Model
         'seo_title',
         'seo_description',
         'seo_noindex',
+        'favicon',
         'custom_css',
         'is_published',
         'is_adult_content',
@@ -133,7 +134,8 @@ class BioPage extends Model
 
     public function incrementViews(): void
     {
-        $this->increment('view_count');
+        // Traffic is not an editor change; preserve the optimistic-lock timestamp.
+        static::withoutTimestamps(fn () => $this->increment('view_count'));
     }
 
     public function getTotalClicks(): int

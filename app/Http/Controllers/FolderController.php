@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\Folder;
+use App\Support\EncryptedNoteLink;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,7 +27,7 @@ class FolderController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:120', EncryptedNoteLink::rule()],
         ]);
         $folder = $request->user()->folders()->create($data);
         ActivityLog::log('created', 'Folder', $folder->id, "Created folder: {$folder->name}");
@@ -51,7 +52,7 @@ class FolderController extends Controller
             return back()->withErrors(['folder' => 'Default folder cannot be edited.']);
         }
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:120', EncryptedNoteLink::rule()],
         ]);
         $originalName = $folder->name;
         $folder->update($data);
@@ -73,13 +74,14 @@ class FolderController extends Controller
         $folder->delete();
         ActivityLog::log('deleted', 'Folder', $folderId, "Deleted folder: {$folderName}");
 
-        return back()->with('status', 'Folder deleted successfully.');
+        // Not back(): from the folder's own page that would be the address of a folder that no longer exists (a 404).
+        return redirect()->route('folders.index')->with('status', __('Folder deleted successfully.'));
     }
 
     public function manage(Request $request, Folder $folder): View
     {
         abort_unless($folder->user_id === $request->user()->id, 403);
-        $search = $request->string('q')->trim()->toString();
+        $search = trim($this->textInput($request, 'q'));
         $linksQuery = $folder->links()->with(['tags', 'folder'])->orderByDesc('created_at');
         if ($search) {
             $linksQuery->where(function ($query) use ($search) {

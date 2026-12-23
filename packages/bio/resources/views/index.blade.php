@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="pageTitle">LinkHop - Link in bio</x-slot>
+    <x-slot name="pageTitle">{{ __('Link in Bio') }}</x-slot>
     @php $max = \Hop\Bio\Http\Controllers\BioPageController::MAX_PAGES; @endphp
     <x-page-header title="Link in bio" subtitle="{{ $bioPages->count() }} of {{ $max }} pages used" />
 
@@ -33,7 +33,11 @@
                                         <span class="chip-amber">Draft</span>
                                     @endunless
                                 </div>
-                                <a href="{{ public_url('b/'.$bioPage->slug) }}" target="_blank" rel="noopener" class="block truncate text-xs text-muted hover:underline">{{ public_host() }}/b/{{ $bioPage->slug }}</a>
+                                @if ($bioPage->is_published)
+                                    <a href="{{ public_url('b/'.$bioPage->slug) }}" target="_blank" rel="noopener" class="block truncate text-xs text-muted hover:underline">{{ public_host() }}/b/{{ $bioPage->slug }}</a>
+                                @else
+                                    <span class="block truncate text-xs text-muted">{{ public_host() }}/b/{{ $bioPage->slug }}</span>
+                                @endif
                             </div>
                         </div>
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\Tag;
+use App\Support\EncryptedNoteLink;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,7 +27,7 @@ class TagController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:60'],
+            'name' => ['required', 'string', 'max:60', EncryptedNoteLink::rule()],
         ]);
         $tag = $request->user()->tags()->create($data);
         ActivityLog::log('created', 'Tag', $tag->id, "Created tag: {$tag->name}");
@@ -48,7 +49,7 @@ class TagController extends Controller
     {
         abort_unless($tag->user_id === $request->user()->id, 403);
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:60'],
+            'name' => ['required', 'string', 'max:60', EncryptedNoteLink::rule()],
         ]);
         $originalName = $tag->name;
         $tag->update($data);
@@ -68,13 +69,14 @@ class TagController extends Controller
         $tag->delete();
         ActivityLog::log('deleted', 'Tag', $tagId, "Deleted tag: {$tagName}");
 
-        return back()->with('status', 'Tag deleted successfully.');
+        // Not back(): from the tag's own page that would be the address of a tag that no longer exists (a 404).
+        return redirect()->route('tags.index')->with('status', __('Tag deleted successfully.'));
     }
 
     public function manage(Request $request, Tag $tag): View
     {
         abort_unless($tag->user_id === $request->user()->id, 403);
-        $search = $request->string('q')->trim()->toString();
+        $search = trim($this->textInput($request, 'q'));
         $linksQuery = $tag->links()->with(['folder', 'tags'])->orderByDesc('links.created_at');
         if ($search) {
             $linksQuery->where(function ($query) use ($search) {

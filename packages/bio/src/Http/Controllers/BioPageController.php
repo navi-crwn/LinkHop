@@ -6,6 +6,7 @@ use App\Helpers\SocialUrlHelper;
 use App\Http\Controllers\Controller;
 use App\Models\AbuseFlag;
 use App\Support\CssValue;
+use App\Support\EncryptedNoteLink;
 use App\Support\ReservedSlugs;
 use Hop\Bio\Contracts\UrlSafety;
 use Hop\Bio\Models\BioClick;
@@ -38,8 +39,8 @@ class BioPageController extends Controller
     public function checkSlug(Request $request)
     {
         // Same rules as store() and update(), so "available" here means saving will accept it.
-        $current = $request->filled('current') ? $request->user()->bioPages()->where('slug', $request->input('current'))->first() : null;
-        $slug = strtolower((string) $request->input('slug'));
+        $current = $request->filled('current') && is_string($request->input('current')) ? $request->user()->bioPages()->where('slug', $request->input('current'))->first() : null;
+        $slug = strtolower(is_string($request->input('slug')) ? $request->input('slug') : '');
         $validator = validator(['slug' => $slug], ['slug' => $this->slugRules($current)]);
 
         return response()->json(['available' => $validator->passes(), 'message' => $validator->errors()->first('slug')]);
@@ -59,7 +60,7 @@ class BioPageController extends Controller
             'string',
             'max:20',
             'regex:/^[a-z0-9]+$/',
-            fn ($attribute, $value, $fail) => $value !== $current?->slug && strlen((string) $value) < $min
+            fn ($attribute, $value, $fail) => is_string($value) && $value !== $current?->slug && strlen($value) < $min
                 ? $fail("The slug must be at least {$min} letters or numbers.") : null,
             Rule::unique('bio_pages', 'slug')->ignore($current?->id),
             // Reserved words are refused for new slugs; an existing slug is left alone.
@@ -124,6 +125,12 @@ class BioPageController extends Controller
             && ($reason = $safety->rejectionReason($data['background_image']))) {
             $errors['background_image'] = $reason;
         }
+        // Whatever the field is for (design, CSS, QR settings), it is stored and may be published. A password is hashed.
+        foreach ($data as $field => $value) {
+            if ($field !== 'password' && app(EncryptedNoteLink::class)->holdsKey($value)) {
+                $errors[$field] = app(EncryptedNoteLink::class)->message();
+            }
+        }
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
@@ -134,7 +141,9 @@ class BioPageController extends Controller
         if (auth()->user()->bioPages()->count() >= self::MAX_PAGES) {
             return back()->withErrors(['slug' => 'You have reached the maximum limit of '.self::MAX_PAGES.' bio pages.']);
         }
-        $request->merge(['slug' => strtolower($request->slug)]);
+        if (is_string($request->slug)) {
+            $request->merge(['slug' => strtolower($request->slug)]);
+        }
         $validated = $request->validate([
             'slug' => $this->slugRules(),
             'title' => 'required|string|max:'.BioPage::TITLE_MAX,
@@ -181,7 +190,7 @@ class BioPageController extends Controller
                 'conflict' => true,
             ], 409);
         }
-        if ($request->has('slug')) {
+        if (is_string($request->slug)) {
             $request->merge(['slug' => strtolower($request->slug)]);
         }
         $validated = $request->validate([
@@ -224,6 +233,8 @@ class BioPageController extends Controller
             'seo_title' => 'nullable|string|max:47',
             'seo_description' => 'nullable|string|max:160',
             'seo_noindex' => 'nullable|boolean',
+            // An upload of this install only (see uploadImage): a favicon on another host would fetch from it on every visit.
+            'favicon' => ['nullable', 'string', 'max:500', 'regex:'.BioUploads::FAVICON],
             'custom_css' => 'nullable|string',
             'is_published' => 'nullable|boolean',
             'is_adult_content' => 'nullable|boolean',
@@ -250,7 +261,7 @@ class BioPageController extends Controller
         if (array_key_exists('avatar_url', $validated) && $validated['avatar_url'] !== null && $validated['avatar_url'] !== $bioPage->avatar_url) {
             unset($validated['avatar_url']);
         }
-        $oldFiles = [$bioPage->avatar_url, $bioPage->qr_settings['image'] ?? null, $bioPage->qr_settings['logo_url'] ?? null];
+        $oldFiles = [$bioPage->avatar_url, $bioPage->favicon, $bioPage->qr_settings['image'] ?? null, $bioPage->qr_settings['logo_url'] ?? null];
         if ($request->hasFile('avatar')) {
             $validated['avatar_url'] = $request->file('avatar')->store('avatars', 'public');
         }
@@ -465,6 +476,7 @@ class BioPageController extends Controller
                 'success' => true,
                 'avatar_url' => $path, // Return just the path
                 'full_url' => '/storage/'.$path,
+                'page_updated_at' => $bioPage->updated_at->toJSON(),
             ]);
         } catch (\Exception $e) {
             return response()->json([
