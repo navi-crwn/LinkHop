@@ -9,7 +9,6 @@ use App\Http\Controllers\EditorToolsController;
 use App\Http\Controllers\FolderController;
 use App\Http\Controllers\GuestClaimController;
 use App\Http\Controllers\Internal\AccountDataController;
-use App\Http\Controllers\LegacySlugController;
 use App\Http\Controllers\LinkCheckController;
 use App\Http\Controllers\LinkCommentController;
 use App\Http\Controllers\LinkController;
@@ -199,7 +198,3 @@ Route::get('/up', fn () => response('ok', 200, ['Content-Type' => 'text/plain; c
 // NoIndex: no answer of a short link (redirect, preview, password, ended, missing) is ever a search result.
 Route::middleware(['ip.ban', NoIndex::class])->match(['GET', 'POST'], '/l/{slug}', RedirectController::class)
     ->where('slug', '[A-Za-z0-9._-]+')->name('links.open');
-// The old form hel.ink/{slug}: 301 to /l/{slug} until shortener.legacy_slug_until (LegacySlugController).
-// Registered last, so every app route above wins; a path that is not a slug is a 404.
-Route::middleware(['ip.ban', NoIndex::class])->get('/{slug}', LegacySlugController::class)
-    ->where('slug', '[A-Za-z0-9-]+')->name('links.legacy');

@@ -56,7 +56,7 @@ test('every example short link opens its target instead of an app page', functio
         if ($slug === 'changelog') {
             $this->get('/changelog')->assertOk()->assertSee('What changed in each HOP app');
         } else {
-            $this->get("/{$slug}")->assertRedirect(public_url("l/{$slug}"))->assertStatus(301);
+            $this->get("/{$slug}")->assertNotFound();
         }
     }
     expect(ExampleBioSeeder::SHORT_LINKS['documentation'] ?? null)->toBe('https://github.com/navi-crwn/LinkHop/blob/main/README.md#api');
