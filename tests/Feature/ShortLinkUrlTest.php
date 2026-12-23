@@ -31,7 +31,9 @@ test('a password-protected link asks for the password at /l/ and the form posts 
     $link = Link::create(['slug' => 'secret1', 'target_url' => 'https://example.com/s', 'status' => 'active', 'password_hash' => bcrypt('pw')]);
 
     $this->get('/l/secret1')->assertOk()->assertSee('action="'.url('/l/secret1').'"', false);
-    $this->post('/l/secret1', ['password' => 'pw'])->assertRedirect('https://example.com/s');
+    // The accepted password opens /l/ again with a GET (a redirect chain after a form post is held to CSP form-action).
+    $this->post('/l/secret1', ['password' => 'pw'])->assertOk()->assertHeader('Refresh', '0;url='.url('/l/secret1'));
+    $this->get('/l/secret1')->assertRedirect('https://example.com/s');
 });
 
 test('the retired old form is a 404 while /l/ keeps working', function () {
@@ -49,11 +51,11 @@ test('the API, the dashboard and the sitemap use the /l/ form', function () {
     $this->actingAs($user)->get('/links/create')->assertOk()->assertSee(public_host().'/l/');
 });
 
-test('the dashboard announces the move until the legacy date, with the date', function () {
+test('the explanation page gives the legacy date; the dashboard no longer carries a fixed card for it', function () {
     $user = User::factory()->create();
     config(['shortener.legacy_slug_until' => '2026-11-27']);
     Carbon::setTestNow('2026-11-01');
-    $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee(public_host().'/l/')->assertSee('27 November 2026');
+    $this->actingAs($user)->get('/dashboard')->assertOk()->assertDontSee('27 November 2026');
     $this->actingAs($user)->get('/changes/short-links')->assertOk()->assertSee('27 November 2026');
     Carbon::setTestNow();
 });

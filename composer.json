@@ -10,11 +10,12 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "ext-intl": "*",
         "geoip2/geoip2": "^3.2",
-        "hop/auth": "^0.1.1",
+        "hop/auth": "^0.2.0",
         "hop/bio": "@dev",
-        "hop/safety": "dev-main",
-        "hop/ui": "^0.2",
+        "hop/safety": "^0.2.0",
+        "hop/ui": "^0.4.0",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
         "matomo/device-detector": "^6.5",
@@ -105,7 +106,8 @@
             "type": "path",
             "url": "packages/bio",
             "options": {
-                "symlink": true
+                "symlink": true,
+                "versions": {"hop/bio": "dev-main"}
             }
         },
         {

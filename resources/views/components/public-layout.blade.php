@@ -1,4 +1,4 @@
-@props(['title' => null])
+@props(['title' => null, 'description' => null])
 {{-- Shell for the few public pages left in this app (the link checker); the home page and marketing pages are the hub's. --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full dark">
@@ -6,7 +6,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{ $title ?? config('app.name') }}</title>
-        <meta name="description" content="LinkHop: short links, QR codes and click analytics, a HOP app.">
+        @include('partials.seo-head', ['title' => $title ?? config('app.name'), 'description' => $description ?? config('app.name')])
         <link rel="icon" href="{{ route('brand.favicon') }}">
         <x-hop::fonts />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -17,15 +17,15 @@
             <div class="absolute -right-32 top-20 h-112 w-md rounded-full bg-sky-500/20 blur-[120px]"></div>
         </div>
         <header class="px-3 pt-3 sm:px-5">
-            <nav class="mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl border border-white/10 bg-slate-900/50 px-3 backdrop-blur-xl sm:px-4">
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-white" aria-label="LinkHop"><x-wordmark class="h-11 w-auto" /></a>
-                <div class="flex items-center gap-2 text-sm">
-                    <a href="{{ route('home') }}" class="text-white/70 hover:text-white">&larr; Back to LinkHop</a>
-                    <x-hop::badge />
+            <nav class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 rounded-2xl border border-white/10 bg-slate-900/50 px-2.5 backdrop-blur-xl sm:px-4">
+                <a href="{{ auth()->check() ? route('dashboard') : route('home') }}" data-logo class="flex items-center gap-2.5 text-white" aria-label="LinkHop"><x-wordmark class="h-9 w-auto sm:h-11" /></a>
+                <div class="flex min-w-0 items-center gap-2 text-sm">
+                    <a href="{{ auth()->check() ? route('dashboard') : route('home') }}" class="whitespace-nowrap text-white/70 hover:text-white max-sm:hidden">&larr; {{ auth()->check() ? __('Go to dashboard') : 'Back to LinkHop' }}</a>
+                    <span class="max-sm:hidden"><x-hop::badge class="whitespace-nowrap" /></span>
                     @auth
-                        <a href="{{ route('dashboard') }}" class="rounded-xl bg-white px-3.5 py-1.5 font-semibold text-slate-900 hover:bg-white/90">Dashboard</a>
+                        <a href="{{ route('dashboard') }}" class="whitespace-nowrap rounded-xl bg-white px-3.5 py-1.5 font-semibold text-slate-900 hover:bg-white/90">Dashboard</a>
                     @else
-                        <a href="{{ route('login') }}" class="rounded-xl bg-white px-3.5 py-1.5 font-semibold text-slate-900 hover:bg-white/90">Log in</a>
+                        <a href="{{ route('login') }}" class="whitespace-nowrap rounded-xl bg-white px-3.5 py-1.5 font-semibold text-slate-900 hover:bg-white/90">Log in</a>
                     @endauth
                 </div>
             </nav>
@@ -34,7 +34,7 @@
             {{ $slot }}
         </main>
         <footer class="mx-auto max-w-6xl px-4 py-8 text-center text-xs text-white/50">
-            <a href="{{ route('pages.terms') }}" class="hover:text-white">Terms</a> · <a href="{{ route('pages.privacy') }}" class="hover:text-white">Privacy</a> · <a href="{{ route('report.create') }}" class="hover:text-white">Report abuse</a> · <a href="{{ hub_url('help') }}" class="hover:text-white">Help</a>
+            <a href="{{ route('pages.terms') }}" class="hover:text-white">Terms</a> · <a href="{{ route('pages.privacy') }}" class="hover:text-white">Privacy</a> · <a href="{{ route('report.create') }}" class="hover:text-white">Report abuse</a> · <a href="{{ hub_url('help') }}" class="hover:text-white">Help</a>@if ($feedbackUrl = \App\Support\Feedback::url()) · <a href="{{ $feedbackUrl }}" target="_blank" rel="noopener" class="hover:text-white">{{ __('Feedback') }}</a>@endif
         </footer>
         <x-cookie-consent />
     </body>

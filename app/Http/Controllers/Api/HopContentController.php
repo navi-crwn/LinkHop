@@ -11,9 +11,10 @@ use App\Models\IpBan;
 use App\Models\IpWatchlist;
 use App\Models\Link;
 use App\Models\LinkClick;
-use App\Models\SeoSetting;
 use App\Models\User;
 use App\Services\LinkService;
+use App\Support\GuestDigest;
+use App\Support\ServerErrorAlert;
 use Carbon\Carbon;
 use Hop\Bio\Models\BioLink;
 use Hop\Bio\Models\BioPage;
@@ -22,6 +23,8 @@ use Hop\Safety\Models\DomainBlacklist;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -33,18 +36,75 @@ class HopContentController extends Controller
 {
     public function __construct(private readonly LinkService $links) {}
 
+    public function health(): JsonResponse
+    {
+        try {
+            DB::select('select 1');
+            $db = 'ok';
+        } catch (\Throwable) {
+            $db = 'error';
+        }
+        $version = Cache::remember('hop:linkhop:version', 300, function () {
+            try {
+                $result = Process::path(base_path())->timeout(2)->run(['git', 'rev-parse', '--short', 'HEAD']);
+
+                return $result->successful() ? trim($result->output()) : 'dev';
+            } catch (\Throwable) {
+                return 'dev';
+            }
+        });
+
+        return response()->json(['ok' => true, 'data' => ['app' => 'linkhop', 'version' => $version, 'db' => $db]]);
+    }
+
+    public function stats(Request $request): JsonResponse
+    {
+        $now = Carbon::now('UTC');
+        $request->validate([
+            'since' => ['nullable', 'date_format:Y-m-d'],
+            'until' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+        $until = $request->filled('until') ? Carbon::parse($request->query('until'), 'UTC')->endOfDay() : $now->copy()->endOfDay();
+        $since = $request->filled('since') ? Carbon::parse($request->query('since'), 'UTC')->startOfDay() : $until->copy()->subDays(13)->startOfDay();
+        if ($since->gt($until) || $since->diffInDays($until) > 366) {
+            return $this->fail('bad_range', 'range must be ordered and at most 366 days', 422);
+        }
+        $counts = LinkClick::query()->selectRaw('DATE(clicked_at) as day, COUNT(*) as n')
+            ->whereBetween('clicked_at', [$since, $until])->groupBy('day')->pluck('n', 'day');
+        $series = [];
+        for ($day = $since->copy(); $day->lte($until); $day->addDay()) {
+            $series[] = [$day->toDateString(), (int) ($counts[$day->toDateString()] ?? 0)];
+        }
+
+        return response()->json(['ok' => true, 'data' => [
+            'kpi' => [
+                'links' => Link::count(),
+                'links_live' => Link::live()->count(),
+                'clicks_today' => LinkClick::where('clicked_at', '>=', $now->copy()->startOfDay())->count(),
+                'clicks_30d' => LinkClick::where('clicked_at', '>=', $now->copy()->subDays(30))->count(),
+                'open_reports' => AbuseReport::aboutLinks()->where('status', 'open')->count(),
+                'open_flags' => AbuseFlag::where('status', 'open')->count(),
+                'guest_links_24h' => Link::whereNull('user_id')->where('created_at', '>=', $now->copy()->subDay())->count(),
+                'guest_links_pending' => Link::where('safety_status', Link::SAFETY_PENDING)->where('status', Link::STATUS_ACTIVE)->count(),
+            ],
+            'series' => ['clicks' => $series],
+        ]]);
+    }
+
     /** GET /api/hop/manifest: what Imperium can show and do here. */
     public function manifest(): JsonResponse
     {
         return response()->json(['ok' => true, 'data' => [
             'app' => 'linkhop', 'name' => config('app.name'), 'icon' => 'link', 'base_url' => config('app.url'),
-            'capabilities' => ['admin_api', 'account_server', 'reports', 'settings', 'search', 'metrics'],
+            'capabilities' => ['admin_api', 'reports', 'settings', 'search', 'metrics'],
             'content_types' => array_values(array_filter([
-                ['type' => 'link', 'label' => 'Links', 'actions' => ['disable', 'enable', 'delete', 'transfer', 'rescan']],
+                ['type' => 'link', 'label' => 'Links', 'actions' => ['disable', 'enable', 'delete', 'transfer', 'rescan', 'mark_nsfw', 'unmark_nsfw', 'mark_sensitive']],
                 bio_enabled() ? ['type' => 'bio', 'label' => 'Bio pages', 'actions' => ['unpublish', 'publish', 'delete', 'transfer']] : null,
             ])),
-            'extensions' => ['ip', 'domains', 'queue', 'analytics'],
-            'settings_schema' => array_map(fn ($k) => ['key' => 'seo.'.$k, 'type' => 'string', 'restart_required' => false], SeoSetting::make()->getFillable()),
+            'extensions' => ['ip', 'domains', 'queue', 'analytics', 'guest_digest'],
+            'settings_schema' => [
+                ['key' => ServerErrorAlert::SETTING, 'type' => 'string', 'restart_required' => false],
+            ],
         ]]);
     }
 
@@ -125,7 +185,7 @@ class HopContentController extends Controller
                 'custom_title' => $l->custom_title,
                 'safety' => ['status' => $l->safety_status, 'threat' => $l->safety_threat_type, 'scanned_at' => $l->last_safety_scan_at],
                 'findings' => $this->flagsFor('link', $l->id),
-                'reports' => AbuseReport::where('slug', $l->slug)->latest()->limit(20)->get()->map(fn ($r) => $this->reportRow($r))->all(),
+                'reports' => AbuseReport::aboutLinks()->where('slug', $l->slug)->latest()->limit(20)->get()->map(fn ($r) => $this->reportRow($r))->all(),
                 'clicks_30d' => \DB::table('link_clicks')->where('link_id', $l->id)->where('clicked_at', '>=', now()->subDays(30))->count(),
             ];
         } elseif ($type === 'bio' && bio_enabled()) {
@@ -171,6 +231,18 @@ class HopContentController extends Controller
                     $l->forceFill(['status' => Link::STATUS_ACTIVE])->save();
                     $this->links->forgetCache($l);
                     AbuseFlag::where('subject_type', 'link')->where('subject_id', $l->id)->update(['status' => AbuseFlag::STATUS_DISMISSED]);
+                    break;
+                case 'mark_nsfw':
+                    $l->forceFill(['content_warning' => 'adult'])->save();
+                    $this->links->forgetCache($l);
+                    break;
+                case 'unmark_nsfw':
+                    $l->forceFill(['content_warning' => 'none'])->save();
+                    $this->links->forgetCache($l);
+                    break;
+                case 'mark_sensitive':
+                    $l->forceFill(['content_warning' => 'sensitive'])->save();
+                    $this->links->forgetCache($l);
                     break;
                 case 'delete':
                     if ($l->qr_code_path) {
@@ -251,7 +323,7 @@ class HopContentController extends Controller
     {
         $status = (string) $request->query('status', 'open');
         $limit = min(200, max(1, (int) $request->query('limit', 50)));
-        $reports = AbuseReport::query()->latest('id')
+        $reports = AbuseReport::aboutLinks()->latest('id')
             ->when($status === 'open', fn ($q) => $q->whereIn('status', ['open', 'investigating']))
             ->when($status === 'closed', fn ($q) => $q->where('status', 'closed'))
             ->limit($limit)->get()->map(fn ($r) => $this->reportRow($r));
@@ -270,7 +342,8 @@ class HopContentController extends Controller
         $action = (string) $request->input('action', '');
         $audit = $this->auditBase($request, $action, $kind, (string) $id, $request->input('reason'));
         if ($kind === 'report') {
-            $r = AbuseReport::find($id);
+            // a report about a bio page is BioHop's to handle: from here it does not exist
+            $r = AbuseReport::aboutLinks()->find($id);
             if (! $r) {
                 return $this->fail('not_found', 'no such report', 404);
             }
@@ -341,13 +414,13 @@ class HopContentController extends Controller
                     return $this->fail('bad_params', 'params.ip must be an IP address', 422);
                 }
                 $ban = IpBan::updateOrCreate(['ip_address' => $ip], ['reason' => (string) ($p['reason'] ?? $request->input('reason') ?? ''), 'expires_at' => ! empty($p['expires_at']) ? $p['expires_at'] : null]);
-                Cache::forget('ip_ban:'.$ip);
+                IpBan::forgetCache($ip);
                 HopAudit::create($audit + ['params' => $p]);
 
                 return response()->json(['ok' => true, 'data' => ['id' => $ban->id, 'ip' => $ip]]);
             case 'unban':
                 $n = IpBan::where('ip_address', (string) ($p['ip'] ?? ''))->orWhere('id', (int) ($p['id'] ?? 0))->get()->each(function (IpBan $b) {
-                    Cache::forget('ip_ban:'.$b->ip_address);
+                    IpBan::forgetCache($b->ip_address);
                     $b->delete();
                 })->count();
                 HopAudit::create($audit + ['params' => $p]);
@@ -462,16 +535,19 @@ class HopContentController extends Controller
         ]]);
     }
 
+    /** GET /api/hop/x/guest-digest: the last daily digest of guest links by domain (links:guest-digest), built now if none was stored. */
+    public function guestDigest(GuestDigest $digests): JsonResponse
+    {
+        return response()->json(['ok' => true, 'data' => $digests->last() ?? $digests->build()]);
+    }
+
     // ---- settings ---------------------------------------------------------------
 
-    /** GET /api/hop/settings: SEO/site settings (editable) plus read-only facts from .env. */
+    /** GET /api/hop/settings: the editable settings (the server-error address) plus read-only facts from .env. */
     public function settings(): JsonResponse
     {
-        $seo = SeoSetting::first();
         $rows = [];
-        foreach (SeoSetting::make()->getFillable() as $k) {
-            $rows[] = ['key' => 'seo.'.$k, 'type' => 'string', 'value' => $seo?->{$k}, 'default' => null, 'description' => 'Site & SEO: '.str_replace('_', ' ', $k), 'restart_required' => false, 'readonly' => false];
-        }
+        $rows[] = ['key' => ServerErrorAlert::SETTING, 'type' => 'string', 'value' => ServerErrorAlert::recipient(), 'default' => null, 'description' => 'Email for server errors (500), at most one per kind of error per hour. Empty on an own install: no mail', 'restart_required' => false, 'readonly' => false];
         $env = [
             'guest_link_max_days' => config('shortener.guest_link_max_days'), 'guest_link_idle_days' => config('shortener.guest_link_idle_days'),
             'retired_slug_days' => config('shortener.retired_slug_days'), 'bio_slug_min_length' => config('bio.slug_min_length'),
@@ -488,21 +564,32 @@ class HopContentController extends Controller
         return response()->json(['ok' => true, 'data' => $rows]);
     }
 
-    /** PUT /api/hop/settings {"seo.site_title": "…", …} */
+    /**
+     * PUT /api/hop/settings {"alerts.server_error_email": "…"}
+     * The eight "seo.*" keys Imperium used to send were stored but never read by any page; they are retired. A body
+     * that carries only such keys is answered like a save with nothing to change (200, the current settings), so an
+     * older Imperium sees no error; they are not stored.
+     */
     public function saveSettings(Request $request): JsonResponse
     {
-        $changes = [];
-        foreach ((array) $request->all() as $k => $v) {
-            if (str_starts_with($k, 'seo.') && in_array(substr($k, 4), SeoSetting::make()->getFillable(), true)) {
-                $changes[substr($k, 4)] = is_null($v) ? null : mb_substr((string) $v, 0, 500);
+        $all = (array) $request->all();
+        $hasAddress = array_key_exists(ServerErrorAlert::SETTING, $all);
+        if (! $hasAddress) {
+            $retired = array_filter(array_keys($all), fn ($k) => str_starts_with((string) $k, 'seo.'));
+            if (! $retired) {
+                return $this->fail('bad_params', 'nothing editable in the body', 422);
             }
+
+            return $this->settings();
         }
-        if (! $changes) {
-            return $this->fail('bad_params', 'nothing editable in the body', 422);
+        $address = $all[ServerErrorAlert::SETTING] ?? '';
+        if (! ServerErrorAlert::validAddress($address)) {
+            return $this->fail('bad_params', ServerErrorAlert::SETTING.' must be one email address', 422);
         }
-        SeoSetting::updateOrCreate(['id' => 1], $changes);
-        Cache::forget('seo.settings');
-        HopAudit::create($this->auditBase($request, 'settings.update', 'settings', 'seo', null) + ['params' => $changes]);
+        if (! ServerErrorAlert::store(trim($address))) {
+            return $this->fail('not_stored', ServerErrorAlert::SETTING.' could not be stored', 500);
+        }
+        HopAudit::create($this->auditBase($request, 'settings.update', 'settings', 'seo', null) + ['params' => [ServerErrorAlert::SETTING => trim($address)]]);
 
         return $this->settings();
     }
@@ -511,14 +598,21 @@ class HopContentController extends Controller
 
     private function linkRow(Link $l): array
     {
-        $live = $l->status === Link::STATUS_ACTIVE && (! $l->expires_at || $l->expires_at->isFuture());
+        $scheduled = $l->status === Link::STATUS_ACTIVE && $l->isNotStarted();
+        $live = $l->status === Link::STATUS_ACTIVE && ! $scheduled && (! $l->expires_at || $l->expires_at->isFuture()) && ! $l->isLimitReached();
 
         return [
             'id' => (string) $l->id, 'type' => 'link', 'title' => $l->custom_title ?: $l->slug, 'slug' => $l->slug, 'target_url' => $l->target_url,
             'owner' => $l->user ? ['sub' => (string) $l->user->id, 'username' => $l->user->username, 'name' => $l->user->name] : null,
-            'status' => $live ? 'live' : ($l->status === Link::STATUS_ACTIVE ? 'expired' : 'disabled'),
+            'status' => $live ? 'live' : ($scheduled ? 'scheduled' : ($l->status === Link::STATUS_ACTIVE ? 'expired' : 'disabled')),
             'clicks' => (int) $l->clicks, 'expires_at' => $l->expires_at?->toIso8601String(), 'created_at' => $l->created_at?->toIso8601String(),
-            'url' => $l->short_url, 'flags' => array_values(array_filter([$l->password_hash ? 'password' : null, $l->safety_status && $l->safety_status !== 'safe' ? 'safety:'.$l->safety_status : null])),
+            'content_warning' => $l->content_warning ?? 'none',
+            'warning_reason' => $l->warning_reason,
+            'url' => $l->short_url, 'flags' => array_values(array_filter([
+                $l->password_hash ? 'password' : null,
+                $l->isAdult() ? 'adult' : ($l->isSensitive() ? 'sensitive' : null),
+                $l->safety_status && $l->safety_status !== 'safe' ? 'safety:'.$l->safety_status : null,
+            ])),
         ];
     }
 

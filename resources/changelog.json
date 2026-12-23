@@ -1,0 +1,567 @@
+{
+  "schema": 2,
+  "sources": {
+    "LinkHop": "2.6.0"
+  },
+  "entries": [
+    {
+      "kind": "tag",
+      "date": "2026-11-16T00:00:00Z",
+      "title": "A Feedback link in the sidebar and the footer",
+      "url": "https://github.com/navi-crwn/LinkHop/releases/tag/v2.6.0",
+      "id": "v2.6.0",
+      "app": "LinkHop",
+      "repo": "LinkHop",
+      "version": "2.6.0",
+      "summary": "You can now tell us about a problem or an idea from inside LinkHop, without sending an email.",
+      "items": [
+        {
+          "type": "added",
+          "where": "Dashboard, sidebar footer",
+          "text": "A new \"Feedback\" link sits right under \"Help\" and opens the HOP ID feedback form in a new tab, so what you were doing here stays open. Reason: you can reach us from any dashboard screen in one click."
+        },
+        {
+          "type": "added",
+          "where": "Public pages, footer",
+          "text": "The footer of the home page, Help, FAQ, Contact, About, Features, API, Status, Terms, Privacy, Changelog, the QR page and the link checker has the same \"Feedback\" link next to \"Help\". Reason: visitors who are not signed in can reach the form too. The pages that belong to a short link (the link that has ended, the link that was not found) do not get it, because they are the link owner's pages, not ours."
+        },
+        {
+          "type": "added",
+          "where": "Help and Contact pages",
+          "text": "One \"Send feedback\" link on each page opens the same form. Reason: these are the places where people look for a way to reach us."
+        },
+        {
+          "type": "added",
+          "where": "Privacy page",
+          "text": "One sentence says that the Feedback link opens a form on the HOP ID site, that LinkHop itself receives nothing from it, and points to the HOP ID privacy policy for what the form keeps and for how long. Reason: the form belongs to HOP ID, not to LinkHop, so its rules are written there."
+        },
+        {
+          "type": "added",
+          "where": "All nine languages",
+          "text": "The new words are translated into every language LinkHop offers. Reason: the link should read naturally for everyone."
+        },
+        {
+          "type": "changed",
+          "where": "Short link names",
+          "text": "\"feedback\" can no longer be chosen as the name of a new short link. Reason: that word is the address of the feedback form, and a short link with the same name would be confused with it. Links that already exist are not touched."
+        }
+      ]
+    },
+    {
+      "kind": "tag",
+      "date": "2026-11-16T00:00:00Z",
+      "title": "Reports about bio pages stay out of the link list",
+      "url": "https://github.com/navi-crwn/LinkHop/releases/tag/v2.5.2",
+      "id": "v2.5.2",
+      "app": "LinkHop",
+      "repo": "LinkHop",
+      "version": "2.5.2",
+      "summary": "A report that a visitor sends about a bio page is no longer listed as if it were about a short link.",
+      "items": [
+        {
+          "type": "fixed",
+          "where": "Report list in the HOP control center",
+          "text": "Visitors report a bio page with the report form on the bio site, and that report is saved in the same place as reports about short links. Until now it showed up in LinkHop's report list and was labelled as a short link, so the people handling reports saw the wrong kind of item. Every report now remembers which app it is about, and LinkHop's list, its count of open reports and the check that stops a reported guest link from being claimed only use reports about short links. Older reports whose address points to a bio page are sorted the same way once, as a best guess. Nothing is deleted. Bio pages get their own report list, with a button to switch the page off, in a later BioHop update."
+        }
+      ]
+    },
+    {
+      "kind": "tag",
+      "date": "2026-11-16T00:00:00Z",
+      "title": "Public pages in your language",
+      "url": "https://github.com/navi-crwn/LinkHop/releases/tag/v2.5.1",
+      "id": "v2.5.1",
+      "app": "LinkHop",
+      "repo": "LinkHop",
+      "version": "2.5.1",
+      "summary": "Every public page now speaks the language you picked, and each one has a proper short summary in search results.",
+      "items": [
+        {
+          "type": "fixed",
+          "where": "Pages in your language",
+          "text": "The About, FAQ, API, Features, Help, Contact, Terms and Privacy pages, and the link checker, now show their title, short summary and headings in the language you picked, in all nine languages. Before, some of them stayed in English even with the German or Indonesian address, and the link checker was English only. Fixed so that search engines and visitors get the language the address promises."
+        },
+        {
+          "type": "fixed",
+          "where": "Page summaries",
+          "text": "The short text that search results show under each LinkHop page is now written for every page, 70 to 155 characters long, in all nine languages. The FAQ and Changelog summaries were too short to be useful, and the Status page shared its summary with the home page."
+        }
+      ]
+    },
+    {
+      "kind": "tag",
+      "date": "2026-11-14T00:00:00Z",
+      "title": "Announcements, Library and a lighter Analytics",
+      "url": "https://github.com/navi-crwn/LinkHop/releases/tag/v2.5.0",
+      "id": "v2.5.0",
+      "app": "LinkHop",
+      "repo": "LinkHop",
+      "version": "2.5.0",
+      "summary": "News from the HOP team now reaches you on the dashboard, the sidebar is tidier, and Analytics opens quickly even with thousands of links.",
+      "items": [
+        {
+          "type": "added",
+          "where": "Dashboard announcement",
+          "text": "When the HOP team posts an announcement for LinkHop or for all of HOP, one card with its title and a short text shows on your dashboard, and the title opens the full message. Hide it and it stays away for a week; an urgent one cannot be hidden. If the announcement service cannot be reached, the dashboard simply shows no card and opens as fast as before. Asked for so that one message written once reaches every HOP app."
+        },
+        {
+          "type": "added",
+          "where": "Colour sets",
+          "text": "At the bottom of the dashboard sidebar you can now choose Classic, Mist or Sand. Mist and Sand change the accent colour and the soft background and card colours, in light and dark, and your choice is remembered in this browser and shared with the other HOP apps that offer it. Classic looks exactly as before, and public pages stay Classic. Asked for so that the whole HOP family can share one look."
+        },
+        {
+          "type": "changed",
+          "where": "Sidebar menu",
+          "text": "The group that held My links, QR codes, Import CSV, Folders and Tags is now called Library, in all nine languages, because it holds more than links. The word Links is unchanged where it means links, such as the Analytics tab."
+        },
+        {
+          "type": "changed",
+          "where": "Sidebar footer",
+          "text": "The small links at the bottom of the sidebar are now one list, a line each: Help, Terms, Privacy, Changelog, GitHub and Announcement, with \"Part of Hop Easy Link\" below. On a phone the list scrolls together with the menu. Asked for so that every HOP dashboard has the same footer."
+        },
+        {
+          "type": "changed",
+          "where": "Analytics link list",
+          "text": "The list of links above the charts now loads the newest few and finds the rest as you type, instead of sending every link you own along with the page. With 5,000 links the page is about 85% smaller and opens faster; choosing a link works as before."
+        },
+        {
+          "type": "fixed",
+          "where": "Analytics map",
+          "text": "Leaving the Analytics page while the world map was still loading no longer counts as a map error; a map that truly fails to load still says so. This was causing a false alarm in the nightly automatic checks."
+        },
+        {
+          "type": "removed",
+          "where": "Short links notice on the dashboard",
+          "text": "The fixed card about short links moving to the new address is gone from the dashboard; the same message can be posted as a HOP announcement, and the explanation page stays available."
+        }
+      ]
+    },
+    {
+      "kind": "tag",
+      "date": "2026-11-14T00:00:00Z",
+      "title": "QR codes page and calmer analytics",
+      "url": "https://github.com/navi-crwn/LinkHop/releases/tag/v2.4.0",
+      "id": "v2.4.0",
+      "app": "LinkHop",
+      "repo": "LinkHop",
+      "version": "2.4.0",
+      "summary": "A new QR codes page inside the dashboard, and a tidier create dialog, analytics page and sidebar.",
+      "items": [
+        {
+          "type": "added",
+          "where": "QR codes page",
+          "text": "The \"QR codes\" entry in the dashboard menu now opens a page inside the dashboard instead of the public tool. It lists the QR codes of your short links and the codes you keep yourself (Wi-Fi, contact card, link or text). Create QR makes a new one, Save keeps it, and each saved code can be viewed, downloaded as PNG or SVG, renamed or deleted. What a saved code carries, such as a Wi-Fi password, is stored encrypted and shown only to you, up to 50 codes per account. Asked for because the menu used to leave the dashboard and a made code could not be kept."
+        },
+        {
+          "type": "changed",
+          "where": "Create dialog",
+          "text": "The Folder picker is now on the left, next to Tags, and the right side shows only the link preview, also for the QR and Deep link entries of the Create menu. Reported by a user: the folder belongs with the other fields you fill in."
+        },
+        {
+          "type": "changed",
+          "where": "Analytics",
+          "text": "The list of links is as wide as its button instead of stretching across the page. On wide screens (1280 px and up) the chart sits beside the four key numbers and is taller. The smaller tabs under a tab (Countries, Domains, Devices, Links) now look smaller and sit right under their tab, and the main tabs wrap onto a second line on a phone instead of scrolling sideways. Reported by a user: the page looked stretched and the two rows of tabs looked alike."
+        },
+        {
+          "type": "changed",
+          "where": "Sidebar",
+          "text": "\"Part of Hop Easy Link\" is now at the bottom of the sidebar on every dashboard page, no longer under the page content, where its place changed with the length of the page."
+        },
+        {
+          "type": "changed",
+          "where": "Public pages when signed in",
+          "text": "On information pages, the changelog, the public QR tool and the link checker, the logo and the back link now take a signed-in person to the dashboard and say so; visitors still go to the front page."
+        },
+        {
+          "type": "changed",
+          "where": "Public top bar on a phone",
+          "text": "The Sign up (or Dashboard) button now lives in the menu on small screens. In German and Russian the bar was wider than the screen and pushed the menu button out of sight."
+        },
+        {
+          "type": "fixed",
+          "where": "QR sheet in the create dialog",
+          "text": "Reset now only restores the colours and logo; it used to switch the QR code off as well. After the sheet closes, the keyboard focus returns to a control you can see."
+        },
+        {
+          "type": "fixed",
+          "where": "Confirm questions",
+          "text": "Questions such as \"Delete this QR code?\" did nothing when the family's own dialogs could not load and the browser's plain question was used instead; the action now goes ahead after you confirm."
+        },
+        {
+          "type": "security",
+          "where": "Framework update",
+          "text": "The web framework LinkHop runs on is updated to a version that closes a security advisory published on 2026-11-13, together with a few small packages it relies on. Nothing changes in how the site looks or works."
+        },
+        {
+          "type": "removed",
+          "where": "Control center settings",
+          "text": "Eight site and search settings that never changed any page are no longer offered to the control center; an older control center that still sends them gets no error and nothing is stored."
+        }
+      ]
+    },
+    {
+      "kind": "tag",
+      "date": "2026-11-14T00:00:00Z",
+      "title": "API rules and cookies",
+      "url": "https://github.com/navi-crwn/LinkHop/releases/tag/v2.3.3",
+      "id": "v2.3.3",
+      "app": "LinkHop",
+      "repo": "LinkHop",
+      "version": "2.3.3",
+      "summary": "",
+      "items": [
+        {
+          "type": "fixed",
+          "where": "API alias rule",
+          "text": "A new link made through the token API takes an alias of 3 to 48 letters, numbers and hyphens, the same as the link form. Older links with an underscore stay readable and can still be deleted through the API."
+        },
+        {
+          "type": "fixed",
+          "where": "API link password",
+          "text": "A link password set through the token API must be at least six characters, the same as the link form (it used to accept four). The API page now states both rules."
+        },
+        {
+          "type": "fixed",
+          "where": "Language cookie and caches",
+          "text": "Pages now tell shared caches that they depend on the visitor's cookies, so a cache never keeps one visitor's language for another. Public images and files keep their own caching."
+        },
+        {
+          "type": "fixed",
+          "where": "First visit",
+          "text": "A visit without a language cookie no longer receives the one-time clean-up cookies; the clean-up runs on the first visit that carries a language cookie. A plain page is now free of preference cookies, like the bio pages."
+        }
+      ]
+    },
+    {
+      "kind": "tag",
+      "date": "2026-11-13T00:00:00Z",
+      "title": "A calmer create dialog and analytics",
+      "url": "https://github.com/navi-crwn/LinkHop/releases/tag/v2.3.2",
+      "id": "v2.3.2",
+      "app": "LinkHop",
+      "repo": "LinkHop",
+      "version": "2.3.2",
+      "summary": "",
+      "items": [
+        {
+          "type": "changed",
+          "where": "Create dialog",
+          "text": "A short core (destination, short link, tags) with the preview beside it, and every other option group in its own small sheet that opens from a button: campaign tags, QR code, social preview, schedule and limits, protection, open in the app, routing and split, WhatsApp rotator. A button that was filled in shows a short summary."
+        },
+        {
+          "type": "changed",
+          "where": "Create button",
+          "text": "The top bar action is now \"Create\". The main button opens the dialog as before, and the arrow beside it offers Link, QR code and Deep link. On pages without the dialog these entries open the links page with the matching sheet."
+        },
+        {
+          "type": "changed",
+          "where": "Analytics",
+          "text": "More compact, especially on a phone: one toolbar row (link picker, time range, and Location and Device together in one Filter menu), one card with the four key numbers, the chart, and one card with tabs for every breakdown."
+        },
+        {
+          "type": "changed",
+          "where": "Languages",
+          "text": "About 150 texts of the create dialog and analytics that were English in every language are now translated in all nine languages."
+        },
+        {
+          "type": "fixed",
+          "where": "Analytics chart and map",
+          "text": "The chart, the map and the country focus work again on the reworked page; a script error stopped the whole block from loading. Pages are now checked for this automatically."
+        },
+        {
+          "type": "fixed",
+          "where": "QR chip",
+          "text": "Opening the QR sheet no longer switches the QR on; a switch inside the sheet (or the Create menu entry) does, and it switches off again for the next link. The dialog and its sheets are solid surfaces instead of half see-through."
+        },
+        {
+          "type": "fixed",
+          "where": "Create dialog address",
+          "text": "The link that opens the dialog is read once, so the dialog no longer reopens after the page reloads for a new link. The campaign tag sheet no longer carries over the previous link's fields, the QR sheet keeps its buttons in view on a short window, and the WhatsApp rotator and app store sheets say why they are paused."
+        },
+        {
+          "type": "fixed",
+          "where": "Analytics texts",
+          "text": "The page has a hidden main heading again for screen readers, and \"24h\", \"via proxy/VPN\" and the empty list texts follow the reader's language."
+        }
+      ]
+    },
+    {
+      "kind": "tag",
+      "date": "2026-11-12T00:00:00Z",
+      "title": "Analytics list, slugs and search engines",
+      "url": "https://github.com/navi-crwn/LinkHop/releases/tag/v2.3.1",
+      "id": "v2.3.1",
+      "app": "LinkHop",
+      "repo": "LinkHop",
+      "version": "2.3.1",
+      "summary": "",
+      "items": [
+        {
+          "type": "fixed",
+          "where": "Analytics link list",
+          "text": "The open list of links was painted under the number cards; it now sits above them with a solid background, and Escape closes it and returns to its button."
+        },
+        {
+          "type": "fixed",
+          "where": "Create dialog",
+          "text": "On wide screens the preview column stays in view while the options scroll."
+        },
+        {
+          "type": "fixed",
+          "where": "Slug fields",
+          "text": "All forms now accept exactly what the server accepts: letters, digits and hyphens, 3 to 48. The dialog used to allow underscores and any length, so such links came back with an error."
+        },
+        {
+          "type": "fixed",
+          "where": "API deleting links",
+          "text": "A hub token with the \"edit and delete short links\" permission can delete a link through the API, and the docs page says so in nine languages."
+        },
+        {
+          "type": "changed",
+          "where": "Search engines",
+          "text": "Every public page names its canonical address, its language versions and a picture for sharing, the same way the hub does, and the home page and QR page describe what they do in their titles."
+        },
+        {
+          "type": "changed",
+          "where": "Theme and language",
+          "text": "The chosen theme and language are shared with the other HOP apps through cookies, so a choice made in one app holds in the others."
+        }
+      ]
+    },
+    {
+      "kind": "tag",
+      "date": "2026-11-12T00:00:00Z",
+      "title": "WhatsApp rotator, claiming guest links and app store links",
+      "url": "https://github.com/navi-crwn/LinkHop/releases/tag/v2.3.0",
+      "id": "v2.3.0",
+      "app": "LinkHop",
+      "repo": "LinkHop",
+      "version": "2.3.0",
+      "summary": "",
+      "items": [
+        {
+          "type": "added",
+          "where": "WhatsApp rotator",
+          "text": "A link can hold up to 10 WhatsApp numbers, each with a weight and an optional prefilled message; every visit goes to one of them, in turn or by weight, so a team can share incoming chats. Accounts only."
+        },
+        {
+          "type": "added",
+          "where": "Claiming guest links",
+          "text": "After signing in, the browser that made guest links sees \"You made N links before signing in\" with a Claim button on the dashboard and My links. Claiming respects your active-link limit and says how many are left."
+        },
+        {
+          "type": "added",
+          "where": "App store link",
+          "text": "One short link that sends each system to its own app store: Google Play, the App Store, the Mac App Store or the Microsoft Store; everyone else goes to the destination."
+        },
+        {
+          "type": "changed",
+          "where": "Open in the app",
+          "text": "The list of known apps now comes from the shared safety package and is stricter: only secure (https) destinations are opened in an app, and the address must match the app's own name exactly. Everything else is a normal redirect, never an error."
+        },
+        {
+          "type": "changed",
+          "where": "WhatsApp rotator counts",
+          "text": "Each number counts only the clicks from the time it was added."
+        }
+      ]
+    },
+    {
+      "kind": "tag",
+      "date": "2026-11-11T00:00:00Z",
+      "title": "QR page, PayHop and a family look",
+      "url": "https://github.com/navi-crwn/LinkHop/releases/tag/v2.2.0",
+      "id": "v2.2.0",
+      "app": "LinkHop",
+      "repo": "LinkHop",
+      "version": "2.2.0",
+      "summary": "",
+      "items": [
+        {
+          "type": "added",
+          "where": "QR page",
+          "text": "A public page that makes QR codes in your browser: Wi-Fi, contact card, and link or text, with colours, shapes, a centre logo, scan advice, PNG and SVG download and a printable table card in nine languages. Nothing you type is sent to a server."
+        },
+        {
+          "type": "added",
+          "where": "QR codes link",
+          "text": "A \"QR codes\" link in the top bar and account menu, and a note on the link page: the code holds the short address, so a new destination keeps the printed code working."
+        },
+        {
+          "type": "added",
+          "where": "PayHop",
+          "text": "PayHop joins the family and is named on the FAQ, features and home pages in nine languages."
+        },
+        {
+          "type": "added",
+          "where": "Account check",
+          "text": "Switching accounts at the hub no longer leaves the old account here: pages that show the account confirm it with the hub every few minutes."
+        },
+        {
+          "type": "added",
+          "where": "Changelog page",
+          "text": "The changelog page can be rebuilt on each update."
+        },
+        {
+          "type": "changed",
+          "where": "Family assets",
+          "text": "The family's shared pictures and 3D marks are updated, so the home page shows the new marks."
+        },
+        {
+          "type": "changed",
+          "where": "Sitemap",
+          "text": "The sitemap lists only pages of the address that serves it."
+        },
+        {
+          "type": "changed",
+          "where": "Error pages",
+          "text": "The public error pages use the family look in light and dark, and their texts were already in nine languages."
+        },
+        {
+          "type": "changed",
+          "where": "Short link notice",
+          "text": "The page about the move to /l/ is now translated in nine languages."
+        },
+        {
+          "type": "changed",
+          "where": "Reserved words",
+          "text": "Words used by other HOP apps, such as qr, wifi, pay and send, can no longer become a new short link; existing links keep working."
+        },
+        {
+          "type": "changed",
+          "where": "Family row",
+          "text": "Every app shows \"Part of Hop Easy Link\" with the HOP ID mark at the start of its footer, the footer no longer has a language row, and signing out brings you back to this app."
+        },
+        {
+          "type": "removed",
+          "where": "Unused pictures",
+          "text": "Screenshots and image files that nothing used."
+        },
+        {
+          "type": "fixed",
+          "where": "Guest form",
+          "text": "The form on the home page has a tidier layout; the human check opens only when asked and no longer overlaps the rows below."
+        },
+        {
+          "type": "fixed",
+          "where": "Changelog page",
+          "text": "The page lists every release again."
+        }
+      ]
+    },
+    {
+      "kind": "tag",
+      "date": "2026-11-10T00:00:00Z",
+      "title": "FileHop and guest link limits",
+      "url": "https://github.com/navi-crwn/LinkHop/releases/tag/v2.1.0",
+      "id": "v2.1.0",
+      "app": "LinkHop",
+      "repo": "LinkHop",
+      "version": "2.1.0",
+      "summary": "",
+      "items": [
+        {
+          "type": "added",
+          "where": "FileHop",
+          "text": "FileHop joins the family and is named wherever LinkHop lists its sibling apps, in nine languages."
+        },
+        {
+          "type": "added",
+          "where": "Link picker for other apps",
+          "text": "Other HOP apps can list your links for you to pick from, with a token that allows reading links."
+        },
+        {
+          "type": "added",
+          "where": "Guest link limits",
+          "text": "Guest links are limited per hour and per rolling 24 hours, and many different visitors sending the same destination in a short time are held behind the warning page. Why: to stop abuse without bothering normal visitors."
+        },
+        {
+          "type": "changed",
+          "where": "Controls",
+          "text": "Inputs, selects, buttons and search follow the family's control standard: one shape and height, comfortable touch targets on phones, and no motion for people who ask for less."
+        },
+        {
+          "type": "fixed",
+          "where": "Phishing kit",
+          "text": "Links of a known account-takeover kit are now recognised and held for review, also on ordinary domains."
+        }
+      ]
+    },
+    {
+      "kind": "tag",
+      "date": "2025-12-12T00:00:00Z",
+      "title": "Link in Bio",
+      "url": "https://github.com/navi-crwn/LinkHop/releases/tag/v2.0.0",
+      "id": "v2.0.0",
+      "app": "LinkHop",
+      "repo": "LinkHop",
+      "version": "2.0.0",
+      "summary": "",
+      "items": [
+        {
+          "type": "added",
+          "where": "Link in Bio",
+          "text": "Bio pages at hel.ink/b/username with themes, animations, fonts, social icons, many block types, password protection, QR codes and analytics."
+        },
+        {
+          "type": "added",
+          "where": "Brand icons",
+          "text": "More than 150 brand icons for bio pages."
+        },
+        {
+          "type": "added",
+          "where": "Admin bio view",
+          "text": "Admins can monitor and manage all bio pages."
+        },
+        {
+          "type": "changed",
+          "where": "Name",
+          "text": "The service is now called HEL.ink, and marketing pages and the footer were updated."
+        },
+        {
+          "type": "fixed",
+          "where": "Pages",
+          "text": "Broken brand icons, a link to a missing page and inconsistent branding on error pages."
+        },
+        {
+          "type": "security",
+          "where": "Protection",
+          "text": "Content security headers, stricter rate limits on the API and a better abuse reporting system."
+        }
+      ]
+    },
+    {
+      "kind": "tag",
+      "date": "2025-11-18T00:00:00Z",
+      "title": "First release",
+      "url": "https://github.com/navi-crwn/LinkHop/releases/tag/v1.0.0",
+      "id": "v1.0.0",
+      "app": "LinkHop",
+      "repo": "LinkHop",
+      "version": "1.0.0",
+      "summary": "",
+      "items": [
+        {
+          "type": "added",
+          "where": "Short links",
+          "text": "Custom slugs, password protection, expiry dates, folders and tags."
+        },
+        {
+          "type": "added",
+          "where": "QR codes and analytics",
+          "text": "QR codes as PNG or SVG, click analytics with country, device, browser and referrer."
+        },
+        {
+          "type": "added",
+          "where": "Accounts",
+          "text": "Sign-in with Google, two-factor authentication, email verification and an API with tokens."
+        },
+        {
+          "type": "added",
+          "where": "Admin and safety",
+          "text": "Admin dashboard, user management, IP bans, a domain blacklist, abuse reports and a human check on forms."
+        }
+      ]
+    }
+  ]
+}

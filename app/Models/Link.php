@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\LinkService;
+use App\Support\ClickSource;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,12 +19,25 @@ class Link extends Model
         'slug',
         'target_url',
         'user_id',
+        'creator_hash',
+        'claim_token_hash',
         'status',
+        'safety_status',
+        'content_warning',
+        'warning_reason',
         'clicks',
         'last_clicked_at',
         'folder_id',
         'password_hash',
         'expires_at',
+        'max_clicks',
+        'starts_at',
+        'fallback_url',
+        'routing_rules',
+        'ab_variants',
+        'app_links',
+        'wa_mode',
+        'wa_numbers',
         'redirect_type',
         'custom_title',
         'custom_description',
@@ -34,15 +48,57 @@ class Link extends Model
         'qr_logo_url',
     ];
 
+    // The claim token hash is a secret of the browser that made a guest link: never in a response.
+    protected $hidden = ['claim_token_hash'];
+
     protected $casts = [
+        'wa_numbers' => 'array',
+        'wa_cursor' => 'integer',
         'clicks' => 'integer',
         'last_clicked_at' => 'datetime',
         'expires_at' => 'datetime',
+        'starts_at' => 'datetime',
+        'max_clicks' => 'integer',
+        'routing_rules' => 'array',
+        'ab_variants' => 'array',
+        'app_links' => 'array',
+        'last_checked_at' => 'datetime',
+        'last_safety_scan_at' => 'datetime',
+        'broken_since' => 'datetime',
+        'check_failures' => 'integer',
     ];
 
     public const STATUS_ACTIVE = 'active';
 
     public const STATUS_INACTIVE = 'inactive';
+
+    /** safety_status of a guest link to a site the allowlist does not know: a warning page until abuse:scan clears it. */
+    public const SAFETY_PENDING = 'pending';
+
+    public const SAFETY_SAFE = 'safe';
+
+    public const SAFETY_FLAGGED = 'flagged';
+
+    public const WARNING_NONE = 'none';
+
+    public const WARNING_SENSITIVE = 'sensitive';
+
+    public const WARNING_ADULT = 'adult';
+
+    public function isAdult(): bool
+    {
+        return $this->content_warning === self::WARNING_ADULT;
+    }
+
+    public function isSensitive(): bool
+    {
+        return $this->content_warning === self::WARNING_SENSITIVE;
+    }
+
+    public function requiresContentWarning(): bool
+    {
+        return in_array($this->content_warning, [self::WARNING_SENSITIVE, self::WARNING_ADULT], true);
+    }
 
     public function user(): BelongsTo
     {
@@ -81,6 +137,8 @@ class Link extends Model
     {
         return $query->where('links.status', self::STATUS_ACTIVE)
             ->where(fn ($q) => $q->whereNull('links.expires_at')->orWhere('links.expires_at', '>', now()))
+            ->where(fn ($q) => $q->whereNull('links.starts_at')->orWhere('links.starts_at', '<=', now()))
+            ->where(fn ($q) => $q->whereNull('links.max_clicks')->orWhereColumn('links.clicks', '<', 'links.max_clicks'))
             ->whereNot(fn ($q) => $q->guestExpired());
     }
 
@@ -91,13 +149,39 @@ class Link extends Model
     {
         return $query->where(fn ($q) => $q->where('links.status', '!=', self::STATUS_ACTIVE)
             ->orWhere('links.expires_at', '<=', now())
+            ->orWhere(fn ($m) => $m->whereNotNull('links.max_clicks')->whereColumn('links.clicks', '>=', 'links.max_clicks'))
             ->orWhere(fn ($g) => $g->guestExpired()));
+    }
+
+    /**
+     * One address, compared the way people mean it: scheme and host in lower case,
+     * no fragment, no trailing slash on a bare path.
+     */
+    public static function normalizeUrl(string $url): string
+    {
+        $parts = parse_url(trim($url));
+        if (! $parts || empty($parts['host'])) {
+            return trim($url);
+        }
+        $path = $parts['path'] ?? '';
+        $path = $path === '/' ? '' : rtrim($path, '/');
+
+        return strtolower($parts['scheme'] ?? 'https').'://'.strtolower($parts['host'])
+            .(isset($parts['port']) ? ':'.$parts['port'] : '')
+            .$path
+            .(isset($parts['query']) ? '?'.$parts['query'] : '');
     }
 
     /** The public form of the link: PUBLIC_URL/l/{slug} (see config/shortener.php). */
     public function getShortUrlAttribute(): string
     {
         return str_replace('www.', '', public_url('l/'.$this->slug));
+    }
+
+    /** The short address as printed in QR codes: ?src=qr tells the redirect that the visit was a scan. */
+    public function getQrUrlAttribute(): string
+    {
+        return ClickSource::tag($this->short_url);
     }
 
     /** The form used before the move to /l/, answered with a 301 until shortener.legacy_slug_until. */
@@ -118,12 +202,45 @@ class Link extends Model
         };
         static::saved($forget);
         static::deleted($forget);
+        // A new destination starts the destination monitor over: nothing is known about it yet.
+        static::updating(function (Link $link) {
+            if ($link->isDirty('target_url')) {
+                $link->last_checked_at = null;
+                $link->last_status = null;
+                $link->check_failures = 0;
+                $link->broken_since = null;
+            }
+        });
     }
 
     public function isExpired(): bool
     {
         return ($this->expires_at !== null && now()->greaterThan($this->expires_at))
             || $this->isGuestExpired();
+    }
+
+    /** The destination monitor found the destination not answering (see links:check-destinations). */
+    public function isBroken(): bool
+    {
+        return $this->broken_since !== null;
+    }
+
+    /** Not live yet: a start time is set and has not come. */
+    public function isNotStarted(): bool
+    {
+        return $this->starts_at !== null && now()->lessThan($this->starts_at);
+    }
+
+    /** Out of clicks: a limit is set and that many people have already come. */
+    public function isLimitReached(?int $counted = null): bool
+    {
+        return $this->max_clicks !== null && ($counted ?? (int) $this->clicks) >= $this->max_clicks;
+    }
+
+    /** Over for good or for now: expired or out of clicks (a link that has not started is not "ended"). */
+    public function hasEnded(): bool
+    {
+        return $this->isExpired() || $this->isLimitReached();
     }
 
     /**
@@ -172,8 +289,36 @@ class Link extends Model
         ];
     }
 
+    /** A guest link to an unknown site that no scan has cleared yet: visitors see a warning page first. */
+    public function isPendingSafety(): bool
+    {
+        return $this->safety_status === self::SAFETY_PENDING;
+    }
+
     public function requiresPassword(): bool
     {
         return filled($this->password_hash);
+    }
+
+    /**
+     * True when what a visitor meets can still change after the redirect: a warning, a password, a routing
+     * rule, the A/B split, a click limit, a start or end time, a fallback address, the preview page,
+     * "open in the app", or a pending safety check. A browser that stored a permanent redirect keeps the old
+     * answer, so these links must answer with a temporary one (see RedirectController).
+     */
+    public function hasDynamicFeatures(): bool
+    {
+        return $this->requiresContentWarning()
+            || $this->requiresPassword()
+            || $this->isPendingSafety()
+            || (bool) $this->enable_preview
+            || $this->max_clicks !== null
+            || $this->expires_at !== null
+            || $this->starts_at !== null
+            || filled($this->fallback_url)
+            || ! empty($this->routing_rules)
+            || ! empty($this->ab_variants)
+            || ! empty($this->app_links)
+            || $this->wa_mode !== null;
     }
 }

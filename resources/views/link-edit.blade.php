@@ -1,6 +1,10 @@
 <x-app-layout>
-    <x-slot name="pageTitle">LinkHop - Edit /{{ $link->slug }}</x-slot>
-    <x-page-header title="Edit link" subtitle="{{ $link->short_url }}">
+    <x-slot name="pageTitle">{{ __('Edit') }} /{{ $link->slug }}</x-slot>
+    @php
+        // The state a visitor meets, next to the address: an exhausted or expired link is not simply "active".
+        $state = $link->isExpired() ? __('Expired') : ($link->status !== 'active' ? __('Inactive') : ($link->isLimitReached() ? __('Limit reached') : ($link->isNotStarted() ? __('Not started yet') : __('Active'))));
+    @endphp
+    <x-page-header title="Edit link" subtitle="{{ $link->short_url }} · {{ $state }}">
         <x-slot name="actions">
             <a href="{{ route('links.show', $link) }}" class="btn-ghost btn-sm">Analytics</a>
             <a href="{{ route('links.index') }}" class="btn-soft btn-sm">My links</a>
@@ -25,17 +29,29 @@
                 <p class="mt-1 text-xs text-muted">Where the short link sends visitors.</p>
             </div>
             <div class="space-y-3 md:col-span-2">
-                <div>
+                <div x-data="urlPreview('{{ route('links.fetch-og') }}', @js($link->target_url))">
                     <label class="label" for="target_url">Destination URL</label>
-                    <input id="target_url" type="url" name="target_url" value="{{ old('target_url', $link->target_url) }}" required class="input">
+                    <input id="target_url" type="url" name="target_url" value="{{ old('target_url', $link->target_url) }}" required class="input"
+                           @input="schedule($event.target.value)" @paste="$nextTick(() => schedule($el.value, true))">
+                    <div x-show="loading || info" x-cloak class="mt-2 rounded-xl border border-slate-500/15 px-3 py-2" aria-live="polite">
+                        <p x-show="loading && !info" class="text-xs text-muted">{{ __('Looking up the page…') }}</p>
+                        <p x-show="info" class="truncate text-sm font-medium text-ink" x-text="info?.title"></p>
+                        <p x-show="info?.description" class="line-clamp-2 text-xs text-muted" x-text="info?.description"></p>
+                    </div>
                 </div>
+                <p class="-mt-1 text-xs text-muted">{{ __('The QR code holds the short address. Change the destination any time: the printed code keeps working.') }}</p>
+                <x-utm-builder target="target_url" />
                 <div class="grid gap-3 sm:grid-cols-3">
-                    <div class="sm:col-span-2">
+                    <div class="sm:col-span-2" x-data="slugField('{{ route('links.slug-check') }}', {{ $link->id }}, @js($link->slug))">
                         <label class="label" for="slug">Slug</label>
                         <div class="flex items-center gap-2">
                             <span class="shrink-0 text-sm text-muted">{{ public_host() }}/l/</span>
-                            <input id="slug" type="text" name="slug" value="{{ old('slug', $link->slug) }}" class="input">
+                            <input id="slug" type="text" name="slug" value="{{ old('slug', $link->slug) }}" pattern="[A-Za-z0-9\-]{3,48}" title="{{ __('Slug can only contain letters, numbers, and hyphens.') }}" class="input" autocomplete="off" aria-describedby="slug-check"
+                                   @input.debounce.350ms="check.run($event.target.value)">
                         </div>
+                        <p id="slug-check" x-show="check.state === 'ok' || check.state === 'bad'" x-cloak x-text="check.message" role="status" aria-live="polite"
+                           class="mt-1 text-xs" :class="check.state === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-300'"></p>
+                        <p id="slug-qr-note" x-data="{ changed: false }" @input.window="if ($event.target.id === 'slug') changed = $event.target.value !== @js($link->slug)" role="status" class="mt-1 text-xs" :class="changed ? 'font-medium text-amber-700 dark:text-amber-300' : 'text-muted'">{{ __('Changing the slug changes the QR code. The old printed code will stop working.') }}</p>
                     </div>
                     <div>
                         <label class="label" for="status">Status</label>
@@ -45,13 +61,15 @@
                         </select>
                     </div>
                 </div>
-                <div>
+                <div x-data="{ redirect: @js($redirect) }">
                     <label class="label" for="redirect_type">Redirect type</label>
-                    <select id="redirect_type" name="redirect_type" class="input sm:w-60!">
+                    <select id="redirect_type" name="redirect_type" class="input sm:w-60!" x-model="redirect" aria-describedby="redirect-note">
                         <option value="302" @selected($redirect === '302')>302 · temporary</option>
                         <option value="301" @selected($redirect === '301')>301 · permanent</option>
                         <option value="307" @selected($redirect === '307')>307 · temporary, keeps method</option>
+                        <option value="308" @selected($redirect === '308')>308 · permanent, keeps method</option>
                     </select>
+                    <p id="redirect-note" x-show="redirect === '301' || redirect === '308'" x-cloak class="mt-1 text-xs text-amber-700 dark:text-amber-300">{{ __('Browsers remember a permanent redirect: visitors who already opened the link keep going to the old address if you change it. A link with a warning, a password, a rule, a limit or a start or end time answers with a temporary redirect instead.') }}</p>
                 </div>
             </div>
         </div>
@@ -64,7 +82,10 @@
             <div class="space-y-3 md:col-span-2">
                 <div>
                     <label class="label" for="folder_id">Folder</label>
-                    <select id="folder_id" name="folder_id" class="input" required>
+                    {{-- Optional: a link may sit in no folder. Without the empty choice the form could not be saved
+                         when there were no folders, and saving silently moved an unfiled link into the first one. --}}
+                    <select id="folder_id" name="folder_id" class="input">
+                        <option value="" @selected(blank(old('folder_id', $link->folder_id)))>{{ __('No folder') }}</option>
                         @foreach ($folders as $folder)
                             <option value="{{ $folder->id }}" @selected((int) old('folder_id', $link->folder_id) === (int) $folder->id)>{{ $folder->name }}</option>
                         @endforeach
@@ -74,13 +95,13 @@
                     <div class="flex items-center justify-between gap-2">
                         <span class="label">Tags</span>
                         @if (count($tags) > 12)
-                            <input type="search" x-model="search" placeholder="Filter tags" aria-label="Filter tags" class="input w-40! py-1! text-xs">
+                            <input type="search" x-model="search" placeholder="Filter tags" aria-label="Filter tags" class="input input-dense w-40!">
                         @endif
                     </div>
                     @if (count($tags) === 0)
                         <p class="text-xs text-muted">No tags yet. <a href="{{ route('tags.index') }}" class="underline">Create one</a>.</p>
                     @else
-                        <div class="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto">
+                        <div class="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto" role="group" aria-label="{{ __('Tags') }}">
                             @foreach ($tags as $tag)
                                 <label class="cursor-pointer" x-show="!search || @js(mb_strtolower($tag->name)).includes(search.toLowerCase())">
                                     <input type="checkbox" name="tags[]" value="{{ $tag->id }}" class="peer sr-only" @checked(in_array((int) $tag->id, $selectedTags, true))>
@@ -104,17 +125,53 @@
                     <input id="flinked-1" type="password" name="password" class="input" placeholder="Leave blank to keep" autocomplete="new-password">
                     @if ($link->requiresPassword())
                         <label class="mt-2 flex items-center gap-2 text-xs text-muted">
-                            <input type="checkbox" name="remove_password" value="1" class="rounded-sm border-slate-400/50 text-indigo-600 focus:ring-indigo-500">
+                            <input type="checkbox" name="remove_password" value="1" class="border-slate-400/50 text-indigo-600 focus:ring-indigo-500">
                             Remove the current password
                         </label>
                     @endif
                 </div>
                 <div>
-                    <label for="flinked-2" class="label">Expires at</label>
+                    <label for="flinked-2" class="label">{{ __('Expires at') }} <span class="font-normal text-muted">(UTC)</span></label>
                     <input id="flinked-2" type="datetime-local" name="expires_at" value="{{ old('expires_at', optional($link->expires_at)->format('Y-m-d\TH:i')) }}" class="input">
+                    <x-input-error :messages="$errors->get('expires_at')" class="mt-1" />
                 </div>
             </div>
         </div>
+
+        <div class="grid gap-4 p-5 md:grid-cols-3">
+            <div>
+                <h2 class="section-title">{{ __('Limits and schedule') }}</h2>
+                <p class="mt-1 text-xs text-muted">{{ __('Start later, stop after a number of visits, and say where visitors go when the link has ended.') }}</p>
+            </div>
+            <div class="space-y-3 md:col-span-2">
+                <div>
+                    <label for="starts_at" class="label">{{ __('Starts at') }} <span class="font-normal text-muted">(UTC)</span></label>
+                    <input id="starts_at" type="datetime-local" name="starts_at" value="{{ old('starts_at', optional($link->starts_at)->format('Y-m-d\TH:i')) }}" class="input">
+                    <x-input-error :messages="$errors->get('starts_at')" class="mt-1" />
+                    <p class="mt-1 text-xs text-muted">{{ __('Until then the link says it is not live yet.') }}</p>
+                </div>
+                <div>
+                    <label for="max_clicks" class="label">{{ __('Stop after this many clicks') }}</label>
+                    <input id="max_clicks" type="number" min="1" max="10000000" inputmode="numeric" name="max_clicks" value="{{ old('max_clicks', $link->max_clicks) }}" placeholder="{{ __('Leave empty for no limit') }}" class="input sm:w-60!">
+                    <x-input-error :messages="$errors->get('max_clicks')" class="mt-1" />
+                    <p class="mt-1 text-xs text-muted">{{ __('Visits by crawlers and link-preview bots are not counted.') }} {{ __(':count clicks so far.', ['count' => number_format($link->clicks)]) }}</p>
+                </div>
+                <div>
+                    <label for="fallback_url" class="label">{{ __('When the link has ended, send visitors to') }}</label>
+                    <input id="fallback_url" type="url" name="fallback_url" value="{{ old('fallback_url', $link->fallback_url) }}" placeholder="https://" class="input">
+                    <x-input-error :messages="$errors->get('fallback_url')" class="mt-1" />
+                    <p class="mt-1 text-xs text-muted">{{ __('Used after the expiry date or when the clicks run out. Empty shows a notice.') }}</p>
+                </div>
+            </div>
+        </div>
+
+        <x-link-store-fields :link="$link" :section="true" />
+
+        <x-link-routing-fields :link="$link" :section="true" />
+
+        <x-link-app-fields :link="$link" :section="true" />
+
+        <x-link-whatsapp-fields :link="$link" :section="true" />
 
         <div class="grid gap-4 p-5 md:grid-cols-3">
             <div>
@@ -134,6 +191,7 @@
                     <label for="flinked-6" class="label">Image URL</label>
                     <input id="flinked-6" type="url" name="custom_image_url" value="{{ old('custom_image_url', $link->custom_image_url) }}" class="input" placeholder="https://">
                 </div>
+                <x-content-warning-fields :link="$link" />
             </div>
         </div>
 

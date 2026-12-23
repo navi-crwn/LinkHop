@@ -2,12 +2,16 @@
 
 namespace App\Http\Requests;
 
+use App\Support\EncryptedNoteLink;
+use App\Support\LinkRouting;
 use App\Support\ReservedSlugs;
 use Hop\Safety\LinkSafety;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ShortenLinkRequest extends FormRequest
 {
+    use ForgetsNoteKeysOnFailure;
+
     public function authorize(): bool
     {
         return true;
@@ -25,15 +29,17 @@ class ShortenLinkRequest extends FormRequest
                 ReservedSlugs::rule(),
             ],
             'cf-turnstile-response' => ['nullable', 'string'],
+            'content_warning' => ['nullable', 'in:none,sensitive,adult'],
+            'warning_reason' => ['nullable', 'string', 'max:255'],
         ];
     }
 
     protected function prepareForValidation()
     {
         $url = $this->input('target_url');
-        if ($url && ! preg_match('/^https?:\/\//i', $url)) {
+        if ($url && is_string($url) && ! preg_match('/^https?:\/\//i', $url)) {
             $this->merge([
-                'target_url' => 'https://'.$url,
+                'target_url' => LinkRouting::address($url),
             ]);
         }
     }
@@ -59,6 +65,14 @@ class ShortenLinkRequest extends FormRequest
                     $validator->errors()->add('target_url', $reason);
                 }
             }
+            // The WhatsApp rotator is for accounts: a guest request that carries one is refused, never quietly dropped.
+            if ($this->hasAny(['store_mode', 'store_links', 'routing_rules'])) {
+                $validator->errors()->add('store_mode', __('Routing and app store links are for accounts. Sign in to use them.'));
+            }
+            if ($this->hasAny(['wa_mode', 'wa_numbers'])) {
+                $validator->errors()->add('wa_mode', __('The WhatsApp rotator is for accounts. Sign in to use it.'));
+            }
+            app(EncryptedNoteLink::class)->refuseIn($validator, $this->all(), ['warning_reason']);
         });
     }
 }

@@ -23,10 +23,17 @@ return [
     'public_url' => rtrim((string) (env('PUBLIC_URL') ?: env('APP_URL', 'http://localhost')), '/'),
     'hub_url' => rtrim((string) env('HOP_HUB_URL', 'https://hub.hel.ink'), '/'),
 
+    // Show the hub's family announcement on the dashboard (App\Support\FamilyAnnouncements). Off: no request to the hub.
+    'family_announcements' => (bool) env('HOP_ANNOUNCEMENTS', true),
+
     // The HOP control center (Imperium): where moderation lives. Null hides the
     // sidebar item and /admin explains where the admin pages went.
     'control_url' => env('HOP_CONTROL_URL'),
     'control_name' => env('HOP_CONTROL_NAME', 'Control center'),
+
+    // Imperium's notification inbox (POST /hop/notify, loopback only on the same machine, e.g. http://127.0.0.1:8100).
+    // Empty: the daily guest digest (links:guest-digest) is only kept here and served at /api/hop/x/guest-digest.
+    'notify_url' => env('HOP_NOTIFY_URL'),
 
     // Seconds a signed server-to-server request (Imperium -> /api/hop/*, hub -> /internal/*) stays valid.
     'request_max_age' => 120,
@@ -88,13 +95,22 @@ return [
         ],
     ],
 
+    // Hosts of NoteHop. An encrypted note keeps its key in the address fragment (#k=...), so LinkHop refuses to
+    // shorten an address on these hosts that carries one. note.hel.ink and the short host n.hel.ink always count;
+    // NOTEHOP_URL, NOTEHOP_SHARE_URL and the registered NoteHop app are added automatically, and HOP_NOTE_HOSTS
+    // (comma separated) adds any other domain that serves NoteHop.
+    'note_hosts' => array_values(array_unique(array_filter(array_map('trim', array_merge(
+        ['note.hel.ink', 'n.hel.ink'],
+        explode(',', (string) env('HOP_NOTE_HOSTS', '')),
+    ))))),
+
     // Days a released username stays unavailable to other people.
     'username_hold_days' => 90,
 
     // Usernames nobody can take: site routes of every app, staff-looking names,
     // and the brands. Lowercase. Prefixes end with "-".
     'reserved_usernames' => [
-        'hop', 'hopid', 'hop-id', 'imperium', 'citadel', 'linkhop', 'pixelhop', 'notehop', 'remotehop', 'biohop',
+        'hop', 'hopid', 'hop-id', 'imperium', 'citadel', 'linkhop', 'pixelhop', 'notehop', 'filehop', 'payhop', 'pay', 'remotehop', 'biohop',
         'helink', 'hel', 'hel-ink', 'hub', 'admin', 'administrator', 'root', 'system', 'moderator', 'mod',
         'staff', 'team', 'official', 'support', 'help', 'abuse', 'report', 'dmca', 'security', 'verify',
         'verified', 'legal', 'billing', 'owner', 'sysadmin', 'webmaster', 'postmaster', 'hostmaster',
@@ -112,5 +128,5 @@ return [
     ],
     'reserved_username_prefixes' => ['hop-', 'hop_', 'admin-', 'admin_', 'official-', 'official_', 'staff-', 'staff_',
         'support-', 'support_', 'team-', 'team_', 'security-', 'security_', 'verify-', 'verified-', 'linkhop-',
-        'pixelhop-', 'notehop-', 'remotehop-', 'biohop-', 'helink-', 'imperium-'],
+        'pixelhop-', 'notehop-', 'filehop-', 'payhop-', 'remotehop-', 'biohop-', 'helink-', 'imperium-'],
 ];

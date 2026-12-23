@@ -7,6 +7,7 @@ use App\Models\RetiredSlug;
 use App\Support\QrPng;
 use App\Support\ReservedSlugs;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 class LinkService
@@ -32,7 +33,7 @@ class LinkService
         Storage::disk('public')->makeDirectory('qrcodes');
         $fgColor = $this->hexToRgb($link->qr_fg_color ?? '#000000');
         $bgColor = $this->hexToRgb($link->qr_bg_color ?? '#ffffff');
-        $qr = QrPng::render($link->short_url, 512, array_values($fgColor), array_values($bgColor), 2);
+        $qr = QrPng::render($link->qr_url, 512, array_values($fgColor), array_values($bgColor), 2);
         if (filled($link->qr_logo_url)) {
             $qr = $this->overlayLogo($qr, $link->qr_logo_url);
         }
@@ -47,12 +48,22 @@ class LinkService
             if (! $qrImage) {
                 return $qrImageData; // Return original if failed
             }
-            if (! app(UrlGuard::class)->isSafe($logoUrl)) {
-                return $qrImageData; // Reject unsafe (SSRF) logo URLs
-            }
-            $logoData = @file_get_contents($logoUrl);
-            if (! $logoData) {
+            // Checked and pinned in one step: the fetch goes to the addresses that passed UrlGuard, with no redirects.
+            // No 'stream' option: Guzzle would then use PHP's stream handler, which ignores the curl options and so the pin.
+            // The size limit is enforced by curl instead: the transfer is aborted once more than the limit has arrived.
+            $logo = Http::timeout(5)->connectTimeout(3)
+                ->withOptions(['allow_redirects' => false, 'curl' => PinnedFetch::curl($logoUrl) + [
+                    CURLOPT_NOPROGRESS => false,
+                    CURLOPT_PROGRESSFUNCTION => fn ($ch, $total, $received) => $received > QrPng::MAX_LOGO_BYTES ? 1 : 0,
+                ]])
+                ->get($logoUrl);
+            if (! $logo->successful()) {
                 return $qrImageData; // Return original if logo fetch failed
+            }
+            $logoData = $logo->body();
+            $info = $logoData === '' || strlen($logoData) > QrPng::MAX_LOGO_BYTES ? false : @getimagesizefromstring($logoData);
+            if (! $info || $info[0] > QrPng::MAX_LOGO_SIDE || $info[1] > QrPng::MAX_LOGO_SIDE) {
+                return $qrImageData; // Too large, empty or not an image
             }
             $logoImage = @imagecreatefromstring($logoData);
             if (! $logoImage) {

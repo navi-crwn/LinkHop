@@ -32,174 +32,46 @@ if (! function_exists('hub_url')) {
         return $path === '' ? $base : $base.'/'.$path;
     }
 }
+if (! function_exists('asset_host_url')) {
+    /**
+     * An address for a file the app host serves (ASSET_URL, default APP_URL: /storage, /images, /brand, /build) that
+     * works on any page, whichever host rendered it. A page at hel.ink/b/ or hel.ink/l/ would otherwise ask hel.ink for
+     * "/storage/x.png" and get a 404. Absolute addresses (http, https, //host, data:, blob:) are returned unchanged.
+     * asset_host_url('/storage/a.png') → https://link.hel.ink/storage/a.png.
+     */
+    function asset_host_url(?string $path): string
+    {
+        $path = trim((string) $path);
+        if ($path === '' || preg_match('#^([a-z][a-z0-9+.-]*:|//)#i', $path)) {
+            return $path;
+        }
+        $base = rtrim((string) (config('app.asset_url') ?: config('app.url')), '/');
+
+        return $base.'/'.ltrim($path, '/');
+    }
+}
+if (! function_exists('hub_asset_url')) {
+    /**
+     * A file the hub holds (profile photos live in the hub's public disk) as an address that works from this app.
+     * Absolute addresses (the hub's own, Google's) are returned unchanged; a bare path ("avatars/a.png",
+     * "/storage/avatars/a.png") is put on the hub host. hub_asset_url('avatars/a.png') → https://hub.hel.ink/storage/avatars/a.png.
+     */
+    function hub_asset_url(?string $path): string
+    {
+        $path = trim((string) $path);
+        if ($path === '' || preg_match('#^([a-z][a-z0-9+.-]*:|//)#i', $path)) {
+            return $path;
+        }
+        $path = preg_replace('#^/?(storage/)?#', '', $path);
+
+        return hub_url('storage/'.$path);
+    }
+}
 if (! function_exists('bio_enabled')) {
     /** Whether the hop/bio package is switched on (BIO_ENABLED). */
     function bio_enabled(): bool
     {
         return (bool) config('bio.enabled', false);
-    }
-}
-if (! function_exists('simple_icon_url')) {
-    /** Get Simple Icons CDN URL for a platform/brand */
-    function simple_icon_url(string $platform, ?string $color = null): ?string
-    {
-        // Platform to Simple Icons slug mapping
-        $mapping = [
-            'amazon' => 'amazon',
-            'amazon-music' => 'amazonmusic',
-            'apple' => 'apple',
-            'apple-music' => 'applemusic',
-            'apple-music-alt' => 'applemusic',
-            'apple-podcasts' => 'applepodcasts',
-            'apple-podcasts-alt' => 'applepodcasts',
-            'artstation' => 'artstation',
-            'audiomack' => 'audiomack',
-            'bandcamp' => 'bandcamp',
-            'behance' => 'behance',
-            'bereal' => 'bereal',
-            'bluesky' => 'bluesky',
-            'bluesky-alt' => 'bluesky',
-            'buy-me-a-coffee' => 'buymeacoffee',
-            'cal' => 'caldotcom',
-            'calendly' => 'calendly',
-            'cameo' => 'cameo',
-            'cash-app' => 'cashapp',
-            'cash-app-btc' => 'cashapp',
-            'cash-app-dollar' => 'cashapp',
-            'cash-app-pound' => 'cashapp',
-            'clubhouse' => 'clubhouse',
-            'codeberg' => 'codeberg',
-            'codepen' => 'codepen',
-            'deezer' => 'deezer',
-            'dev-to' => 'devdotto',
-            'discord' => 'discord',
-            'discogs' => 'discogs',
-            'discogs-alt' => 'discogs',
-            'dribbble' => 'dribbble',
-            'email' => 'gmail',
-            'email-alt' => 'maildotru',
-            'etsy' => 'etsy',
-            'facebook' => 'facebook',
-            'figma' => 'figma',
-            'fiverr' => 'fiverr',
-            'flickr' => 'flickr',
-            'github' => 'github',
-            'gitlab' => 'gitlab',
-            'gofundme' => 'gofundme',
-            'gog' => 'gogdotcom',
-            'goodreads' => 'goodreads',
-            'google-drive' => 'googledrive',
-            'google-play' => 'googleplay',
-            'google-podcasts' => 'googlepodcasts',
-            'google-scholar' => 'googlescholar',
-            'guilded' => 'guilded',
-            'gumroad' => 'gumroad',
-            'hackerrank' => 'hackerrank',
-            'hashnode' => 'hashnode',
-            'instagram' => 'instagram',
-            'itch-io' => 'itchdotio',
-            'keybase' => 'keybase',
-            'kick' => 'kick',
-            'kick-alt' => 'kick',
-            'kickstarter' => 'kickstarter',
-            'kit' => 'convertkit',
-            'ko-fi' => 'kofi',
-            'last-fm' => 'lastdotfm',
-            'leetcode' => 'leetcode',
-            'lemmy' => 'lemmy',
-            'letterboxd' => 'letterboxd',
-            'line' => 'line',
-            'linkedin' => 'linkedin',
-            'mailchimp' => 'mailchimp',
-            'mastodon' => 'mastodon',
-            'matrix' => 'matrix',
-            'medium' => 'medium',
-            'meetup' => 'meetup',
-            'meetup-alt' => 'meetup',
-            'messenger' => 'messenger',
-            'microsoft' => 'microsoft',
-            'mixcloud' => 'mixcloud',
-            'myanimelist' => 'myanimelist',
-            'nostr' => 'nostr',
-            'notion' => 'notion',
-            'obsidian' => 'obsidian',
-            'onlyfans' => 'onlyfans',
-            'opensea' => 'opensea',
-            'orcid' => 'orcid',
-            'osu' => 'osu',
-            'patreon' => 'patreon',
-            'paypal' => 'paypal',
-            'pinterest' => 'pinterest',
-            'pixelfed' => 'pixelfed',
-            'playstation' => 'playstation',
-            'product-hunt' => 'producthunt',
-            'qobuz' => 'qobuz',
-            'redbubble' => 'redbubble',
-            'reddit' => 'reddit',
-            'researchgate' => 'researchgate',
-            'revolut' => 'revolut',
-            'signal' => 'signal',
-            'signal-alt' => 'signal',
-            'simplex' => 'simplex',
-            'slack' => 'slack',
-            'snapchat' => 'snapchat',
-            'soundcloud' => 'soundcloud',
-            'spotify' => 'spotify',
-            'spotify-alt' => 'spotify',
-            'stack-overflow' => 'stackoverflow',
-            'steam' => 'steam',
-            'strava' => 'strava',
-            'substack' => 'substack',
-            'telegram' => 'telegram',
-            'threads' => 'threads',
-            'threema' => 'threema',
-            'tidal' => 'tidal',
-            'tiktok' => 'tiktok',
-            'trakt' => 'trakt',
-            'trello' => 'trello',
-            'tumblr' => 'tumblr',
-            'twitch' => 'twitch',
-            'twitter' => 'twitter',
-            'unsplash' => 'unsplash',
-            'upwork' => 'upwork',
-            'venmo' => 'venmo',
-            'vimeo' => 'vimeo',
-            'vrchat' => 'vrchat',
-            'vsco' => 'vsco',
-            'whatsapp' => 'whatsapp',
-            'wordpress' => 'wordpress',
-            'x' => 'x',
-            'xbox' => 'xbox',
-            'xing' => 'xing',
-            'youtube' => 'youtube',
-            'youtube-alt' => 'youtube',
-            'youtube-music' => 'youtubemusic',
-            'zoom' => 'zoom',
-            // Generic icons that may not have Simple Icons equivalents
-            'link' => null,
-            'blog' => null,
-            'website' => null,
-            'generic-website' => null,
-            'generic-email' => 'gmail',
-            'generic-email-alt' => 'maildotru',
-            'generic-calendar' => null,
-            'generic-phone' => null,
-            'generic-sms' => null,
-            'generic-shopping-bag' => null,
-            'generic-shopping-tag' => null,
-        ];
-        $iconName = $mapping[$platform] ?? null;
-        if (! $iconName) {
-            return null;
-        }
-        $url = "https://cdn.simpleicons.org/{$iconName}";
-        if ($color) {
-            // Remove # if present
-            $color = ltrim($color, '#');
-            $url .= "/{$color}";
-        }
-
-        return $url;
     }
 }
 if (! function_exists('country_flag')) {
@@ -223,12 +95,8 @@ if (! function_exists('country_flag')) {
                          style="border-radius: 2px;">';
         }
 
-        return '<img src="https://flagcdn.com/w20/'.$code.'.png" 
-                     srcset="https://flagcdn.com/w40/'.$code.'.png 2x" 
-                     width="20" 
-                     alt="'.$countryName.'" 
-                     title="'.$countryName.'"
-                     class="inline-block rounded-sm">';
+        // No flag file for this country: the code itself, never a picture from another host.
+        return '<span class="inline-block rounded-sm bg-slate-200 px-1 text-[10px] font-semibold leading-4 text-slate-600 dark:bg-slate-700 dark:text-slate-200" title="'.e($countryName).'">'.e(strtoupper($code)).'</span>';
     }
 }
 if (! function_exists('country_name')) {
