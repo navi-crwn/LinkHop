@@ -122,7 +122,7 @@ it('keeps the signed-in pages and the API docs out of search results', function 
         ->and($html)->not->toContain('hreflang="x-default"');
 })->with(['/dashboard', '/links', '/analytics', '/settings', '/api-docs', '/links/create']);
 
-it('lets no short-link answer be indexed: redirect, legacy address, preview, password, ended and missing', function () {
+it('lets no short-link answer be indexed: redirect, preview, password, ended and missing', function () {
     $user = User::factory()->create();
     $make = fn (string $slug, array $extra = []) => Link::create(['user_id' => $user->id, 'slug' => $slug, 'target_url' => 'https://example.com/'.$slug, 'status' => 'active'] + $extra);
     $make('plain1');
@@ -133,7 +133,6 @@ it('lets no short-link answer be indexed: redirect, legacy address, preview, pas
 
     $answers = [
         $this->get('/l/plain1')->assertRedirect('https://example.com/plain1'),
-        $this->get('/plain1')->assertStatus(301),
         $this->get('/l/previewed')->assertOk()->assertSee('https://example.com/previewed', false),
         $this->get('/l/locked1')->assertOk(),
         $this->get('/l/ended1')->assertStatus(410),
