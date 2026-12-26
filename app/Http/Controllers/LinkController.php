@@ -306,7 +306,7 @@ class LinkController extends Controller
         }
         $this->links->forgetCache($link);
         if (! empty($changes)) {
-            ActivityLog::log('updated', 'Link', $link->id, "Updated link {$link->slug}: ".implode(', ', $changes));
+            $this->logLink($link, 'updated', "Updated link {$link->slug}: ".implode(', ', $changes));
         }
 
         return redirect()->route('links.show', $link)->with('status', 'Link updated.');
@@ -382,7 +382,7 @@ class LinkController extends Controller
         $link->comments()->delete();
         $link->delete();
         $this->links->forgetCache($link);
-        ActivityLog::log('deleted', 'Link', $linkId, "Deleted link: {$slug}");
+        $this->logLink($link, 'deleted', "Deleted link: {$slug}", $linkId);
         // Handle AJAX requests
         if (request()->ajax() || request()->wantsJson()) {
             return response()->json(['success' => true, 'message' => 'Link deleted.']);
@@ -483,6 +483,19 @@ class LinkController extends Controller
         ]);
     }
 
+    /**
+     * The activity log entry for a change to a link. When an admin changes a member's link, the member's own log gets
+     * the entry too, with who did it: the change is never invisible to the owner.
+     */
+    private function logLink(Link $link, string $action, string $description, ?int $id = null): void
+    {
+        ActivityLog::log($action, 'Link', $id ?? $link->id, $description);
+        $actor = auth()->user();
+        if ($actor && $link->user_id && (int) $link->user_id !== (int) $actor->id) {
+            ActivityLog::logFor((int) $link->user_id, $action, 'Link', $id ?? $link->id, $description.' (by an admin: '.$actor->email.')');
+        }
+    }
+
     protected function authorizeLink(Link $link): void
     {
         // Admins may fix or neutralise any user's link (abuse that slipped past the scanners).
@@ -544,7 +557,7 @@ class LinkController extends Controller
         $link->forceFill(['qr_fg_color' => strtolower($data['qr_fg_color']), 'qr_bg_color' => strtolower($data['qr_bg_color'])])->save();
         $this->links->generateQr($link);
         if ($before !== [$link->qr_fg_color, $link->qr_bg_color]) {
-            ActivityLog::log('updated', 'Link', $link->id, "Updated link {$link->slug}: QR colours {$before[0]}/{$before[1]} → {$link->qr_fg_color}/{$link->qr_bg_color}");
+            $this->logLink($link, 'updated', "Updated link {$link->slug}: QR colours {$before[0]}/{$before[1]} → {$link->qr_fg_color}/{$link->qr_bg_color}");
         }
 
         return redirect()->route('links.show', $link)->with('status', __('QR code colours saved.'));

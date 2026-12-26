@@ -1478,5 +1478,8 @@
     "From": "De",
     "To": "Até",
     "Points to a short link": "Aponta para um link curto",
-    "This link opens another short link, which can send visitors round in a circle. Edit it and paste the final page address instead.": "Este link abre outro link curto, o que pode fazer os visitantes andarem em círculos. Edite-o e cole o endereço da página final."
+    "This link opens another short link, which can send visitors round in a circle. Edit it and paste the final page address instead.": "Este link abre outro link curto, o que pode fazer os visitantes andarem em círculos. Edite-o e cole o endereço da página final.",
+    "This link belongs to :owner": "Este link pertence a :owner",
+    "You can open it because you are an admin. Anything you change here is also shown in the owner's activity log, with your email.": "Você pode abri-lo porque é admin. Tudo o que você alterar aqui também aparece no registro de atividades do dono, com o seu e-mail.",
+    "Moderate in :name": "Moderar em :name"
 }
