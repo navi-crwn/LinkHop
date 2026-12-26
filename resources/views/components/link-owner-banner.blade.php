@@ -1,5 +1,5 @@
 @props(['link'])
-{{-- An admin on a member's link (LH2-06): say whose it is before anything can be changed, and where moderation lives. --}}
+{{-- An admin on a member's link: say whose it is before anything can be changed, and where moderation lives. --}}
 @if (auth()->check() && $link->user_id && (int) $link->user_id !== (int) auth()->id())
     @php
         $owner = $link->user;
