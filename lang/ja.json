@@ -1454,5 +1454,7 @@
     "Feedback": "フィードバック",
     "Send feedback": "フィードバックを送る",
     "The Feedback link opens a form on the HOP ID site this app is connected to. This app receives nothing from that form; what the form stores and for how long is described in the :link.": "「フィードバック」リンクは、このアプリが接続している HOP ID サイト上のフォームを開きます。このアプリはそのフォームから何も受け取りません。フォームが何をどれだけの期間保存するかは、:linkに記載されています。",
-    "HOP ID privacy policy": "HOP ID のプライバシーポリシー"
+    "HOP ID privacy policy": "HOP ID のプライバシーポリシー",
+    "Visit": "開く",
+    "Visit :slug": ":slug を開く"
 }

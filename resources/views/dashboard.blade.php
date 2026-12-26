@@ -165,7 +165,7 @@
                                 @endif
                                 @if ($link->password_hash)<span class="chip-gray" title="{{ __('Password') }}">{{ __('Password') }}</span>@endif
                             </div>
-                            <p class="truncate text-xs text-muted">{{ $link->target_url }}</p>
+                            <x-link-destination :link="$link" />
                         </div>
                         <x-spark :values="$sparks[$link->id] ?? []" class="hidden sm:block" />
                         <div class="w-14 text-right">
@@ -173,6 +173,7 @@
                             <p class="text-[11px] text-muted">{{ __('clicks') }}</p>
                         </div>
                         <div class="flex items-center">
+                            <x-link-visit :link="$link" />
                             <button type="button" class="icon-btn" title="{{ __('Copy link') }}" aria-label="{{ __('Copy link') }}" data-copied="{{ __('Copied') }}" data-failed="{{ __('Copy failed') }}" x-data @click="hopCopy(@js($link->short_url), $el)">
                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
                             </button>
@@ -195,7 +196,7 @@
                 <h2 class="section-title">{{ __('Top performer') }}</h2>
                 @if ($highlightTop && $highlightTop->clicks > 0)
                     <a href="{{ route('links.show', $highlightTop) }}" class="mt-2 block truncate text-sm font-semibold text-indigo-600 dark:text-indigo-300">/l/{{ $highlightTop->slug }}</a>
-                    <p class="truncate text-xs text-muted">{{ $highlightTop->target_url }}</p>
+                    <x-link-destination :link="$highlightTop" />
                     <div class="mt-2 flex items-end justify-between gap-3">
                         <p class="min-w-0 text-2xl font-semibold tabular-nums text-ink">{{ number_format($highlightTop->clicks) }} <span class="text-xs font-normal text-muted">{{ __('clicks') }}</span></p>
                         <x-spark :values="$sparks[$highlightTop->id] ?? []" class="h-9 w-28 shrink-0" />

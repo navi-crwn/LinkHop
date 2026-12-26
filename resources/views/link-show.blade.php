@@ -14,8 +14,19 @@
         <section class="glass-card flex items-center gap-4 lg:col-span-3">
             <div class="min-w-0 flex-1">
                 <p class="eyebrow">Short link</p>
-                <p class="mt-0.5 break-all text-base font-semibold text-ink">{{ $link->short_url }}</p>
-                <p class="mt-0.5 truncate text-sm text-muted" title="{{ $link->target_url }}">→ {{ $link->target_url }}</p>
+                <div class="mt-0.5 flex flex-wrap items-center gap-1">
+                    <a href="{{ $link->short_url }}" target="_blank" rel="noopener" class="break-all text-base font-semibold text-ink hover:text-indigo-600 hover:underline dark:hover:text-indigo-300">{{ $link->short_url }}</a>
+                    <button type="button" class="icon-btn" title="{{ __('Copy link') }}" aria-label="{{ __('Copy link') }}" data-copied="{{ __('Copied') }}" data-failed="{{ __('Copy failed') }}" x-data @click="hopCopy(@js($link->short_url), $el)">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+                    </button>
+                </div>
+                @if ($link->target_url)
+                    <div class="mt-0.5 flex min-w-0 items-center gap-1 text-sm text-muted">
+                        <span aria-hidden="true">→</span>
+                        <x-link-destination :link="$link" class="min-w-0 truncate text-sm text-muted" />
+                        <x-link-visit :link="$link" />
+                    </div>
+                @endif
                 <div class="mt-2 flex flex-wrap gap-1.5">
                     {{-- The state a visitor meets, not only the on/off switch: an exhausted or expired link is not "Active". --}}
                     @if ($link->isExpired())

@@ -1454,5 +1454,7 @@
     "Feedback": "Masukan",
     "Send feedback": "Kirim masukan",
     "The Feedback link opens a form on the HOP ID site this app is connected to. This app receives nothing from that form; what the form stores and for how long is described in the :link.": "Tautan Masukan membuka formulir di situs HOP ID yang terhubung dengan aplikasi ini. Aplikasi ini tidak menerima apa pun dari formulir itu; apa yang disimpan formulir dan berapa lama dijelaskan di :link.",
-    "HOP ID privacy policy": "kebijakan privasi HOP ID"
+    "HOP ID privacy policy": "kebijakan privasi HOP ID",
+    "Visit": "Kunjungi",
+    "Visit :slug": "Kunjungi :slug"
 }
