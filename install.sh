@@ -2,7 +2,7 @@
 # LinkHop: one-command installer. Run it from a clone, or straight from GitHub:
 #   curl -fsSL https://raw.githubusercontent.com/navi-crwn/LinkHop/main/install.sh | bash
 # Add --yes to take every default. --help lists the options.
-APP='LinkHop'; SLUG='linkhop'; REPO='LinkHop'; PORT_DEFAULT=8001
+APP='LinkHop'; SLUG='linkhop'; HOP_SLUG='linkhop'; SHARES_DB=1; HUB_KEY=''; REPO='LinkHop'; PORT_DEFAULT=8001
 # ---------------------------------------------------------------------------
 # Shared helpers (the same in every HOP installer). Plain bash 3.2+, no extras.
 # ---------------------------------------------------------------------------
@@ -139,14 +139,186 @@ Options:
       --url URL         Public address (default http://localhost:PORT)
       --port N          Port for the built-in server (default $PORT_DEFAULT)
       --run MODE        $RUN_MODES
-      --hub MODE        existing | new | standalone$HUB_NOTE
-      --hub-url URL     Address of the HOP ID hub (with --hub existing)
-      --hub-secret S    Shared app secret (or set HOP_SSO_SECRET in the environment)
+      --hub MODE        new (install the HOP hub with this app; default) | existing (join a hub you run)
+      --hub-dir DIR     The hub's folder on this computer (existing: join it; new: install it there)
+      --hub-url URL     The hub's address, when it is on another computer (with --hub existing)
+      --hub-secret S    This app's secret at that hub (or set HOP_SSO_SECRET in the environment)
+      --hub-port N      Port of a new hub (default: the first free one from 8000)
+      --apps LIST       Afterwards also install these HOP apps (comma list, e.g. pixelhop,notehop; "all")
       --star / --no-star
       --dry-run         Show the steps without running them
   -h, --help
 USAGE
 }
+# ---------------------------------------------------------------------------
+# HOP family (the same in every app installer): every app installs together with the HOP hub (HEL.ink,
+# HOP ID) and signs people in through it. Two choices: join a hub that runs already, or install the hub
+# with this app (and, if you like, pick more apps). There is no "standalone" any more.
+# Each installer sets HOP_SLUG (its name at the hub), SHARES_DB (1: keeps its data in the hub's database)
+# and, for an app that used to run on its own, HUB_KEY (its .env key for the hub address) and JOIN_NOTE.
+# ---------------------------------------------------------------------------
+HOP_GIT="${HOP_GIT_BASE:-https://github.com/navi-crwn}"
+hub_standalone_gone() {
+  bad "--hub standalone is not supported any more."
+  {
+    say "  Every HOP app now installs together with the HOP hub (HEL.ink): one HOP ID account for every app,"
+    say "  and one place to switch apps on and off. Choose one of these instead:"
+    say "    --hub new        install the hub next to $APP (all on this computer; a minute more)"
+    say "    --hub existing   join a hub you already run: --hub-dir DIR (same computer) or --hub-url URL --hub-secret S"
+    say "  An $APP that already runs on its own keeps running: its ./update.sh updates it and offers to join a hub."
+  } >&2
+  exit 2
+}
+hub_secret_prompt() {
+  if [ "$SHARES_DB" = 1 ] || [ "$HOP_SLUG" = pixelhop ]; then echo "The hub's shared secret (HOP_SSO_SECRET in the hub's .env, hidden)?"
+  else echo "The secret of $APP at the hub (hidden; the hub's Admin → Apps page gives it when you add $APP)?"; fi
+}
+hub_questions() {
+  [ "$HUB" = standalone ] && hub_standalone_gone
+  # A hub folder given on the command line without --hub: join it when it is installed, else install it there.
+  if [ -z "$HUB" ] && [ -n "$HUB_DIR" ]; then if [ -f "$HUB_DIR/.env" ]; then HUB=existing; else HUB=new; fi; fi
+  say ""
+  say "  ${B}Accounts (HOP ID).${Z} $APP signs people in with the HOP hub (HEL.ink): one account for every HOP app."
+  say "    existing  = join a HOP hub I already run"
+  say "    new       = install the HOP hub together with $APP now (you can pick more HOP apps after)"
+  choose HUB "Which one?" new existing new
+  case "$HUB" in
+    existing)
+      ask HUB_DIR "The hub's folder, if the hub is on this computer (press Enter if it is on another one)?" ""
+      case "$HUB_DIR" in "~"*) HUB_DIR="$HOME${HUB_DIR#\~}" ;; esac
+      if [ -n "$HUB_DIR" ]; then
+        [ -f "$HUB_DIR/artisan" ] && [ -f "$HUB_DIR/.env" ] || die "No installed hub in $HUB_DIR (artisan and .env not both there)."
+        HUB_DIR="$(cd "$HUB_DIR" && pwd)"
+        HUB_URL="$(get_env "$HUB_DIR/.env" APP_URL)"; HUB_URL="${HUB_URL%/}"
+        say "  ${D}Hub: $HUB_URL ($HUB_DIR). $APP adds itself there.${Z}"
+      else
+        [ "$SHARES_DB" = 1 ] && say "  ${D}$APP keeps its data in the hub's database: from another computer that is the hub's MySQL/MariaDB database (asked next).${Z}"
+        ask HUB_URL "Address of the hub (e.g. https://hub.example.com)?" ""
+        [ -n "$HUB_URL" ] || die "The hub's address is needed (--hub-url), or its folder on this computer (--hub-dir)."
+        HUB_URL="${HUB_URL%/}"
+        [ -n "$HUB_SECRET" ] || ask_secret HUB_SECRET "$(hub_secret_prompt)"
+        if [ "${#HUB_SECRET}" -lt 32 ]; then
+          bad "The secret must be at least 32 characters."
+          say "  ${D}Get it at the hub: Admin → Apps → Add $APP (it shows the secret once), or on the hub's computer:${Z}" >&2
+          say "    php artisan hop:app-add $HOP_SLUG --url $URL" >&2
+          exit 1
+        fi
+      fi ;;
+    new)
+      ask HUB_DIR "Install the hub into which folder?" "$(dirname "$DIR")/hel-hub"
+      case "$HUB_DIR" in "~"*) HUB_DIR="$HOME${HUB_DIR#\~}" ;; esac ;;
+  esac
+}
+# Before an app that ran on its own joins a hub: say what changes, keep a copy of its database.
+hub_join_check() {
+  [ -n "${HUB_KEY:-}" ] && [ -f "$DIR/.env" ] || return 0
+  grep -qE "^${HUB_KEY}=.+" "$DIR/.env" 2>/dev/null && return 0
+  say ""
+  warn "This $APP runs on its own today. Joining a hub changes how people sign in:"
+  printf '%s\n' "$JOIN_NOTE" | sed 's/^/     /' >&2
+  confirm "Join the hub now?" y || { say "Nothing was changed."; exit 0; }
+  JOINING=1
+}
+hub_join_backup() {
+  [ "${JOINING:-0}" = 1 ] && [ "$DRY" = 0 ] && [ -n "${JOIN_DB:-}" ] && [ -f "$JOIN_DB" ] || return 0
+  mkdir -p backups && chmod 700 backups
+  local out; out="backups/$HOP_SLUG-before-hub-$(date +%Y%m%d-%H%M%S).db"
+  if have sqlite3; then sqlite3 "$JOIN_DB" ".backup '$out'"; else cp "$JOIN_DB" "$out"; fi && chmod 600 "$out" && ok "Database copied to $out before joining the hub"
+}
+# HUB=new: install the hub (or use the one that is there), without its own app checklist.
+hub_install_new() {
+  hdr "Installing the hub first (HEL.ink)"
+  if [ -f "$HUB_DIR/.env" ] && [ -f "$HUB_DIR/artisan" ]; then
+    HUB_URL="$(get_env "$HUB_DIR/.env" APP_URL)"; HUB_URL="${HUB_URL%/}"
+    ok "A hub is already installed in $HUB_DIR ($HUB_URL): using it"
+  else
+    if [ -z "$HUB_PORT" ]; then HUB_PORT="$(free_port 8000)"; [ "$HUB_PORT" = "$PORT" ] && HUB_PORT="$(free_port $((PORT + 1)))"; fi
+    HUB_URL="http://localhost:$HUB_PORT"
+    [ -f "$HUB_DIR/artisan" ] || step "Downloading HEL.ink into $HUB_DIR" git clone --depth 1 "$HOP_GIT/HEL.ink.git" "$HUB_DIR"
+    NO_FAMILY=1 step "Installing the hub (needs PHP, Composer and Node)" bash "$HUB_DIR/install.sh" --yes --no-star --dir "$HUB_DIR" --name "HOP" --url "$HUB_URL" --port "$HUB_PORT" --db sqlite ${ADMIN:+--admin "$ADMIN"}
+  fi
+  [ "$DRY" = 1 ] || HUB_DIR="$(cd "$HUB_DIR" && pwd)"
+}
+# With the hub on this computer: add this app there (php artisan hop:app-add: registry row, secret, the hub's
+# .env, family.list) and take the secret it answers with. Replaces the tinker lines of older installers.
+hub_register() {
+  [ -n "$HUB_DIR" ] || return 0
+  local here; here="$(pwd)"
+  if [ "$DRY" = 1 ]; then say "   (dry run) cd $HUB_DIR && $PHP_BIN artisan hop:app-add $HOP_SLUG --url $URL --dir $here --port $PORT --print-secret"; return 0; fi
+  have "$PHP_BIN" || die "PHP ($PHP_BIN) is needed to add $APP to the hub in $HUB_DIR."
+  (cd "$HUB_DIR" && "$PHP_BIN" artisan list --raw 2>/dev/null | grep -q '^hop:app-add ') \
+    || die "The hub in $HUB_DIR is too old to add apps by itself. Update it first:  cd $HUB_DIR && ./update.sh   (then run this again)"
+  local s
+  s="$(cd "$HUB_DIR" && "$PHP_BIN" artisan hop:app-add "$HOP_SLUG" --url "$URL" --dir "$here" --port "$PORT" --print-secret)" \
+    || die "Could not add $APP to the hub in $HUB_DIR (see above)."
+  s="$(printf '%s\n' "$s" | tail -n 1)"
+  [ "${#s}" -ge 32 ] || die "The hub gave no usable secret for $APP."
+  HUB_SECRET="$s"
+  ok "Added $APP to the hub ($HUB_URL)"
+}
+# LinkHop and BioHop: the database settings of the hub, whose database they share.
+hub_db_from_hub() {
+  [ -n "$HUB_DIR" ] && [ -f "$HUB_DIR/.env" ] || return 0
+  DB="$(get_env "$HUB_DIR/.env" DB_CONNECTION)"
+  case "$DB" in
+    sqlite) DB_PATH="$(get_env "$HUB_DIR/.env" DB_DATABASE)"; [ -n "$DB_PATH" ] || DB_PATH="$HUB_DIR/database/database.sqlite"
+            case "$DB_PATH" in /*) ;; *) DB_PATH="$HUB_DIR/$DB_PATH" ;; esac ;;
+    mysql|mariadb) DB=mysql; DB_HOST="$(get_env "$HUB_DIR/.env" DB_HOST)"; DB_PORT="$(get_env "$HUB_DIR/.env" DB_PORT)"; DB_NAME="$(get_env "$HUB_DIR/.env" DB_DATABASE)"
+                   DB_USER="$(get_env "$HUB_DIR/.env" DB_USERNAME)"; DB_PASS="$(get_env "$HUB_DIR/.env" DB_PASSWORD)" ;;
+    *) die "The hub in $HUB_DIR uses a database $APP does not know ('$DB')." ;;
+  esac
+}
+# LinkHop and BioHop: after the migrations, the hub's tables must be there, or every page would be an error (INST-04).
+hub_db_check() {
+  [ "$SHARES_DB" = 1 ] && [ "$DRY" = 0 ] || return 0
+  local c f
+  c="$(get_env .env DB_CONNECTION)"; f="$(get_env .env DB_DATABASE)"
+  if [ "$c" = sqlite ]; then
+    "$PHP_BIN" -r '$p = new PDO("sqlite:".$argv[1]); foreach (["users", "sessions", "apps"] as $t) { $p->query("select 1 from $t limit 1"); }' "$f" >/dev/null 2>&1 && return 0
+  else
+    P="$(get_env .env DB_PASSWORD)" "$PHP_BIN" -r '$p = new PDO("mysql:host=".$argv[1].";port=".$argv[2].";dbname=".$argv[3], $argv[4], getenv("P")); foreach (["users", "sessions", "apps"] as $t) { $p->query("select 1 from $t limit 1"); }' \
+      "$(get_env .env DB_HOST)" "$(get_env .env DB_PORT)" "$f" "$(get_env .env DB_USERNAME)" >/dev/null 2>&1 && return 0
+  fi
+  bad "$APP is not installed: its database ($f) is not the hub's (no users, sessions or apps table in it)."
+  say "  $APP keeps its data in the hub's database. Run this again with the hub's folder (same computer):" >&2
+  say "    ./install.sh --hub existing --hub-dir /path/to/the/hub" >&2
+  say "  or, from another computer, the hub's MySQL/MariaDB details (--db mysql --db-host … --db-name …)." >&2
+  exit 1
+}
+# LinkHop and BioHop with the hub on this computer: the database keys of .env are the hub's, also in a kept .env.
+hub_db_to_env() {
+  [ "$SHARES_DB" = 1 ] && [ -n "$HUB_DIR" ] && [ "$DRY" = 0 ] || return 0
+  set_env .env DB_CONNECTION "$DB"
+  if [ "$DB" = sqlite ]; then set_env .env DB_DATABASE "$DB_PATH"
+  else set_env .env DB_HOST "$DB_HOST"; set_env .env DB_PORT "$DB_PORT"; set_env .env DB_DATABASE "$DB_NAME"; set_env .env DB_USERNAME "$DB_USER"; set_env .env DB_PASSWORD "$DB_PASS"; fi
+}
+hub_closing() {
+  if [ -n "$HUB_DIR" ]; then
+    say "  ${B}Start the hub and every app:${Z}  $HUB_DIR/start-all.sh     (sign in at $HUB_URL${ADMIN:+ with $ADMIN}, then open $APP)"
+  else
+    say "  ${B}At the hub ($HUB_URL):${Z} $APP must be added there once, if that is not done yet: the hub's Admin → Apps page, or on the hub's computer:"
+    say "    php artisan hop:app-add $HOP_SLUG --url $URL"
+  fi
+  say "  ${B}Admin tools:${Z} $APP is managed (users, reports, settings) in Imperium, the HOP admin panel."
+  if [ -n "$HUB_DIR" ]; then say "    Install it with:  $HUB_DIR/install-family.sh --add imperium"; else say "    See https://github.com/navi-crwn/Imperium"; fi
+}
+# HUB=new (or --apps): offer the family checklist to install more HOP apps next to this one.
+hub_offer_family() {
+  [ -z "${NO_FAMILY:-}" ] && [ -n "$HUB_DIR" ] && [ -f "$HUB_DIR/install-family.sh" ] || return 0
+  local f; f=(--hub-dir "$HUB_DIR" --dir "$(dirname "$(pwd)")" --no-star)
+  [ "$YES" = 1 ] && f+=(--yes); [ "$DRY" = 1 ] && f+=(--dry-run)
+  if [ "$APPS_SET" = 1 ]; then
+    hdr "More HOP apps"
+    bash "$HUB_DIR/install-family.sh" "${f[@]}" --apps "$APPS" || warn "Not every app was installed (see above): $HUB_DIR/install-family.sh --add APP"
+  elif [ "$HUB" = new ] && [ "$YES" = 0 ] && [ "$INTERACTIVE" = 1 ]; then
+    if confirm "Install other HOP apps next to $APP now? (you get a checklist)" n; then
+      bash "$HUB_DIR/install-family.sh" "${f[@]}" || warn "Not every app was installed (see above): $HUB_DIR/install-family.sh --add APP"
+    else
+      say "  ${D}Later: $HUB_DIR/install-family.sh --add APP${Z}"
+    fi
+  fi
+}
+
 main() {
 # ---------------------------------------------------------------------------
 # Install LinkHop (Laravel). Safe to run again: it never overwrites an existing
@@ -159,7 +331,7 @@ SELF="${BASH_SOURCE[0]:-$0}"
 SELF_DIR="$(cd "$(dirname "$SELF")" 2>/dev/null && pwd || pwd)"
 DIR=''; NAME=''; URL=''; PORT=''; RUN=''; HUB=''; HUB_URL=''; HUB_SECRET="${HOP_SSO_SECRET:-}"
 DB=''; DB_PATH=''; DB_HOST=''; DB_PORT=''; DB_NAME=''; DB_USER=''; DB_PASS="${HOP_DB_PASSWORD:-}"
-ADMIN=''; HUB_DIR=''; PUBLIC_URL=''; MAIL_HOST=''; MAIL_PORT=''; MAIL_USER=''; MAIL_FROM=''; MAIL_PASS="${HOP_MAIL_PASSWORD:-}"
+ADMIN=''; HUB_DIR=''; HUB_PORT=''; APPS=''; APPS_SET=0; JOINING=0; PUBLIC_URL=''; MAIL_HOST=''; MAIL_PORT=''; MAIL_USER=''; MAIL_FROM=''; MAIL_PASS="${HOP_MAIL_PASSWORD:-}"
 RUN_MODES='serve (built-in server, default) | none (I will set up nginx or Apache myself)'
 HUB_NOTE=''
 
@@ -168,7 +340,6 @@ usage() { say "Usage: ./install.sh [options]"; say ""; common_usage; cat <<U
       --db-path FILE      SQLite file (default database/database.sqlite)
       --db-host H --db-port N --db-name N --db-user U   MySQL/MariaDB (password: HOP_DB_PASSWORD)
       --admin EMAIL       Owner e-mail
-      --hub-dir DIR       Where to install the hub (with --hub new)
       --mail-host H --mail-port N --mail-user U --mail-from ADDR   Outgoing e-mail (password: HOP_MAIL_PASSWORD)
 U
 }
@@ -178,7 +349,7 @@ while [ $# -gt 0 ]; do
     --dir) DIR="$2"; shift ;; --name) NAME="$2"; shift ;; --url) URL="$2"; shift ;; --port) PORT="$2"; shift ;;
     --run) RUN="$2"; shift ;; --hub) HUB="$2"; shift ;; --hub-url) HUB_URL="$2"; shift ;; --hub-secret) HUB_SECRET="$2"; shift ;;
     --db) DB="$2"; shift ;; --db-path) DB_PATH="$2"; shift ;; --db-host) DB_HOST="$2"; shift ;; --db-port) DB_PORT="$2"; shift ;;
-    --db-name) DB_NAME="$2"; shift ;; --db-user) DB_USER="$2"; shift ;; --admin) ADMIN="$2"; shift ;; --hub-dir) HUB_DIR="$2"; shift ;; --mail-host) MAIL_HOST="$2"; shift ;; --mail-port) MAIL_PORT="$2"; shift ;; --mail-user) MAIL_USER="$2"; shift ;; --mail-from) MAIL_FROM="$2"; shift ;;
+    --db-name) DB_NAME="$2"; shift ;; --db-user) DB_USER="$2"; shift ;; --admin) ADMIN="$2"; shift ;; --hub-dir) HUB_DIR="$2"; shift ;; --hub-port) HUB_PORT="$2"; shift ;; --apps) APPS="$2"; APPS_SET=1; shift ;; --mail-host) MAIL_HOST="$2"; shift ;; --mail-port) MAIL_PORT="$2"; shift ;; --mail-user) MAIL_USER="$2"; shift ;; --mail-from) MAIL_FROM="$2"; shift ;;
     -h|--help) usage; exit 0 ;;
     *) bad "Unknown option: $1"; usage; exit 2 ;;
   esac; shift
@@ -223,27 +394,11 @@ if [ -z "$URL" ] && [ -f "$DIR/.env" ]; then URL="$(get_env "$DIR/.env" APP_URL)
 ask URL "Public address of LinkHop?" "http://localhost:$PORT"
 URL="${URL%/}"
 if [ -z "${NO_HUB_QUESTION:-}" ]; then
-
-  say ""
-  say "  ${B}Accounts (HOP ID).${Z} LinkHop signs people in through a HOP hub:"
-  say "    existing    = I already run a HOP ID hub (HEL.ink); connect to it"
-  say "    new         = install a hub next to LinkHop now (best for a first try on this computer)"
-  say "    standalone  = LinkHop with its own accounts, no hub (not available yet for LinkHop)"
-  choose HUB "Which one?" new existing new standalone
+  hub_questions
   case "$HUB" in
-    standalone) die "LinkHop keeps accounts in a HOP ID hub (HEL.ink): that is how one login works for every app, and it keeps the code simple and safe. There is no hub-free mode. Easiest fix: run this again and choose 'new' (it installs a hub next to LinkHop, about a minute), or use 'existing' if you already run a hub. To install the hub with several apps at once, use install-family.sh from the HEL.ink repository." ;;
-    existing)
-      ask HUB_URL "Address of the hub (e.g. https://hub.example.com)?" ""
-      [ -n "$HUB_URL" ] || die "The hub address is required with an existing hub"
-      HUB_URL="${HUB_URL%/}"
-      [ -n "$HUB_SECRET" ] || ask_secret HUB_SECRET "The shared app secret (HOP_SSO_SECRET in the hub's .env, hidden)?"
-      [ "${#HUB_SECRET}" -ge 32 ] || die "The secret must be at least 32 characters (it is HOP_SSO_SECRET in the hub's .env)"
-      say "  ${D}This app shares the hub's database: use the same database as the hub in the next question.${Z}" ;;
-    new)
-      DB=sqlite; DB_PATH="(the hub's file)"
-      ask HUB_DIR "Install the hub into which folder?" "$(dirname "$DIR")/hel-hub" ;;
+    new) DB=sqlite; DB_PATH="(the hub's database)" ;;
+    existing) hub_db_from_hub ;;   # with the hub's folder: its database settings (shared database)
   esac
-
 fi
 choose DB "Database?" sqlite sqlite mysql
 if [ "$DB" = mysql ]; then
@@ -255,6 +410,9 @@ if [ "$DB" = mysql ]; then
   if have "$PHP_BIN" && [ "$DRY" = 0 ]; then
     if P="$DB_PASS" "$PHP_BIN" -r 'new PDO("mysql:host=".$argv[1].";port=".$argv[2].";dbname=".$argv[3],$argv[4],getenv("P"));' "$DB_HOST" "$DB_PORT" "$DB_NAME" "$DB_USER" 2>/dev/null; then ok "Connected to the database"; else die "Cannot connect to MySQL with those details. Create the database and user first, then run this again."; fi
   fi
+elif [ "$HUB" = existing ] && [ -z "$HUB_DIR" ]; then
+  ask DB_PATH "The hub's SQLite file (DB_DATABASE in the hub's .env)?" ""
+  [ -n "$DB_PATH" ] || die "$APP keeps its data in the hub's database: give the hub's SQLite file (--db-path), its folder (--hub-dir), or MySQL details."
 else
   ask DB_PATH "SQLite file?" "$DIR/database/database.sqlite"
 fi
@@ -276,7 +434,7 @@ hdr "Summary"
 say "  Site name   $NAME"
 say "  Folder      $DIR"
 say "  Address     $URL   (built-in server on port $PORT)"
-say "  Accounts    $([ "$HUB" = new ] && echo "a new hub in $HUB_DIR" || echo "existing hub $HUB_URL")"
+say "  Accounts    $([ "$HUB" = new ] && echo "HOP ID from a new hub in $HUB_DIR" || echo "HOP ID from the hub ${HUB_URL:-in $HUB_DIR}")"
 say "  Database    $DB${DB_PATH:+ ($DB_PATH)}"
 say "  Owner       ${ADMIN:-(not set)}"
 say "  E-mail      ${MAIL_HOST:-not set up (confirmation links are written to storage/logs instead)}"
@@ -287,29 +445,20 @@ confirm "Install now?" y || { say "Nothing was changed."; exit 0; }
 # --- 4. Get the code (when run from a download) ---------------------------------
 if [ ! -f "$DIR/artisan" ]; then
   have git || die "git is needed to download LinkHop"
-  step "Downloading LinkHop into $DIR" git clone --depth 1 https://github.com/navi-crwn/LinkHop.git "$DIR"
+  step "Downloading LinkHop into $DIR" git clone --depth 1 "$HOP_GIT"/LinkHop.git "$DIR"
 fi
-cd "$DIR" 2>/dev/null || { [ "$DRY" = 1 ] && exit 0; die "Cannot enter $DIR"; }
+if ! cd "$DIR" 2>/dev/null; then
+  # A dry run of a fresh install has nothing downloaded: show the remaining steps anyway (INST-14).
+  if [ "$DRY" = 1 ]; then say "   (dry run) the steps below run in $DIR once it is downloaded"; else die "Cannot enter $DIR"; fi
+fi
 
 
 if [ "$HUB" = new ]; then
-  hdr "Installing the hub first (HEL.ink)"
-  if [ -f "$HUB_DIR/.env" ] && [ -f "$HUB_DIR/artisan" ]; then
-    HUB_URL="$(get_env "$HUB_DIR/.env" APP_URL)"
-    ok "A hub is already installed in $HUB_DIR ($HUB_URL): using it"
-  else
-    HUB_PORT="$(free_port 8000)"; [ "$HUB_PORT" = "$PORT" ] && HUB_PORT="$(free_port $((PORT + 1)))"
-    HUB_URL="http://localhost:$HUB_PORT"
-    if [ ! -f "$HUB_DIR/artisan" ]; then step "Downloading HEL.ink into $HUB_DIR" git clone --depth 1 https://github.com/navi-crwn/HEL.ink.git "$HUB_DIR"; fi
-    step "Installing the hub" bash "$HUB_DIR/install.sh" --yes --no-star --dir "$HUB_DIR" --name "HOP" --url "$HUB_URL" --port "$HUB_PORT" --db sqlite --admin "$ADMIN"
-  fi
-  if [ "$DRY" = 0 ]; then
-    HUB_SECRET="$(get_env "$HUB_DIR/.env" HOP_SSO_SECRET)"
-    DB=sqlite; DB_PATH="$(get_env "$HUB_DIR/.env" DB_DATABASE)"
-    [ -n "$HUB_SECRET" ] || die "The hub did not create a secret"
-  fi
-  hdr "Back to LinkHop"
+  hub_install_new
+  hub_db_from_hub   # the hub's database is this app's database too
+  hdr "Back to $APP"
 fi
+hub_register   # with the hub on this computer: add this app there (php artisan hop:app-add)
 
 # --- 5. Install --------------------------------------------------------------
 hdr "Installing"
@@ -351,6 +500,7 @@ if [ "$KEEP_ENV" = 0 ] && [ "$DRY" = 0 ]; then
   set_env .env LEGACY_SLUG_UNTIL ""
   set_env .env BIOHOP_ENABLED false; set_env .env PIXELHOP_ENABLED false
   set_env .env LINKHOP_URL "$URL"
+  set_env .env BIO_ENABLED false   # bio pages are BioHop's now; its old copy in packages/bio stays off (INST-03)
 
   if [ "$DB" = sqlite ]; then
     [ -n "$DB_PATH" ] || DB_PATH="$DIR/database/database.sqlite"
@@ -369,16 +519,15 @@ if [ "$DRY" = 0 ]; then
   set_env .env HOP_APP linkhop
   set_env .env HOP_HUB_URL "$HUB_URL"
   set_env .env HOP_SSO_SECRET "$HUB_SECRET"
+  if [ -n "$HUB_DIR" ]; then set_env .env HOP_HUB_DIR "$HUB_DIR"; fi   # for update.sh and uninstall.sh
+  hub_db_to_env
 fi
 grep -qE '^APP_KEY=.+' .env 2>/dev/null || step "Creating the app key" "$PHP_BIN" artisan key:generate --force
 step "Creating the database tables" "$PHP_BIN" artisan migrate --force
+hub_db_check   # the hub's tables must be in this database, or every page would fail (INST-04)
 step "Linking the storage folder" "$PHP_BIN" artisan storage:link --force
 step "Warming caches" "$PHP_BIN" artisan optimize
 
-if [ "$HUB" = new ] && [ "$DRY" = 0 ] && [ -f "$HUB_DIR/.env" ]; then
-  set_env "$HUB_DIR/.env" LINKHOP_URL "$URL"; set_env "$HUB_DIR/.env" LINKHOP_ENABLED true
-  (cd "$HUB_DIR" && "$PHP_BIN" artisan config:clear >/dev/null 2>&1 && "$PHP_BIN" artisan optimize >/dev/null 2>&1) && ok "Registered LinkHop in the hub's list of apps"
-fi
 
 
 # --- 6. How to keep it running -------------------------------------------------
@@ -399,11 +548,7 @@ if [ "$DRY" = 1 ]; then ok "Dry run finished: nothing was installed"; else ok "L
 say ""
 say "  ${B}Start it:${Z}   cd $DIR && ./start.sh"
 say "  ${B}Open it:${Z}    $URL"
-if [ "$HUB" = new ]; then
-  say "  ${B}Also start the hub:${Z}  cd $HUB_DIR && ./start.sh      (sign in at $HUB_URL with ${ADMIN:-your e-mail}, then open LinkHop)"
-else
-  say "  ${B}At the hub:${Z} add $URL to the apps list (LINKHOP_URL=$URL, LINKHOP_ENABLED=true in the hub's .env), then run php artisan optimize there."
-fi
+hub_closing
 say ""
 say "  ${B}Behind nginx (your own domain):${Z} point the web root at $DIR/public, use PHP-FPM, and run these two"
 say "  in the background (a systemd service or supervisor):"
@@ -411,6 +556,7 @@ say "    $PHP_BIN artisan queue:work --tries=3        and        $PHP_BIN artisa
 say "  or the single cron line:  * * * * * cd $DIR && $PHP_BIN artisan schedule:run >> /dev/null 2>&1"
 say "  Update later with ./update.sh · remove with ./uninstall.sh"
 say ""
+hub_offer_family
 if [ "$DRY" = 0 ]; then star_prompt; fi
 
 }
