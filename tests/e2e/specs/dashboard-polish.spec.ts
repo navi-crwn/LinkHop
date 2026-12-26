@@ -93,7 +93,8 @@ test('a link made with a chosen Folder is saved in that folder, then another lin
   await page.locator('.create-link-trigger').first().click();
   await dialog(page).locator('input[x-model="formData.target_url"]').fill('https://example.com/folder-one');
   await dialog(page).locator('button[data-select="folders"]').click();
-  const optionsList = dialog(page).locator('button[data-ctl="option"]');
+  // the list starts with "No folder"; pick the first real folder
+  const optionsList = dialog(page).locator('button[data-ctl="option"]:not([data-folder-none])');
   await expect(optionsList.first()).toBeVisible();
   const picked = (await optionsList.first().innerText()).trim();
   await optionsList.first().click();

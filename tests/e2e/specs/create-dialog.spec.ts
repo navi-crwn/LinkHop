@@ -180,12 +180,12 @@ test('analytics keeps its open tab when the filter or the time range changes, an
   await expect(page.locator('h1')).toHaveCount(1);
   await page.getByRole('tab', { name: 'Technology' }).click();
   await expect(page.getByRole('tab', { name: 'Technology' })).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('group', { name: 'Time range' }).getByRole('button', { name: /^48\s?h$/ }).click();
-  await page.waitForURL(/hours=48/);
+  await page.getByRole('group', { name: 'Time range' }).getByRole('button', { name: '30 days', exact: true }).click();
+  await page.waitForURL(/range=30d/);
   await expect(page.getByRole('tab', { name: 'Technology' })).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('tab', { name: 'Networks' }).click();
-  await page.getByRole('group', { name: 'Time range' }).getByRole('button', { name: /^12\s?h$/ }).click();
-  await page.waitForURL(/hours=12/);
+  await page.getByRole('group', { name: 'Time range' }).getByRole('button', { name: '24 hours', exact: true }).click();
+  await page.waitForURL(/range=24h/);
   await expect(page.getByRole('tab', { name: 'Networks' })).toHaveAttribute('aria-selected', 'true');
   expect(errors).toEqual([]);
   await context.close();
