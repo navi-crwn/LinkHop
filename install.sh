@@ -291,6 +291,11 @@ hub_db_to_env() {
   set_env .env DB_CONNECTION "$DB"
   if [ "$DB" = sqlite ]; then set_env .env DB_DATABASE "$DB_PATH"
   else set_env .env DB_HOST "$DB_HOST"; set_env .env DB_PORT "$DB_PORT"; set_env .env DB_DATABASE "$DB_NAME"; set_env .env DB_USERNAME "$DB_USER"; set_env .env DB_PASSWORD "$DB_PASS"; fi
+  # The hub encrypts the app secrets in the shared `apps` table with its own APP_KEY; this app needs
+  # that key to check signed requests from Imperium (config hop.hub_app_key).
+  local hub_key; hub_key="$(get_env "$HUB_DIR/.env" APP_KEY)"
+  if [ -n "$hub_key" ]; then set_env .env HOP_HUB_APP_KEY "$hub_key"
+  else warn "The hub's .env has no APP_KEY yet. Set HOP_HUB_APP_KEY in $APP's .env to the hub's APP_KEY, or Imperium cannot reach $APP."; fi
 }
 hub_closing() {
   if [ -n "$HUB_DIR" ]; then
