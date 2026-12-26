@@ -47,7 +47,7 @@ it('marks a guest link to an unknown site pending and shows the warning page unt
     expect($link->safety_status)->toBe(Link::SAFETY_PENDING);
 
     $page = $this->get('/l/'.$link->slug)->assertOk()->assertHeader('Cache-Control', 'no-store, private');
-    $page->assertSee('Unverified destination')->assertSee('my-little-shop.test')->assertSee('created by a guest')->assertDontSee('Continue to my-little-shop.test"');
+    $page->assertSee('Unverified destination')->assertSee('my-little-shop.test')->assertSee("We haven't checked this site yet.")->assertDontSee('Continue to my-little-shop.test"');
     expect($link->fresh()->clicks)->toBe(0);
 
     // "Continue" is a POST, remembered for the session, then the normal redirect
@@ -218,10 +218,10 @@ it('shows the warning page in the nine languages', function (string $lang) {
 
     expect($html)->toContain('<html lang="'.$lang.'"')
         ->toContain(e($catalog['Unverified destination']))
-        ->toContain(e($catalog['This short link was created by a guest and points to a site LinkHop does not know yet. It has not been checked.']))
+        ->toContain(e($catalog["We haven't checked this site yet. Only continue if you trust who sent it."]))
         ->toContain(e(str_replace(':host', 'my-little-shop.test', $catalog['Continue to :host'])));
     if ($lang !== 'en') {
-        expect($html)->not->toContain('It has not been checked.');
+        expect($html)->not->toContain('Only continue if you trust who sent it.');
     }
 })->with(fn () => Locales::codes());
 

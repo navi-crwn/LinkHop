@@ -1499,5 +1499,18 @@
     "Least clicks": "Le moins de clics",
     "Filter by folder": "Filtrer par dossier",
     "Sort links": "Trier les liens",
-    "Select all links": "Sélectionner tous les liens"
+    "Select all links": "Sélectionner tous les liens",
+    "This is already a short link. Paste the final page address instead.": "C’est déjà un lien court. Collez plutôt l’adresse de la page finale.",
+    "Password & redirect type": "Mot de passe et type de redirection",
+    "Open in the app (phones)": "Ouvrir dans l’appli (téléphones)",
+    "Send visitors to different pages": "Envoyer les visiteurs vers des pages différentes",
+    "Normal (recommended)": "Normale (recommandé)",
+    "Permanent (search engines remember it)": "Permanente (les moteurs de recherche la retiennent)",
+    "Normal, keeps form data": "Normale, garde les données du formulaire",
+    "Permanent, keeps form data": "Permanente, garde les données du formulaire",
+    "We haven't checked this site yet. Only continue if you trust who sent it.": "Nous n’avons pas encore vérifié ce site. Continuez seulement si vous faites confiance à la personne qui vous l’a envoyé.",
+    "Create a link first; each link gets its own QR code.": "Créez d’abord un lien ; chaque lien a son propre code QR.",
+    "{1} Move or delete the 1 link in :folder first: select it in My links and use \"Move to folder\".|[2,*] Move or delete the :count links in :folder first: select them in My links and use \"Move to folder\".": "{1} Déplacez ou supprimez d’abord le lien de :folder : sélectionnez-le dans Mes liens et utilisez « Déplacer vers un dossier ».|[2,*] Déplacez ou supprimez d’abord les :count liens de :folder : sélectionnez-les dans Mes liens et utilisez « Déplacer vers un dossier ».",
+    "You have reached today's limit of :max new links. You can make more tomorrow.": "Vous avez atteint la limite du jour de :max nouveaux liens. Vous pourrez en créer d’autres demain.",
+    "{1} You can make 1 more link today.|[2,*] You can make :count more links today.": "{1} Vous pouvez encore créer 1 lien aujourd’hui.|[2,*] Vous pouvez encore créer :count liens aujourd’hui."
 }

@@ -1499,5 +1499,18 @@
     "Least clicks": "点击最少",
     "Filter by folder": "按文件夹筛选",
     "Sort links": "链接排序",
-    "Select all links": "选择所有链接"
+    "Select all links": "选择所有链接",
+    "This is already a short link. Paste the final page address instead.": "这已经是短链接了。请粘贴最终页面的地址。",
+    "Password & redirect type": "密码和跳转类型",
+    "Open in the app (phones)": "在应用中打开（手机）",
+    "Send visitors to different pages": "将访客引导到不同页面",
+    "Normal (recommended)": "普通（推荐）",
+    "Permanent (search engines remember it)": "永久（搜索引擎会记住）",
+    "Normal, keeps form data": "普通，保留表单数据",
+    "Permanent, keeps form data": "永久，保留表单数据",
+    "We haven't checked this site yet. Only continue if you trust who sent it.": "我们尚未检查此网站。只有在您信任发送者时才继续。",
+    "Create a link first; each link gets its own QR code.": "请先创建链接；每个链接都会自动生成二维码。",
+    "{1} Move or delete the 1 link in :folder first: select it in My links and use \"Move to folder\".|[2,*] Move or delete the :count links in :folder first: select them in My links and use \"Move to folder\".": "{1} 请先移动或删除 :folder 中的 1 个链接：在“我的链接”中选中它，然后使用“移动到文件夹”。|[2,*] 请先移动或删除 :folder 中的 :count 个链接：在“我的链接”中选中它们，然后使用“移动到文件夹”。",
+    "You have reached today's limit of :max new links. You can make more tomorrow.": "您已达到今天 :max 个新链接的上限。明天可以继续创建。",
+    "{1} You can make 1 more link today.|[2,*] You can make :count more links today.": "{1} 今天还能再创建 1 个链接。|[2,*] 今天还能再创建 :count 个链接。"
 }
