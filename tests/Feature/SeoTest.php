@@ -120,7 +120,7 @@ it('keeps the signed-in pages and the API docs out of search results', function 
 
     expect(seoMeta($html)['robots'] ?? null)->toBe('noindex, nofollow')->and(seoCanonical($html))->toBeNull()
         ->and($html)->not->toContain('hreflang="x-default"');
-})->with(['/dashboard', '/links', '/analytics', '/settings', '/api-docs', '/links/create']);
+})->with(['/dashboard', '/links', '/analytics', '/settings', '/api-docs']);
 
 it('lets no short-link answer be indexed: redirect, preview, password, ended and missing', function () {
     $user = User::factory()->create();

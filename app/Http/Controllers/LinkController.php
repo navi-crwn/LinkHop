@@ -202,12 +202,15 @@ class LinkController extends Controller
         return view('dashboard', $data);
     }
 
+    /**
+     * The old full-page form. There is one create form, the panel on My links: this address opens it, so bookmarks,
+     * the palette and the setup checklist land in the same place. Errors from a post still reach the panel's page.
+     */
     public function create(Request $request)
     {
-        return view('link-create', [
-            'folders' => $request->user()->folders()->orderBy('name')->get(),
-            'tags' => $request->user()->tags()->orderBy('name')->get(),
-        ]);
+        $request->session()->reflash();
+
+        return redirect()->to(route('links.index').'?create='.(in_array($request->query('create'), ['qr', 'deeplink'], true) ? $request->query('create') : '1'));
     }
 
     public function store(ManageLinkRequest $request)

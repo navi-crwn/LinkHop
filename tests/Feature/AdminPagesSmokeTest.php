@@ -34,7 +34,7 @@ test('member link, folder, tag and create pages render', function () {
 
     $this->get(route('links.show', $link))->assertOk()->assertSee('/memberlink');
     $this->get(route('links.edit', $link))->assertOk()->assertSee('#promo');
-    $this->get(route('links.create'))->assertOk();
+    $this->get(route('links.create'))->assertRedirect(route('links.index').'?create=1');
     $this->get(route('folders.manage', $member->folders()->first()))->assertOk()->assertSee('memberlink');
     $this->get(route('tags.manage', $member->tags()->first()))->assertOk()->assertSee('memberlink');
     $this->get('/folders')->assertOk()->assertSee('/memberlink');

@@ -48,7 +48,7 @@ test('the API, the dashboard and the sitemap use the /l/ form', function () {
     $this->actingAs($user)->postJson('/links', ['target_url' => 'https://example.com/api', 'slug' => 'viaapi', 'status' => 'active'])
         ->assertOk()->assertJsonPath('link.short_url', public_url('l/viaapi'));
     $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee('/l/viaapi');
-    $this->actingAs($user)->get('/links/create')->assertOk()->assertSee(public_host().'/l/');
+    $this->actingAs($user)->get('/links')->assertOk()->assertSee(public_host().'/l/');
 });
 
 test('the explanation page gives the legacy date; the dashboard no longer carries a fixed card for it', function () {

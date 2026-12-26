@@ -182,7 +182,7 @@ test('sensitive gate makes no age claim and remember cookie is host only', funct
 test('dashboard create and edit forms expose content classification', function () {
     $user = User::factory()->create(['email_verified_at' => now()]);
     $link = Link::create(['user_id' => $user->id, 'slug' => 'editable-warning', 'target_url' => 'https://example.com', 'status' => Link::STATUS_ACTIVE]);
-    $this->actingAs($user)->get(route('links.create'))->assertOk()->assertSee('name="content_warning"', false);
+    $this->actingAs($user)->get(route('links.index'))->assertOk()->assertSee('x-model="formData.content_warning"', false);
     $this->get(route('links.edit', $link))->assertOk()->assertSee('name="content_warning"', false)->assertSee('name="warning_reason"', false);
     $this->put(route('links.update', $link), [
         'target_url' => $link->target_url, 'status' => 'active', 'slug' => $link->slug,
