@@ -1490,5 +1490,14 @@
     "Turn off": "Ausschalten",
     "Could not change the selected links": "Die ausgewählten Links konnten nicht geändert werden",
     "Some links stay off": "Einige Links bleiben aus",
-    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 Link bleibt aus: Die Moderation hat ihn ausgeschaltet.|[2,*] :count Links bleiben aus: Die Moderation hat sie ausgeschaltet."
+    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 Link bleibt aus: Die Moderation hat ihn ausgeschaltet.|[2,*] :count Links bleiben aus: Die Moderation hat sie ausgeschaltet.",
+    "More actions for :slug": "Weitere Aktionen für :slug",
+    "Filters": "Filter",
+    "Newest": "Neueste",
+    "Oldest": "Älteste",
+    "Most clicks": "Meiste Klicks",
+    "Least clicks": "Wenigste Klicks",
+    "Filter by folder": "Nach Ordner filtern",
+    "Sort links": "Links sortieren",
+    "Select all links": "Alle Links auswählen"
 }

@@ -1490,5 +1490,14 @@
     "Turn off": "Desativar",
     "Could not change the selected links": "Não foi possível alterar os links selecionados",
     "Some links stay off": "Alguns links continuam desligados",
-    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 link continua desligado: a moderação o desligou.|[2,*] :count links continuam desligados: a moderação os desligou."
+    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 link continua desligado: a moderação o desligou.|[2,*] :count links continuam desligados: a moderação os desligou.",
+    "More actions for :slug": "Mais ações para :slug",
+    "Filters": "Filtros",
+    "Newest": "Mais recentes",
+    "Oldest": "Mais antigos",
+    "Most clicks": "Mais cliques",
+    "Least clicks": "Menos cliques",
+    "Filter by folder": "Filtrar por pasta",
+    "Sort links": "Ordenar links",
+    "Select all links": "Selecionar todos os links"
 }

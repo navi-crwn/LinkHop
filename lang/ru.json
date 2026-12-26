@@ -1490,5 +1490,14 @@
     "Turn off": "Выключить",
     "Could not change the selected links": "Не удалось изменить выбранные ссылки",
     "Some links stay off": "Некоторые ссылки остаются выключенными",
-    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 ссылка остаётся выключенной: её выключил модератор.|[2,*] :count ссылок остаются выключенными: их выключил модератор."
+    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 ссылка остаётся выключенной: её выключил модератор.|[2,*] :count ссылок остаются выключенными: их выключил модератор.",
+    "More actions for :slug": "Другие действия для :slug",
+    "Filters": "Фильтры",
+    "Newest": "Сначала новые",
+    "Oldest": "Сначала старые",
+    "Most clicks": "Больше всего переходов",
+    "Least clicks": "Меньше всего переходов",
+    "Filter by folder": "Фильтр по папке",
+    "Sort links": "Сортировка ссылок",
+    "Select all links": "Выбрать все ссылки"
 }
