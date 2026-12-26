@@ -25,7 +25,7 @@ it('gives every slug field the server rule as its pattern', function () {
     $pages = [
         'guest form' => $this->get('/')->getContent(),
         'create dialog' => $this->actingAs($user)->get('/dashboard')->getContent(),
-        'create page' => $this->actingAs($user)->get('/links/create')->getContent(),
+        'create panel on my links' => $this->actingAs($user)->get('/links')->getContent(),
         'edit page' => $this->actingAs($user)->get('/links/'.$link->id.'/edit')->getContent(),
     ];
     $samples = ['abc', 'my-link', 'MyLink-2', 'my_link', 'ab', str_repeat('x', 48), str_repeat('x', 49), 'my link', 'my.link', 'ünï'];

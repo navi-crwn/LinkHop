@@ -100,9 +100,9 @@ it('offers no folder on the create form and keeps a link unfiled when asked', fu
     $first = Folder::create(['name' => 'Alpha', 'user_id' => $user->id]);
     $default = Folder::create(['name' => 'Inbox', 'user_id' => $user->id, 'is_default' => true]);
 
-    $this->actingAs($user)->get(route('links.create'))->assertOk()
-        ->assertSee('No folder')
-        ->assertSee('<option value="'.$default->id.'" selected', false);
+    // The one create form (the panel on My links) offers "No folder" next to the folders, the default one first.
+    $this->actingAs($user)->get(route('links.index'))->assertOk()
+        ->assertSee('No folder')->assertSee('data-folder-none', false);
 
     $this->post(route('links.store'), ['target_url' => 'https://example.com/a', 'slug' => 'unfiled1', 'status' => 'active', 'folder_id' => ''])
         ->assertSessionHasNoErrors();
@@ -122,6 +122,8 @@ it('selects no folder on the create form when there is no default folder', funct
     $user = User::factory()->create(['email_verified_at' => now()]);
     Folder::create(['name' => 'Alpha', 'user_id' => $user->id]);
 
-    $this->actingAs($user)->get(route('links.create'))->assertOk()
-        ->assertSee('<option value="" selected', false);
+    // The panel picks the default folder only when there is one (formData.folder_id stays '' otherwise).
+    $this->actingAs($user)->get(route('links.index'))->assertOk()
+        ->assertSee('const defaultFolder = this.folders.find(f => f.is_default);', false)
+        ->assertSee("folder_id: defaultFolder ? defaultFolder.id : ''", false);
 });
