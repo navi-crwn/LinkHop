@@ -1481,5 +1481,14 @@
     "This link opens another short link, which can send visitors round in a circle. Edit it and paste the final page address instead.": "This link opens another short link, which can send visitors round in a circle. Edit it and paste the final page address instead.",
     "This link belongs to :owner": "This link belongs to :owner",
     "You can open it because you are an admin. Anything you change here is also shown in the owner's activity log, with your email.": "You can open it because you are an admin. Anything you change here is also shown in the owner's activity log, with your email.",
-    "Moderate in :name": "Moderate in :name"
+    "Moderate in :name": "Moderate in :name",
+    "Move to folder": "Move to folder",
+    "Move to folder…": "Move to folder…",
+    "Add tag": "Add tag",
+    "Add tag…": "Add tag…",
+    "Turn on": "Turn on",
+    "Turn off": "Turn off",
+    "Could not change the selected links": "Could not change the selected links",
+    "Some links stay off": "Some links stay off",
+    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off."
 }

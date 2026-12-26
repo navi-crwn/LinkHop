@@ -1481,5 +1481,14 @@
     "This link opens another short link, which can send visitors round in a circle. Edit it and paste the final page address instead.": "Dieser Link öffnet einen anderen Kurzlink, wodurch Besucher im Kreis geschickt werden können. Bearbeiten Sie ihn und fügen Sie stattdessen die Adresse der Zielseite ein.",
     "This link belongs to :owner": "Dieser Link gehört :owner",
     "You can open it because you are an admin. Anything you change here is also shown in the owner's activity log, with your email.": "Sie können ihn öffnen, weil Sie Admin sind. Alles, was Sie hier ändern, erscheint mit Ihrer E-Mail-Adresse auch im Aktivitätsprotokoll des Eigentümers.",
-    "Moderate in :name": "In :name moderieren"
+    "Moderate in :name": "In :name moderieren",
+    "Move to folder": "In Ordner verschieben",
+    "Move to folder…": "In Ordner verschieben…",
+    "Add tag": "Tag hinzufügen",
+    "Add tag…": "Tag hinzufügen…",
+    "Turn on": "Einschalten",
+    "Turn off": "Ausschalten",
+    "Could not change the selected links": "Die ausgewählten Links konnten nicht geändert werden",
+    "Some links stay off": "Einige Links bleiben aus",
+    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 Link bleibt aus: Die Moderation hat ihn ausgeschaltet.|[2,*] :count Links bleiben aus: Die Moderation hat sie ausgeschaltet."
 }

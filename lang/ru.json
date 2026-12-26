@@ -1481,5 +1481,14 @@
     "This link opens another short link, which can send visitors round in a circle. Edit it and paste the final page address instead.": "Эта ссылка открывает другую короткую ссылку, и посетители могут ходить по кругу. Измените её и вставьте адрес конечной страницы.",
     "This link belongs to :owner": "Эта ссылка принадлежит :owner",
     "You can open it because you are an admin. Anything you change here is also shown in the owner's activity log, with your email.": "Вы можете открыть её, потому что вы администратор. Всё, что вы здесь измените, появится и в журнале действий владельца вместе с вашим адресом почты.",
-    "Moderate in :name": "Модерировать в :name"
+    "Moderate in :name": "Модерировать в :name",
+    "Move to folder": "Переместить в папку",
+    "Move to folder…": "Переместить в папку…",
+    "Add tag": "Добавить тег",
+    "Add tag…": "Добавить тег…",
+    "Turn on": "Включить",
+    "Turn off": "Выключить",
+    "Could not change the selected links": "Не удалось изменить выбранные ссылки",
+    "Some links stay off": "Некоторые ссылки остаются выключенными",
+    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 ссылка остаётся выключенной: её выключил модератор.|[2,*] :count ссылок остаются выключенными: их выключил модератор."
 }

@@ -1481,5 +1481,14 @@
     "This link opens another short link, which can send visitors round in a circle. Edit it and paste the final page address instead.": "此链接会打开另一个短链接，可能让访客兜圈子。请编辑它并粘贴最终页面的地址。",
     "This link belongs to :owner": "此链接属于 :owner",
     "You can open it because you are an admin. Anything you change here is also shown in the owner's activity log, with your email.": "您可以打开它，因为您是管理员。您在这里做的任何更改也会连同您的邮箱显示在所有者的活动记录中。",
-    "Moderate in :name": "在 :name 中审核"
+    "Moderate in :name": "在 :name 中审核",
+    "Move to folder": "移动到文件夹",
+    "Move to folder…": "移动到文件夹…",
+    "Add tag": "添加标签",
+    "Add tag…": "添加标签…",
+    "Turn on": "开启",
+    "Turn off": "关闭",
+    "Could not change the selected links": "无法更改所选链接",
+    "Some links stay off": "部分链接仍保持关闭",
+    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 个链接保持关闭：已被审核关闭。|[2,*] :count 个链接保持关闭：已被审核关闭。"
 }

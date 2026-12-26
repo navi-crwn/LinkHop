@@ -59,9 +59,27 @@
         </form>
 
         {{-- Bulk actions --}}
-        <div x-show="selectedLinks.length > 0" x-cloak x-transition class="glass sticky top-20 z-20 flex items-center gap-3 rounded-2xl px-4 py-2.5">
-            <span class="text-sm font-medium tabular-nums text-ink" x-text="@js(__(':count selected')).replace(':count', selectedLinks.length)"></span>
-            <button type="button" @click="bulkDelete($el)" class="btn-danger btn-sm ml-auto">{{ __('Delete') }}</button>
+        <div x-show="selectedLinks.length > 0" x-cloak x-transition class="glass sticky top-20 z-20 flex flex-wrap items-center gap-2 rounded-2xl px-4 py-2.5" data-bulk-bar>
+            <span class="mr-auto text-sm font-medium tabular-nums text-ink" x-text="@js(__(':count selected')).replace(':count', selectedLinks.length)"></span>
+            @if ($folders->count())
+                <select class="input input-dense w-auto" aria-label="{{ __('Move to folder') }}" :disabled="busy" @change="if ($event.target.value !== '') { bulk('move', { folder_id: $event.target.value }); } $event.target.value = ''">
+                    <option value="">{{ __('Move to folder…') }}</option>
+                    @foreach ($folders as $folder)
+                        <option value="{{ $folder->id }}">{{ $folder->name }}</option>
+                    @endforeach
+                </select>
+            @endif
+            @if ($tags->count())
+                <select class="input input-dense w-auto" aria-label="{{ __('Add tag') }}" :disabled="busy" @change="if ($event.target.value !== '') { bulk('tag', { tag_id: $event.target.value }); } $event.target.value = ''">
+                    <option value="">{{ __('Add tag…') }}</option>
+                    @foreach ($tags as $tag)
+                        <option value="{{ $tag->id }}">{{ $tag->name }}</option>
+                    @endforeach
+                </select>
+            @endif
+            <button type="button" @click="bulk('activate')" :disabled="busy" class="btn-soft btn-sm">{{ __('Turn on') }}</button>
+            <button type="button" @click="bulk('deactivate')" :disabled="busy" class="btn-soft btn-sm">{{ __('Turn off') }}</button>
+            <button type="button" @click="bulkDelete($el)" class="btn-danger btn-sm">{{ __('Delete') }}</button>
             <button type="button" @click="selectedLinks = []; selectAll = false" class="btn-ghost btn-sm">{{ __('Clear') }}</button>
         </div>
 
@@ -224,6 +242,39 @@
                     } catch (e) {
                         console.error('Delete error:', e);
                         this.failed(@js(__('Failed to delete link')));
+                    }
+                },
+                busy: false,
+                // Move, tag, switch on or off: one request for the whole selection, then the page shows the new state.
+                async bulk(action, extra = {}) {
+                    const ids = this.selectedLinks.map(String).filter(id => !this.deletedLinks.includes(id));
+                    if (ids.length === 0 || this.busy) return;
+                    this.busy = true;
+                    try {
+                        const response = await fetch(@js(route('links.bulk')), {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || '',
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            credentials: 'same-origin',
+                            body: JSON.stringify({ action, ids, ...extra })
+                        });
+                        const data = await response.json().catch(() => ({}));
+                        if (!response.ok) {
+                            this.busy = false;
+                            return this.failed(@js(__('Could not change the selected links')));
+                        }
+                        if (data.locked > 0) {
+                            await window.hopDialog.alert({ title: @js(__('Some links stay off')), message: data.message });
+                        }
+                        window.location.reload();
+                    } catch (e) {
+                        console.error('Bulk error:', e);
+                        this.busy = false;
+                        this.failed(@js(__('Could not change the selected links')));
                     }
                 },
                 async bulkDelete(button) {

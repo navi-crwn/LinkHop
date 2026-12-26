@@ -4,6 +4,7 @@ use App\Http\Controllers\AbuseReportController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\BrandAssetController;
+use App\Http\Controllers\BulkLinkController;
 use App\Http\Controllers\ChangelogController;
 use App\Http\Controllers\EditorToolsController;
 use App\Http\Controllers\FolderController;
@@ -83,6 +84,8 @@ Route::middleware('ip.ban')->group(function () {
             Route::delete('/qr-codes/{id}', [QrCodeController::class, 'destroy'])->where('id', '[0-9A-Za-z]{26}')->name('qr-codes.destroy');
         });
         Route::get('links/create', [LinkController::class, 'create'])->name('links.create');
+        // My links, Select mode: move to a folder, add a tag, switch on or off (BulkLinkController).
+        Route::post('links/bulk', BulkLinkController::class)->middleware('throttle:30,1,links-bulk')->name('links.bulk');
         // Guest links made in this browser before signing in (hop_claim cookie): one claim, rate limited.
         Route::post('links/claim', GuestClaimController::class)->middleware('throttle:6,1,link-claim')->name('links.claim');
         Route::post('links/fetch-og', [LinkController::class, 'fetchOgData'])->name('links.fetch-og');

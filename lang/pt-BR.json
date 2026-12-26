@@ -1481,5 +1481,14 @@
     "This link opens another short link, which can send visitors round in a circle. Edit it and paste the final page address instead.": "Este link abre outro link curto, o que pode fazer os visitantes andarem em círculos. Edite-o e cole o endereço da página final.",
     "This link belongs to :owner": "Este link pertence a :owner",
     "You can open it because you are an admin. Anything you change here is also shown in the owner's activity log, with your email.": "Você pode abri-lo porque é admin. Tudo o que você alterar aqui também aparece no registro de atividades do dono, com o seu e-mail.",
-    "Moderate in :name": "Moderar em :name"
+    "Moderate in :name": "Moderar em :name",
+    "Move to folder": "Mover para pasta",
+    "Move to folder…": "Mover para pasta…",
+    "Add tag": "Adicionar tag",
+    "Add tag…": "Adicionar tag…",
+    "Turn on": "Ativar",
+    "Turn off": "Desativar",
+    "Could not change the selected links": "Não foi possível alterar os links selecionados",
+    "Some links stay off": "Alguns links continuam desligados",
+    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 link continua desligado: a moderação o desligou.|[2,*] :count links continuam desligados: a moderação os desligou."
 }
