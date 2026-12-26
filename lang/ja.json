@@ -1461,5 +1461,9 @@
     "Opens the page this link points to; not counted as a click": "このリンクの行き先ページを開きます。クリックとしてはカウントされません",
     "Visitors see: Link not found (the link is switched off)": "訪問者に表示：リンクが見つかりません（リンクはオフです）",
     "Visitors see: this link is not live yet": "訪問者に表示：このリンクはまだ公開されていません",
-    "Visitors see: this link has ended": "訪問者に表示：このリンクは終了しました"
+    "Visitors see: this link has ended": "訪問者に表示：このリンクは終了しました",
+    "No access": "アクセスできません",
+    "You do not have access to this page. It may belong to another account.": "このページにはアクセスできません。別のアカウントのページかもしれません。",
+    "Back to my links": "マイリンクに戻る",
+    "Account suspended.": "アカウントは停止されています。"
 }

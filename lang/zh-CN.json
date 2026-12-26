@@ -1461,5 +1461,9 @@
     "Opens the page this link points to; not counted as a click": "打开此链接指向的页面；不计为点击",
     "Visitors see: Link not found (the link is switched off)": "访客看到：找不到链接（链接已关闭）",
     "Visitors see: this link is not live yet": "访客看到：此链接尚未生效",
-    "Visitors see: this link has ended": "访客看到：此链接已结束"
+    "Visitors see: this link has ended": "访客看到：此链接已结束",
+    "No access": "无权访问",
+    "You do not have access to this page. It may belong to another account.": "您无权访问此页面。它可能属于另一个账户。",
+    "Back to my links": "返回我的链接",
+    "Account suspended.": "账户已被暂停。"
 }
