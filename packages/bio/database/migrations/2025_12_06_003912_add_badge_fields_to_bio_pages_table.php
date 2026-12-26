@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('bio_pages') || Schema::hasColumn('bio_pages', 'badge')) {
+            return; // already applied by LinkHop (shared database)
+        }
         Schema::table('bio_pages', function (Blueprint $table) {
             $table->string('badge', 20)->nullable()->after('avatar_shape'); // verified, star, crown, fire
             $table->string('badge_color', 20)->nullable()->after('badge'); // #hex color

@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('bio_pages') || Schema::hasColumn('bio_pages', 'hover_effect')) {
+            return; // already applied by LinkHop (shared database)
+        }
         // Add global animation settings to bio_pages
         Schema::table('bio_pages', function (Blueprint $table) {
             // Hover effect for all buttons (global)

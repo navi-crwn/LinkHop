@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('bio_pages') || Schema::hasColumn('bio_pages', 'tiktok_pixel_id')) {
+            return; // already applied by LinkHop (shared database)
+        }
         Schema::table('bio_pages', function (Blueprint $table) {
             $table->string('tiktok_pixel_id', 50)->nullable()->after('facebook_pixel_id');
         });

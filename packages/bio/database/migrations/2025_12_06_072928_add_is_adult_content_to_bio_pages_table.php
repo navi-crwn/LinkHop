@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('bio_pages') || Schema::hasColumn('bio_pages', 'is_adult_content')) {
+            return; // already applied by LinkHop (shared database)
+        }
         Schema::table('bio_pages', function (Blueprint $table) {
             $table->boolean('is_adult_content')->default(false)->after('is_published');
         });

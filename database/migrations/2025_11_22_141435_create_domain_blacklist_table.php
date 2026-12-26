@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('domain_blacklist')) {
+            return; // shared with BioHop: the hub creates it too, so either may come first
+        }
         Schema::create('domain_blacklist', function (Blueprint $table) {
             $table->id();
             $table->string('domain');

@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('bio_pages')) {
+            return; // nothing to alter yet (fresh database runs the create migrations first)
+        }
         Schema::table('bio_pages', function (Blueprint $table) {
             // Expand color columns to support rgba values like "rgba(255,255,255,0.15)"
             $table->string('link_bg_color', 100)->default('#ffffff')->change();

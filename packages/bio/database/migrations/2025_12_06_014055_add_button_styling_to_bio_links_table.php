@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('bio_links') || Schema::hasColumn('bio_links', 'btn_bg_color')) {
+            return; // already applied by LinkHop (shared database)
+        }
         Schema::table('bio_links', function (Blueprint $table) {
             $table->string('btn_bg_color', 30)->nullable()->after('brand');
             $table->string('btn_text_color', 30)->nullable()->after('btn_bg_color');

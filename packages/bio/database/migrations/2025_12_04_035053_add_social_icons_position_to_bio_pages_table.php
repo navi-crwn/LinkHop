@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('bio_pages') || Schema::hasColumn('bio_pages', 'social_icons_position')) {
+            return; // already applied by LinkHop (shared database)
+        }
         Schema::table('bio_pages', function (Blueprint $table) {
             $table->string('social_icons_position')->default('below_bio')->after('social_links');
         });

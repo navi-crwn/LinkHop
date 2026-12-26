@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('bio_pages') || Schema::hasColumn('bio_pages', 'qr_settings')) {
+            return; // already applied by LinkHop (shared database)
+        }
         Schema::table('bio_pages', function (Blueprint $table) {
             $table->json('qr_settings')->nullable()->after('allow_indexing');
         });

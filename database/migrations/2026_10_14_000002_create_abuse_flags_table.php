@@ -8,6 +8,9 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('abuse_flags')) {
+            return; // shared with BioHop: the hub creates it too, so either may come first
+        }
         Schema::create('abuse_flags', function (Blueprint $table) {
             $table->id();
             $table->string('subject_type', 20); // link | bio_page | bio_link | user

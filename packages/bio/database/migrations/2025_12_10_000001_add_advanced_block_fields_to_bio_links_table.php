@@ -12,6 +12,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('bio_links') || Schema::hasColumn('bio_links', 'embed_url')) {
+            return; // already applied by LinkHop (shared database)
+        }
         Schema::table('bio_links', function (Blueprint $table) {
             // Video & Music embed URL
             $table->string('embed_url', 500)->nullable()->after('thumbnail_url');
