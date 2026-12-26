@@ -237,6 +237,22 @@ class Link extends Model
         return $this->max_clicks !== null && ($counted ?? (int) $this->clicks) >= $this->max_clicks;
     }
 
+    /**
+     * What a visitor of the short link gets instead of the destination, in the order RedirectController checks it:
+     * 'inactive', 'scheduled', 'expired' or 'limit'. Null when the link opens (a password still asks first).
+     * The owner's suspension is only looked at when the owner is already loaded (no query per row in a list).
+     */
+    public function visitorBlock(): ?string
+    {
+        return match (true) {
+            $this->status !== self::STATUS_ACTIVE || ($this->relationLoaded('user') && (bool) $this->user?->isSuspended()) => 'inactive',
+            $this->isNotStarted() => 'scheduled',
+            $this->isExpired() => 'expired',
+            $this->isLimitReached() => 'limit',
+            default => null,
+        };
+    }
+
     /** Over for good or for now: expired or out of clicks (a link that has not started is not "ended"). */
     public function hasEnded(): bool
     {
