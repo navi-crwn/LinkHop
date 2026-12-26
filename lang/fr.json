@@ -1456,5 +1456,10 @@
     "The Feedback link opens a form on the HOP ID site this app is connected to. This app receives nothing from that form; what the form stores and for how long is described in the :link.": "Le lien Avis ouvre un formulaire sur le site HOP ID auquel cette appli est connectée. Cette appli ne reçoit rien de ce formulaire ; ce que le formulaire conserve et pendant combien de temps est décrit dans la :link.",
     "HOP ID privacy policy": "politique de confidentialité de HOP ID",
     "Visit": "Visiter",
-    "Visit :slug": "Visiter :slug"
+    "Visit :slug": "Visiter :slug",
+    "Open destination (not counted)": "Ouvrir la destination (non comptée)",
+    "Opens the page this link points to; not counted as a click": "Ouvre la page vers laquelle pointe ce lien ; n’est pas compté comme un clic",
+    "Visitors see: Link not found (the link is switched off)": "Les visiteurs voient : Lien introuvable (le lien est désactivé)",
+    "Visitors see: this link is not live yet": "Les visiteurs voient : ce lien n’est pas encore actif",
+    "Visitors see: this link has ended": "Les visiteurs voient : ce lien a pris fin"
 }
