@@ -8,35 +8,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-- install.sh: choose "join an existing HOP hub" or "install the HOP hub with LinkHop"; standalone is gone (a clear message explains why). LinkHop adds itself at the hub (php artisan hop:app-add) and joins family.list; with the hub on this computer it takes the hub's database settings, and it stops with a clear message instead of reporting success when the database is not the hub's. uninstall.sh takes LinkHop off the hub.
-- **Family row.** The sidebar and footer say "Part of HEL.ink" and lead to this install's own hub (hel.ink on the public family). The HOP ID mark next to it comes from a copy in the app, so it no longer shows as a broken picture when hel.ink is not reachable. Reason: the row still used the old name, always linked to hel.ink, and its mark was empty on self-hosted installs.
-- **Edit link, tabs.** The sections sit in five tabs inside the card: Basics, Protection and schedule, Routing, Social preview and Note. It is still one form with one Save, so switching tabs keeps what you typed. A dot marks tabs with unsaved changes, a refused save opens the tab with the problem and shows how many fields need a look, and the open tab is kept in the address (#tab-routing). Without JavaScript the sections stack as before. Reason: the page was about two and a half screens long. The create dialog already shows these parts as separate sheets, so it is unchanged.
-- **Settings, activity log.** 25 entries a page with Back and Next, and a type filter (Created, Updated, Deleted) next to the dates. The filters stay on when you change page. Reason: the list showed 50 entries in one long column.
+## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
-### Fixed
-- Adding LinkHop to a hub that already has BioHop no longer stops on "table bio_pages already exists": the old bio module is off for new installs (BIO_ENABLED=false) and its migrations, like the moderation tables the hub now creates too, skip what is already there.
-- **Imperium.** The admin pages for LinkHop in Imperium load again on a hub with its own APP_KEY. LinkHop now reads the app secrets in the shared database with the hub's key (HOP_HUB_APP_KEY, copied from the hub's .env by install.sh and update.sh). When the key is missing the signed request is refused instead of failing with a server error. Reason: every admin request answered "500 The MAC is invalid".
-- **Bio editor, rounded picture.** Choosing the rounded shape for the profile picture no longer makes every later save fail, and the public page shows it with rounded corners instead of a circle. Pages that already store it keep working; no database change.
+You can now change several links in one step, pick the period you want in Analytics, and edit a link in tabs.
 
 ### Added
 
-- **Links list, several links at once.** Select links and move them to a folder, add a tag, turn them on or off in one step. A link a moderator switched off stays off. Reason: tidying many links meant opening each one.
-- **Analytics, period.** Pick 24 hours, 7 days, 30 days, 90 days or your own dates (up to a year). Longer periods are counted per day. Reason: the page only showed fixed hours.
-- **Old link loops.** A link that points at another short link shows "Points to a short link", and `php artisan links:find-loops` lists them (`--deactivate` turns them off). Reason: new loops were already refused, old ones were not visible.
-- **Admin on a member's link.** The link page and its edit page say "This link belongs to …", and a change or delete by an admin is written in the owner's activity log. Reason: an admin could change someone's link without either side seeing it.
+- **Links list, several links at once.** Select links and move them to a folder, add a tag, or turn them on or off in one step. A link a moderator switched off stays off. Before, tidying many links meant opening each one.
+- **Analytics, period.** Pick 24 hours, 7 days, 30 days, 90 days or your own dates, up to one year. Longer periods are counted per day. The page used to show only fixed hours.
+- **Old link loops.** A link that points at another short link now shows "Points to a short link". New loops were already refused; for the old ones, the command php artisan links:find-loops lists them, and with --deactivate it turns them off.
+- **Admin on a member's link.** The link page and its edit page say "This link belongs to …", and when an admin changes or deletes the link, the owner's activity log records it. An admin could change someone's link before without either side seeing it.
 
 ### Changed
 
-- **One create form.** "New link" always opens the same panel on the links list; the old separate page sends you there. The folder picker has "No folder".
-- **"Visit" is now "Open destination (not counted)".** It is greyed, with the reason, when visitors would not reach the page (off, scheduled, ended, limit reached).
-- **Phones.** The links list keeps the date and Copy on each row and puts the rest in a ⋯ menu; filters apply as soon as you change them.
-- **Plainer words.** A pasted short link says "This is already a short link. Paste the final page address instead."; redirect types read "Normal (recommended)" and "Permanent (search engines remember it)"; the guest warning and several labels were rewritten. Nine languages.
+- **Edit link, tabs.** The edit page is split into five tabs inside the card: Basics, Protection and schedule, Routing, Social preview and Note. It is still one form with one Save, so switching tabs keeps what you typed. A dot marks tabs with unsaved changes. If a save is refused, the tab with the problem opens and the page says how many fields need a look. The open tab is kept in the address (#tab-routing). Without JavaScript the sections stack as before. The page used to be about two and a half screens long. The create dialog already showed these parts as separate sheets, so it is unchanged.
+- **One create form.** "New link" always opens the same panel on the links list, and the old separate page sends you there. The folder picker has a "No folder" choice.
+- **Open destination.** "Visit" is now called "Open destination (not counted)". It is greyed out, with the reason next to it, when visitors would not reach the page: the link is off, scheduled, ended or has reached its limit.
+- **Phones.** Each row of the links list keeps the date and Copy, and the other actions are in a ⋯ menu. Filters apply as soon as you change them.
+- **Plainer words.** A pasted short link says "This is already a short link. Paste the final page address instead." The redirect types read "Normal (recommended)" and "Permanent (search engines remember it)", and the guest warning and several labels were rewritten, in all nine languages.
+- **Settings, activity log.** The log shows 25 entries a page with Back and Next, and a type filter (Created, Updated, Deleted) next to the dates. The filters stay on when you change page. It used to show 50 entries in one long column.
+- **Family row.** The sidebar and the footer say "Part of HEL.ink" and lead to this install's own hub (hel.ink on the public family). The HOP ID mark next to it now comes from a copy inside LinkHop, so it no longer shows as a broken picture when hel.ink cannot be reached. The row used the old name, always linked to hel.ink, and had an empty mark on self-hosted installs.
+- **Installing.** install.sh asks whether to join an existing HOP hub or to install the HOP hub together with LinkHop. Installing LinkHop on its own is no longer offered, and a clear message explains why. LinkHop adds itself to the hub (php artisan hop:app-add) and to family.list. When the hub runs on the same computer, LinkHop takes the hub's database settings, and if the database is not the hub's, the installer stops with a clear message instead of reporting success. uninstall.sh takes LinkHop off the hub.
 
 ### Fixed
 
-- **Anything after a short link** (`/l/abc/more`) now answers "Link not found" with a 404, like an unknown link. A trailing slash still opens the link.
-- **"No access" page.** A page you cannot open shows a real LinkHop page with a way back, not the bare "403 | FORBIDDEN" screen.
+- **Anything after a short link.** An address such as /l/abc/more now answers "Link not found" with a 404, like an unknown link. A trailing slash still opens the link.
+- **"No access" page.** A page you are not allowed to open shows a real LinkHop page with a way back instead of the bare "403 | FORBIDDEN" screen.
+- **Bio editor, rounded picture.** Choosing the rounded shape for the profile picture no longer makes every later save fail, and the public page shows it with rounded corners instead of a circle. Pages that already use it keep working, and the database does not change.
+- **Imperium.** The LinkHop admin pages in Imperium load again on a hub that has its own APP_KEY. Every admin request used to fail with "500 The MAC is invalid". LinkHop now reads the app secrets in the shared database with the hub's key (HOP_HUB_APP_KEY, which install.sh and update.sh copy from the hub's .env). When the key is missing, the signed request is refused instead of ending in a server error.
+- **Adding LinkHop next to BioHop.** Adding LinkHop to a hub that already runs BioHop no longer stops with "table bio_pages already exists". The old bio module is off for new installs (BIO_ENABLED=false), and its migrations, like the moderation tables the hub now creates too, skip whatever is already there.
 
 ## [2.6.0] - 2026-11-16 - A Feedback link in the sidebar and the footer
 
