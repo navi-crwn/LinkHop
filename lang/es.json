@@ -1499,5 +1499,18 @@
     "Least clicks": "Menos clics",
     "Filter by folder": "Filtrar por carpeta",
     "Sort links": "Ordenar enlaces",
-    "Select all links": "Seleccionar todos los enlaces"
+    "Select all links": "Seleccionar todos los enlaces",
+    "This is already a short link. Paste the final page address instead.": "Esto ya es un enlace corto. Pega la dirección de la página final.",
+    "Password & redirect type": "Contraseña y tipo de redirección",
+    "Open in the app (phones)": "Abrir en la app (móviles)",
+    "Send visitors to different pages": "Enviar a los visitantes a páginas distintas",
+    "Normal (recommended)": "Normal (recomendado)",
+    "Permanent (search engines remember it)": "Permanente (los buscadores lo recuerdan)",
+    "Normal, keeps form data": "Normal, conserva los datos del formulario",
+    "Permanent, keeps form data": "Permanente, conserva los datos del formulario",
+    "We haven't checked this site yet. Only continue if you trust who sent it.": "Aún no hemos revisado este sitio. Continúa solo si confías en quien te lo envió.",
+    "Create a link first; each link gets its own QR code.": "Primero crea un enlace; cada enlace tiene su propio código QR.",
+    "{1} Move or delete the 1 link in :folder first: select it in My links and use \"Move to folder\".|[2,*] Move or delete the :count links in :folder first: select them in My links and use \"Move to folder\".": "{1} Primero mueve o elimina el enlace de :folder: selecciónalo en Mis enlaces y usa «Mover a carpeta».|[2,*] Primero mueve o elimina los :count enlaces de :folder: selecciónalos en Mis enlaces y usa «Mover a carpeta».",
+    "You have reached today's limit of :max new links. You can make more tomorrow.": "Has llegado al límite de hoy de :max enlaces nuevos. Mañana podrás crear más.",
+    "{1} You can make 1 more link today.|[2,*] You can make :count more links today.": "{1} Hoy puedes crear 1 enlace más.|[2,*] Hoy puedes crear :count enlaces más."
 }

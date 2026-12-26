@@ -1499,5 +1499,18 @@
     "Least clicks": "クリックが少ない順",
     "Filter by folder": "フォルダーで絞り込む",
     "Sort links": "リンクを並べ替え",
-    "Select all links": "すべてのリンクを選択"
+    "Select all links": "すべてのリンクを選択",
+    "This is already a short link. Paste the final page address instead.": "これはすでに短縮リンクです。最終的なページのアドレスを貼り付けてください。",
+    "Password & redirect type": "パスワードとリダイレクトの種類",
+    "Open in the app (phones)": "アプリで開く（スマートフォン）",
+    "Send visitors to different pages": "訪問者を別々のページに送る",
+    "Normal (recommended)": "通常（おすすめ）",
+    "Permanent (search engines remember it)": "恒久（検索エンジンに記憶されます）",
+    "Normal, keeps form data": "通常、フォームのデータを保持",
+    "Permanent, keeps form data": "恒久、フォームのデータを保持",
+    "We haven't checked this site yet. Only continue if you trust who sent it.": "このサイトはまだ確認されていません。送ってきた相手を信頼できる場合だけ進んでください。",
+    "Create a link first; each link gets its own QR code.": "まずリンクを作成してください。リンクごとにQRコードが作られます。",
+    "{1} Move or delete the 1 link in :folder first: select it in My links and use \"Move to folder\".|[2,*] Move or delete the :count links in :folder first: select them in My links and use \"Move to folder\".": "{1} 先に :folder の1件のリンクを移動または削除してください。マイリンクで選択し、「フォルダーに移動」を使います。|[2,*] 先に :folder の:count件のリンクを移動または削除してください。マイリンクで選択し、「フォルダーに移動」を使います。",
+    "You have reached today's limit of :max new links. You can make more tomorrow.": "本日の新規リンク上限（:max件）に達しました。明日また作成できます。",
+    "{1} You can make 1 more link today.|[2,*] You can make :count more links today.": "{1} 今日はあと1件リンクを作成できます。|[2,*] 今日はあと:count件リンクを作成できます。"
 }

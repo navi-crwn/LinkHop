@@ -18,7 +18,7 @@
             </div>
             <p class="font-mono text-sm text-gray-500 dark:text-gray-400" dir="ltr">{{ public_host() }}/l/{{ $link->slug }}</p>
             <h1 class="mt-3 text-3xl font-bold text-gray-900 dark:text-white">{{ __('Unverified destination') }}</h1>
-            <p class="mt-3 text-gray-600 dark:text-gray-400">{{ __('This short link was created by a guest and points to a site LinkHop does not know yet. It has not been checked.') }}</p>
+            <p class="mt-3 text-gray-600 dark:text-gray-400">{{ __("We haven't checked this site yet. Only continue if you trust who sent it.") }}</p>
             <p class="mt-4 rounded-xl bg-gray-100 px-4 py-3 text-sm text-gray-700 dark:bg-gray-700/60 dark:text-gray-200" dir="ltr">
                 <span class="text-gray-500 dark:text-gray-400">{{ __('Destination') }}:</span>
                 <strong class="break-all font-mono">{{ $host }}</strong>

@@ -1499,5 +1499,18 @@
     "Least clicks": "Меньше всего переходов",
     "Filter by folder": "Фильтр по папке",
     "Sort links": "Сортировка ссылок",
-    "Select all links": "Выбрать все ссылки"
+    "Select all links": "Выбрать все ссылки",
+    "This is already a short link. Paste the final page address instead.": "Это уже короткая ссылка. Вставьте адрес конечной страницы.",
+    "Password & redirect type": "Пароль и тип перенаправления",
+    "Open in the app (phones)": "Открыть в приложении (телефоны)",
+    "Send visitors to different pages": "Отправлять посетителей на разные страницы",
+    "Normal (recommended)": "Обычное (рекомендуется)",
+    "Permanent (search engines remember it)": "Постоянное (поисковики запоминают)",
+    "Normal, keeps form data": "Обычное, сохраняет данные формы",
+    "Permanent, keeps form data": "Постоянное, сохраняет данные формы",
+    "We haven't checked this site yet. Only continue if you trust who sent it.": "Мы ещё не проверили этот сайт. Продолжайте, только если доверяете отправителю.",
+    "Create a link first; each link gets its own QR code.": "Сначала создайте ссылку: у каждой ссылки есть свой QR-код.",
+    "{1} Move or delete the 1 link in :folder first: select it in My links and use \"Move to folder\".|[2,*] Move or delete the :count links in :folder first: select them in My links and use \"Move to folder\".": "{1} Сначала переместите или удалите 1 ссылку из :folder: выберите её в «Мои ссылки» и нажмите «Переместить в папку».|[2,*] Сначала переместите или удалите ссылки из :folder (:count): выберите их в «Мои ссылки» и нажмите «Переместить в папку».",
+    "You have reached today's limit of :max new links. You can make more tomorrow.": "Вы достигли сегодняшнего лимита: :max новых ссылок. Завтра можно будет создать ещё.",
+    "{1} You can make 1 more link today.|[2,*] You can make :count more links today.": "{1} Сегодня можно создать ещё 1 ссылку.|[2,*] Сегодня можно создать ещё ссылок: :count."
 }

@@ -66,8 +66,8 @@ class FolderController extends Controller
     public function destroy(Request $request, Folder $folder): RedirectResponse
     {
         abort_unless($folder->user_id === $request->user()->id, 403);
-        if ($folder->links()->exists()) {
-            return back()->withErrors(['folder' => 'Folder still contains links. Please move them first.']);
+        if ($count = $folder->links()->count()) {
+            return back()->withErrors(['folder' => trans_choice('{1} Move or delete the 1 link in :folder first: select it in My links and use "Move to folder".|[2,*] Move or delete the :count links in :folder first: select them in My links and use "Move to folder".', $count, ['count' => $count, 'folder' => $folder->name])]);
         }
         $folderName = $folder->name;
         $folderId = $folder->id;

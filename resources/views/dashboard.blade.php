@@ -8,9 +8,16 @@
         };
     @endphp
 
-    @php $firstName = \Illuminate\Support\Str::of(auth()->user()->name)->before(' ')->toString(); @endphp
+    @php
+        $firstName = \Illuminate\Support\Str::of(auth()->user()->name)->before(' ')->toString();
+        // The daily limit only matters close to it: say how many are left once a fifth (or fewer) remain.
+        $left = max(0, (int) $quota['daily']['limit'] - (int) $quota['daily']['used']);
+        $quotaLine = $quota['daily']['limit'] > 0 && $left <= max(1, (int) floor($quota['daily']['limit'] / 5))
+            ? ($left === 0 ? __('You have reached today\'s limit of :max new links. You can make more tomorrow.', ['max' => $quota['daily']['limit']]) : trans_choice('{1} You can make 1 more link today.|[2,*] You can make :count more links today.', $left, ['count' => $left]))
+            : null;
+    @endphp
     <div x-data x-init="const h = new Date().getHours(); $el.querySelector('h1').textContent = h < 11 ? @js(__('Good morning, :name', ['name' => $firstName])) : h < 18 ? @js(__('Good afternoon, :name', ['name' => $firstName])) : @js(__('Good evening, :name', ['name' => $firstName]))">
-        <x-page-header :title="__('Hi, :name', ['name' => $firstName])" :subtitle="__(':count of :max links created today', ['count' => $quota['daily']['used'], 'max' => $quota['daily']['limit']])" />
+        <x-page-header :title="__('Hi, :name', ['name' => $firstName])" :subtitle="$quotaLine" />
     </div>
 
     @if (session('status'))
