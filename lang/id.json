@@ -1476,5 +1476,7 @@
     "Last 90 days": "90 hari terakhir",
     "Custom range": "Pilih tanggal",
     "From": "Dari",
-    "To": "Sampai"
+    "To": "Sampai",
+    "Points to a short link": "Mengarah ke tautan pendek",
+    "This link opens another short link, which can send visitors round in a circle. Edit it and paste the final page address instead.": "Tautan ini membuka tautan pendek lain, sehingga pengunjung bisa berputar-putar. Ubah tautannya dan tempel alamat halaman tujuan akhirnya."
 }
