@@ -216,7 +216,7 @@
                                         @click="activeDropdown = activeDropdown === 'folders' ? null : 'folders'; folderSearch = ''"
                                         class="input flex items-center justify-between gap-2 text-left" data-ctl="select" data-select="folders"
                                     >
-                                        <span class="text-sm" x-text="folders.find(f => f.id == formData.folder_id)?.name || @js(__('Select folder'))"></span>
+                                        <span class="text-sm" x-text="folders.find(f => f.id == formData.folder_id)?.name || @js(__('No folder'))"></span>
                                         <svg class="w-4 h-4 transition-transform" :class="activeDropdown === 'folders' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                         </svg>
@@ -239,6 +239,10 @@
                                             >
                                         </div>
                                         <div class="overflow-y-auto" style="max-height: 160px;">
+                                            <button type="button" x-show="!folderSearch" @click="formData.folder_id = ''; activeDropdown = null" class="option" data-ctl="option" data-folder-none
+                                                :class="!formData.folder_id ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400' : 'text-slate-700 dark:text-slate-300'">
+                                                <span class="text-sm">{{ __('No folder') }}</span>
+                                            </button>
                                             <template x-for="folder in folders.filter(f => !folderSearch || f.name.toLowerCase().includes(folderSearch.toLowerCase()))" :key="folder.id">
                                                 <button
                                                     type="button"

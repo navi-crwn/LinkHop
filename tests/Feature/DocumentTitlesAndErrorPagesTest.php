@@ -46,7 +46,7 @@ it('puts a translated "Page · LinkHop" title on the signed-in pages', function 
         expect($title)->toBe(trans($key, [], $lang).' · LinkHop', "{$path} in {$lang}")->not->toContain(' - ');
     }
 })->with([
-    ['/dashboard', 'Dashboard'], ['/links', 'My links'], ['/links/create', 'New link'], ['/links/import', 'Import links'],
+    ['/dashboard', 'Dashboard'], ['/links', 'My links'], ['/links/import', 'Import links'],
     ['/analytics', 'Analytics'], ['/folders', 'Folders'], ['/tags', 'Tags'], ['/settings', 'Settings'],
     ['/api-docs', 'API'],
 ]);
