@@ -14,7 +14,7 @@
 */
 return [
     'brand' => env('HOP_BRAND', 'HOP'),
-    'tagline' => env('HOP_TAGLINE', 'Hop Easy Link'),
+    'tagline' => env('HOP_TAGLINE', 'HEL.ink'),
 
     // Which app this is (a key of `apps`, or "hub").
     'current' => 'linkhop',

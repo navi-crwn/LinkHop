@@ -15,13 +15,13 @@ test('the family row is the last thing in the dashboard sidebar and nowhere else
     expect(substr_count($html, 'class="hop-family-row"'))->toBe(1)
         ->and($html)->not->toContain('hop-family-footer');
     $aside = substr($html, strpos($html, '<aside'), strpos($html, '</aside>') - strpos($html, '<aside'));
-    expect($aside)->toContain('hop-family-row')->toContain('Hop Easy Link');
+    expect($aside)->toContain('hop-family-row')->toContain('<b>HEL.ink</b>');
     // after "Changelog · GitHub", at the very end of the sidebar
     expect(strrpos($aside, 'hop-family-row'))->toBeGreaterThan(strrpos($aside, 'github.com/navi-crwn/LinkHop'));
 });
 
 test('the public pages keep their own family row', function () {
-    $this->get('/about')->assertOk()->assertSee('Hop Easy Link');
+    $this->get('/about')->assertOk()->assertSee('<b>HEL.ink</b>', false);
 });
 
 test('a member on a public page is sent back to the dashboard by the logo and the back link, a visitor to the front page', function (string $path) {
