@@ -13,6 +13,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Adding LinkHop to a hub that already has BioHop no longer stops on "table bio_pages already exists": the old bio module is off for new installs (BIO_ENABLED=false) and its migrations, like the moderation tables the hub now creates too, skip what is already there (INST-02, INST-03).
+### Added
+
+- **Links list, several links at once.** Select links and move them to a folder, add a tag, turn them on or off in one step. A link a moderator switched off stays off. Reason: tidying many links meant opening each one.
+- **Analytics, period.** Pick 24 hours, 7 days, 30 days, 90 days or your own dates (up to a year). Longer periods are counted per day. Reason: the page only showed fixed hours.
+- **Old link loops.** A link that points at another short link shows "Points to a short link", and `php artisan links:find-loops` lists them (`--deactivate` turns them off). Reason: new loops were already refused, old ones were not visible.
+- **Admin on a member's link.** The link page and its edit page say "This link belongs to …", and a change or delete by an admin is written in the owner's activity log. Reason: an admin could change someone's link without either side seeing it.
+
+### Changed
+
+- **One create form.** "New link" always opens the same panel on the links list; the old separate page sends you there. The folder picker has "No folder".
+- **"Visit" is now "Open destination (not counted)".** It is greyed, with the reason, when visitors would not reach the page (off, scheduled, ended, limit reached).
+- **Phones.** The links list keeps the date and Copy on each row and puts the rest in a ⋯ menu; filters apply as soon as you change them.
+- **Plainer words.** A pasted short link says "This is already a short link. Paste the final page address instead."; redirect types read "Normal (recommended)" and "Permanent (search engines remember it)"; the guest warning and several labels were rewritten. Nine languages.
+
+### Fixed
+
+- **Anything after a short link** (`/l/abc/more`) now answers "Link not found" with a 404, like an unknown link. A trailing slash still opens the link.
+- **"No access" page.** A page you cannot open shows a real LinkHop page with a way back, not the bare "403 | FORBIDDEN" screen.
 
 ## [2.6.0] - 2026-11-16 - A Feedback link in the sidebar and the footer
 
