@@ -1481,5 +1481,14 @@
     "This link opens another short link, which can send visitors round in a circle. Edit it and paste the final page address instead.": "このリンクは別の短縮リンクを開くため、訪問者が同じところを回り続けることがあります。編集して、最終的なページのアドレスを貼り付けてください。",
     "This link belongs to :owner": "このリンクは :owner のものです",
     "You can open it because you are an admin. Anything you change here is also shown in the owner's activity log, with your email.": "管理者なので開くことができます。ここで変更した内容は、あなたのメールアドレスとともに所有者のアクティビティログにも表示されます。",
-    "Moderate in :name": ":name でモデレートする"
+    "Moderate in :name": ":name でモデレートする",
+    "Move to folder": "フォルダーに移動",
+    "Move to folder…": "フォルダーに移動…",
+    "Add tag": "タグを追加",
+    "Add tag…": "タグを追加…",
+    "Turn on": "オンにする",
+    "Turn off": "オフにする",
+    "Could not change the selected links": "選択したリンクを変更できませんでした",
+    "Some links stay off": "一部のリンクはオフのままです",
+    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1件のリンクはオフのままです：モデレーターがオフにしました。|[2,*] :count件のリンクはオフのままです：モデレーターがオフにしました。"
 }
