@@ -1490,5 +1490,14 @@
     "Turn off": "Désactiver",
     "Could not change the selected links": "Impossible de modifier les liens sélectionnés",
     "Some links stay off": "Certains liens restent désactivés",
-    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 lien reste désactivé : la modération l’a désactivé.|[2,*] :count liens restent désactivés : la modération les a désactivés."
+    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 lien reste désactivé : la modération l’a désactivé.|[2,*] :count liens restent désactivés : la modération les a désactivés.",
+    "More actions for :slug": "Plus d’actions pour :slug",
+    "Filters": "Filtres",
+    "Newest": "Plus récents",
+    "Oldest": "Plus anciens",
+    "Most clicks": "Le plus de clics",
+    "Least clicks": "Le moins de clics",
+    "Filter by folder": "Filtrer par dossier",
+    "Sort links": "Trier les liens",
+    "Select all links": "Sélectionner tous les liens"
 }

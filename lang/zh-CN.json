@@ -1490,5 +1490,14 @@
     "Turn off": "关闭",
     "Could not change the selected links": "无法更改所选链接",
     "Some links stay off": "部分链接仍保持关闭",
-    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 个链接保持关闭：已被审核关闭。|[2,*] :count 个链接保持关闭：已被审核关闭。"
+    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 个链接保持关闭：已被审核关闭。|[2,*] :count 个链接保持关闭：已被审核关闭。",
+    "More actions for :slug": ":slug 的更多操作",
+    "Filters": "筛选",
+    "Newest": "最新",
+    "Oldest": "最早",
+    "Most clicks": "点击最多",
+    "Least clicks": "点击最少",
+    "Filter by folder": "按文件夹筛选",
+    "Sort links": "链接排序",
+    "Select all links": "选择所有链接"
 }
