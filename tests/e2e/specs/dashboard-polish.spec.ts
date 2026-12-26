@@ -93,7 +93,8 @@ test('a link made with a chosen Folder is saved in that folder, then another lin
   await page.locator('.create-link-trigger').first().click();
   await dialog(page).locator('input[x-model="formData.target_url"]').fill('https://example.com/folder-one');
   await dialog(page).locator('button[data-select="folders"]').click();
-  const optionsList = dialog(page).locator('button[data-ctl="option"]');
+  // the list starts with "No folder"; pick the first real folder
+  const optionsList = dialog(page).locator('button[data-ctl="option"]:not([data-folder-none])');
   await expect(optionsList.first()).toBeVisible();
   const picked = (await optionsList.first().innerText()).trim();
   await optionsList.first().click();
@@ -246,7 +247,7 @@ test('a short link made with a QR code shows up in the same list', async ({ brow
 });
 
 /* ------------------------------------------------------------------ L-5 */
-test('"Part of Hop Easy Link" is the last thing in the sidebar and appears once, on a wide screen and in the phone drawer', async ({ browser }) => {
+test('"Part of HEL.ink" is the last thing in the sidebar and appears once, on a wide screen and in the phone drawer', async ({ browser }) => {
   for (const [width, mobile] of [[1440, false], [390, true]] as const) {
     const { page, context } = await open(browser, { width, height: 800, mobile });
     await page.goto('/dashboard');

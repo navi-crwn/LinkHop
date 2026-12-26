@@ -268,7 +268,7 @@ hub_db_from_hub() {
     *) die "The hub in $HUB_DIR uses a database $APP does not know ('$DB')." ;;
   esac
 }
-# LinkHop and BioHop: after the migrations, the hub's tables must be there, or every page would be an error (INST-04).
+# LinkHop and BioHop: after the migrations, the hub's tables must be there, or every page would be an error.
 hub_db_check() {
   [ "$SHARES_DB" = 1 ] && [ "$DRY" = 0 ] || return 0
   local c f
@@ -291,6 +291,11 @@ hub_db_to_env() {
   set_env .env DB_CONNECTION "$DB"
   if [ "$DB" = sqlite ]; then set_env .env DB_DATABASE "$DB_PATH"
   else set_env .env DB_HOST "$DB_HOST"; set_env .env DB_PORT "$DB_PORT"; set_env .env DB_DATABASE "$DB_NAME"; set_env .env DB_USERNAME "$DB_USER"; set_env .env DB_PASSWORD "$DB_PASS"; fi
+  # The hub encrypts the app secrets in the shared `apps` table with its own APP_KEY; this app needs
+  # that key to check signed requests from Imperium (config hop.hub_app_key).
+  local hub_key; hub_key="$(get_env "$HUB_DIR/.env" APP_KEY)"
+  if [ -n "$hub_key" ]; then set_env .env HOP_HUB_APP_KEY "$hub_key"
+  else warn "The hub's .env has no APP_KEY yet. Set HOP_HUB_APP_KEY in $APP's .env to the hub's APP_KEY, or Imperium cannot reach $APP."; fi
 }
 hub_closing() {
   if [ -n "$HUB_DIR" ]; then
@@ -448,7 +453,7 @@ if [ ! -f "$DIR/artisan" ]; then
   step "Downloading LinkHop into $DIR" git clone --depth 1 "$HOP_GIT"/LinkHop.git "$DIR"
 fi
 if ! cd "$DIR" 2>/dev/null; then
-  # A dry run of a fresh install has nothing downloaded: show the remaining steps anyway (INST-14).
+  # A dry run of a fresh install has nothing downloaded: show the remaining steps anyway.
   if [ "$DRY" = 1 ]; then say "   (dry run) the steps below run in $DIR once it is downloaded"; else die "Cannot enter $DIR"; fi
 fi
 
@@ -500,7 +505,7 @@ if [ "$KEEP_ENV" = 0 ] && [ "$DRY" = 0 ]; then
   set_env .env LEGACY_SLUG_UNTIL ""
   set_env .env BIOHOP_ENABLED false; set_env .env PIXELHOP_ENABLED false
   set_env .env LINKHOP_URL "$URL"
-  set_env .env BIO_ENABLED false   # bio pages are BioHop's now; its old copy in packages/bio stays off (INST-03)
+  set_env .env BIO_ENABLED false   # bio pages are BioHop's now; its old copy in packages/bio stays off
 
   if [ "$DB" = sqlite ]; then
     [ -n "$DB_PATH" ] || DB_PATH="$DIR/database/database.sqlite"
@@ -524,7 +529,7 @@ if [ "$DRY" = 0 ]; then
 fi
 grep -qE '^APP_KEY=.+' .env 2>/dev/null || step "Creating the app key" "$PHP_BIN" artisan key:generate --force
 step "Creating the database tables" "$PHP_BIN" artisan migrate --force
-hub_db_check   # the hub's tables must be in this database, or every page would fail (INST-04)
+hub_db_check   # the hub's tables must be in this database, or every page would fail
 step "Linking the storage folder" "$PHP_BIN" artisan storage:link --force
 step "Warming caches" "$PHP_BIN" artisan optimize
 

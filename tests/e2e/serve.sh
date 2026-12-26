@@ -34,6 +34,8 @@ BASE="$( [ -f .env ] && echo .env || echo .env.example )"
   echo "PHP_CLI_SERVER_WORKERS=${PHP_CLI_SERVER_WORKERS:-8}"
   # No hub in the suite: nothing may ask it for the family announcement.
   echo "HOP_ANNOUNCEMENTS=false"
+  # .env.example ships with the bio module off; the suite walks the bio pages (and migrates their tables below).
+  echo "BIO_ENABLED=${BIO_ENABLED:-true}"
   if [ "${E2E_DB:-sqlite}" = "sqlite" ]; then
     echo "DB_CONNECTION=sqlite"
     echo "DB_DATABASE=$PWD/database/e2e.sqlite"
@@ -41,7 +43,7 @@ BASE="$( [ -f .env ] && echo .env || echo .env.example )"
     echo "DB_CONNECTION=mysql"
     for v in DB_HOST DB_PORT DB_DATABASE DB_USERNAME DB_PASSWORD; do echo "$v=${!v:-}"; done
   fi
-  grep -vE '^(HOP_RECHECK|APP_ENV|APP_DEBUG|APP_URL|DB_|CACHE_STORE|SESSION_DRIVER|SESSION_SECURE_COOKIE|QUEUE_CONNECTION|MAIL_MAILER|TURNSTILE_|SUPERADMIN_EMAIL|TRUSTED_PROXIES|SPAMHAUS_DBL|PHP_CLI_SERVER_WORKERS|E2E_|HOP_CONTROL_URL|HOP_ANNOUNCEMENTS)' "$BASE"
+  grep -vE '^(HOP_RECHECK|APP_ENV|APP_DEBUG|APP_URL|DB_|CACHE_STORE|SESSION_DRIVER|SESSION_SECURE_COOKIE|QUEUE_CONNECTION|MAIL_MAILER|TURNSTILE_|SUPERADMIN_EMAIL|TRUSTED_PROXIES|SPAMHAUS_DBL|PHP_CLI_SERVER_WORKERS|E2E_|HOP_CONTROL_URL|HOP_ANNOUNCEMENTS|BIO_ENABLED)' "$BASE"
 } > .env.e2e
 grep -q '^APP_KEY=base64' .env.e2e || echo "APP_KEY=base64:$(head -c 32 /dev/urandom | base64)" >> .env.e2e
 export APP_ENV=e2e

@@ -9,10 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- install.sh: choose "join an existing HOP hub" or "install the HOP hub with LinkHop"; standalone is gone (a clear message explains why). LinkHop adds itself at the hub (php artisan hop:app-add) and joins family.list; with the hub on this computer it takes the hub's database settings, and it stops with a clear message instead of reporting success when the database is not the hub's (INST-04, INST-05). uninstall.sh takes LinkHop off the hub.
+- install.sh: choose "join an existing HOP hub" or "install the HOP hub with LinkHop"; standalone is gone (a clear message explains why). LinkHop adds itself at the hub (php artisan hop:app-add) and joins family.list; with the hub on this computer it takes the hub's database settings, and it stops with a clear message instead of reporting success when the database is not the hub's. uninstall.sh takes LinkHop off the hub.
+- **Family row.** The sidebar and footer say "Part of HEL.ink" and lead to this install's own hub (hel.ink on the public family). The HOP ID mark next to it comes from a copy in the app, so it no longer shows as a broken picture when hel.ink is not reachable. Reason: the row still used the old name, always linked to hel.ink, and its mark was empty on self-hosted installs.
+- **Edit link, tabs.** The sections sit in five tabs inside the card: Basics, Protection and schedule, Routing, Social preview and Note. It is still one form with one Save, so switching tabs keeps what you typed. A dot marks tabs with unsaved changes, a refused save opens the tab with the problem and shows how many fields need a look, and the open tab is kept in the address (#tab-routing). Without JavaScript the sections stack as before. Reason: the page was about two and a half screens long. The create dialog already shows these parts as separate sheets, so it is unchanged.
+- **Settings, activity log.** 25 entries a page with Back and Next, and a type filter (Created, Updated, Deleted) next to the dates. The filters stay on when you change page. Reason: the list showed 50 entries in one long column.
 
 ### Fixed
-- Adding LinkHop to a hub that already has BioHop no longer stops on "table bio_pages already exists": the old bio module is off for new installs (BIO_ENABLED=false) and its migrations, like the moderation tables the hub now creates too, skip what is already there (INST-02, INST-03).
+- Adding LinkHop to a hub that already has BioHop no longer stops on "table bio_pages already exists": the old bio module is off for new installs (BIO_ENABLED=false) and its migrations, like the moderation tables the hub now creates too, skip what is already there.
+- **Imperium.** The admin pages for LinkHop in Imperium load again on a hub with its own APP_KEY. LinkHop now reads the app secrets in the shared database with the hub's key (HOP_HUB_APP_KEY, copied from the hub's .env by install.sh and update.sh). When the key is missing the signed request is refused instead of failing with a server error. Reason: every admin request answered "500 The MAC is invalid".
+- **Bio editor, rounded picture.** Choosing the rounded shape for the profile picture no longer makes every later save fail, and the public page shows it with rounded corners instead of a circle. Pages that already store it keep working; no database change.
+
 ### Added
 
 - **Links list, several links at once.** Select links and move them to a folder, add a tag, turn them on or off in one step. A link a moderator switched off stays off. Reason: tidying many links meant opening each one.

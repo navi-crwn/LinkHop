@@ -455,7 +455,7 @@ button.input { max-width: var(--hop-field-max); }
     .nav-item, .nav-sub { min-height: 44px; }
 }
 
-/* Family row: HOP ID mark + "Part of Hop Easy Link", for everyone, in both looks. */
+/* Family row: HOP ID mark + "Part of HEL.ink", for everyone, in both looks. */
 .hop-family-row { display: flex; align-items: center; gap: 10px; width: fit-content; font-size: 13px; line-height: 20px; color: rgb(var(--muted)); text-decoration: none; }
 .hop-family-row img { width: 20px; height: 20px; border-radius: 4px; flex: none; }
 .hop-family-row b { color: rgb(var(--ink)); font-weight: 500; }

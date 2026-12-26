@@ -5,7 +5,7 @@ use App\Models\Link;
 use App\Models\User;
 
 /*
-| The plain words from the round 2 wording table: no status codes up front, no operator notes for members, and
+| Plain words: no status codes up front, no operator notes for members, and
 | messages that say what to do next.
 */
 

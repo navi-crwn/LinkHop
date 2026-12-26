@@ -14,7 +14,7 @@
 */
 return [
     'brand' => env('HOP_BRAND', 'HOP'),
-    'tagline' => env('HOP_TAGLINE', 'Hop Easy Link'),
+    'tagline' => env('HOP_TAGLINE', 'HEL.ink'),
 
     // Which app this is (a key of `apps`, or "hub").
     'current' => 'linkhop',
@@ -34,6 +34,10 @@ return [
     // Imperium's notification inbox (POST /hop/notify, loopback only on the same machine, e.g. http://127.0.0.1:8100).
     // Empty: the daily guest digest (links:guest-digest) is only kept here and served at /api/hop/x/guest-digest.
     'notify_url' => env('HOP_NOTIFY_URL'),
+
+    // The hub's APP_KEY. The registry secrets in the shared `apps` table are encrypted with it (App\Casts\HubEncrypted).
+    // install.sh and update.sh copy it from the hub's .env when the hub is on this machine. Empty: this app's own key.
+    'hub_app_key' => env('HOP_HUB_APP_KEY'),
 
     // Seconds a signed server-to-server request (Imperium -> /api/hop/*, hub -> /internal/*) stays valid.
     'request_max_age' => 120,

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\HubEncrypted;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -35,8 +36,9 @@ class HopApp extends Model
         return [
             'pages' => 'array',
             'capabilities' => 'array',
-            'secret' => 'encrypted',
-            'secret_prev' => 'encrypted',
+            // Written by the hub with its APP_KEY.
+            'secret' => HubEncrypted::class,
+            'secret_prev' => HubEncrypted::class,
             'secret_prev_until' => 'datetime',
             // The `hidden` column (not Eloquent's $hidden): registered but kept out of menus.
             'hidden' => 'boolean',
