@@ -1461,5 +1461,9 @@
     "Opens the page this link points to; not counted as a click": "Abre la página a la que apunta este enlace; no cuenta como clic",
     "Visitors see: Link not found (the link is switched off)": "Los visitantes ven: Enlace no encontrado (el enlace está desactivado)",
     "Visitors see: this link is not live yet": "Los visitantes ven: este enlace aún no está activo",
-    "Visitors see: this link has ended": "Los visitantes ven: este enlace ha terminado"
+    "Visitors see: this link has ended": "Los visitantes ven: este enlace ha terminado",
+    "No access": "Sin acceso",
+    "You do not have access to this page. It may belong to another account.": "No tienes acceso a esta página. Puede que pertenezca a otra cuenta.",
+    "Back to my links": "Volver a mis enlaces",
+    "Account suspended.": "Cuenta suspendida."
 }

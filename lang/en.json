@@ -1461,5 +1461,9 @@
     "Opens the page this link points to; not counted as a click": "Opens the page this link points to; not counted as a click",
     "Visitors see: Link not found (the link is switched off)": "Visitors see: Link not found (the link is switched off)",
     "Visitors see: this link is not live yet": "Visitors see: this link is not live yet",
-    "Visitors see: this link has ended": "Visitors see: this link has ended"
+    "Visitors see: this link has ended": "Visitors see: this link has ended",
+    "No access": "No access",
+    "You do not have access to this page. It may belong to another account.": "You do not have access to this page. It may belong to another account.",
+    "Back to my links": "Back to my links",
+    "Account suspended.": "Account suspended."
 }
