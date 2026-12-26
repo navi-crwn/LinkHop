@@ -90,6 +90,8 @@ test('/logout ends the session here and goes on to the hub; the hub chain uses /
 });
 
 test('the dashboard lists the HOP family in the sidebar and links the account pages to the hub', function () {
+    // Every HOP app is installed here, as on the public family (hop-ui 0.5 lists only installed apps).
+    config()->set('hop-ui.installed', ['linkhop', 'biohop', 'pixelhop', 'notehop', 'filehop', 'payhop']);
     $user = User::factory()->create();
 
     $this->actingAs($user)->get('/dashboard')->assertOk()
