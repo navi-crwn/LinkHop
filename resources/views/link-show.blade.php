@@ -8,6 +8,7 @@
         </x-slot>
     </x-page-header>
 
+    <x-link-owner-banner :link="$link" />
     <x-flash />
 
     <div class="grid grid-cols-1 gap-3 lg:grid-cols-4">

@@ -11,6 +11,7 @@
         </x-slot>
     </x-page-header>
 
+    <x-link-owner-banner :link="$link" />
     <x-flash />
 
     @php

@@ -1478,5 +1478,8 @@
     "From": "С",
     "To": "По",
     "Points to a short link": "Ведёт на короткую ссылку",
-    "This link opens another short link, which can send visitors round in a circle. Edit it and paste the final page address instead.": "Эта ссылка открывает другую короткую ссылку, и посетители могут ходить по кругу. Измените её и вставьте адрес конечной страницы."
+    "This link opens another short link, which can send visitors round in a circle. Edit it and paste the final page address instead.": "Эта ссылка открывает другую короткую ссылку, и посетители могут ходить по кругу. Измените её и вставьте адрес конечной страницы.",
+    "This link belongs to :owner": "Эта ссылка принадлежит :owner",
+    "You can open it because you are an admin. Anything you change here is also shown in the owner's activity log, with your email.": "Вы можете открыть её, потому что вы администратор. Всё, что вы здесь измените, появится и в журнале действий владельца вместе с вашим адресом почты.",
+    "Moderate in :name": "Модерировать в :name"
 }
