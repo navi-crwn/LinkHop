@@ -317,6 +317,13 @@ upd "PHP packages (composer)" composer_run install --no-dev --optimize-autoloade
 upd "Front end (npm)" npm ci --no-audit --no-fund --loglevel=error
 upd "Building the front end" npm run build --silent
 [ "$DRY" = 1 ] || STATE=migrating
+# The hub's APP_KEY reads the app secrets in the shared `apps` table (signed requests from Imperium).
+# Older installs did not copy it; do it now when the hub is on this machine.
+HUB_DIR_ENV="$(get_env .env HOP_HUB_DIR)"
+if [ "$DRY" = 0 ] && [ -n "$HUB_DIR_ENV" ] && [ -f "$HUB_DIR_ENV/.env" ] && [ -z "$(get_env .env HOP_HUB_APP_KEY)" ]; then
+  HUB_APP_KEY="$(get_env "$HUB_DIR_ENV/.env" APP_KEY)"
+  [ -n "$HUB_APP_KEY" ] && set_env .env HOP_HUB_APP_KEY "$HUB_APP_KEY" && ok "Copied the hub's APP_KEY to HOP_HUB_APP_KEY in .env"
+fi
 upd "Updating the database tables" "$PHP_BIN" artisan migrate --force
 upd "Linking the storage folder" "$PHP_BIN" artisan storage:link --force
 # The /changelog page reads storage/app/changelog.json when it exists (else the snapshot in the repository). It is
