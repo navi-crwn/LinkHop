@@ -1499,5 +1499,18 @@
     "Least clicks": "Klik paling sedikit",
     "Filter by folder": "Saring menurut folder",
     "Sort links": "Urutkan tautan",
-    "Select all links": "Pilih semua tautan"
+    "Select all links": "Pilih semua tautan",
+    "This is already a short link. Paste the final page address instead.": "Ini sudah tautan pendek. Tempel alamat halaman tujuan akhirnya.",
+    "Password & redirect type": "Kata sandi & jenis pengalihan",
+    "Open in the app (phones)": "Buka di aplikasi (ponsel)",
+    "Send visitors to different pages": "Arahkan ke halaman berbeda",
+    "Normal (recommended)": "Biasa (disarankan)",
+    "Permanent (search engines remember it)": "Permanen (diingat mesin pencari)",
+    "Normal, keeps form data": "Biasa, data formulir tetap terkirim",
+    "Permanent, keeps form data": "Permanen, data formulir tetap terkirim",
+    "We haven't checked this site yet. Only continue if you trust who sent it.": "Situs ini belum kami periksa. Lanjutkan hanya jika Anda percaya pengirimnya.",
+    "Create a link first; each link gets its own QR code.": "Buat tautan dulu; setiap tautan otomatis punya kode QR.",
+    "{1} Move or delete the 1 link in :folder first: select it in My links and use \"Move to folder\".|[2,*] Move or delete the :count links in :folder first: select them in My links and use \"Move to folder\".": "{1} Pindahkan atau hapus dulu 1 tautan di :folder: pilih di Tautan saya lalu gunakan \"Pindahkan ke folder\".|[2,*] Pindahkan atau hapus dulu :count tautan di :folder: pilih di Tautan saya lalu gunakan \"Pindahkan ke folder\".",
+    "You have reached today's limit of :max new links. You can make more tomorrow.": "Anda sudah mencapai batas :max tautan baru hari ini. Besok bisa membuat lagi.",
+    "{1} You can make 1 more link today.|[2,*] You can make :count more links today.": "{1} Masih bisa membuat 1 tautan lagi hari ini.|[2,*] Masih bisa membuat :count tautan lagi hari ini."
 }

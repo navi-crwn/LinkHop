@@ -1499,5 +1499,18 @@
     "Least clicks": "Menos cliques",
     "Filter by folder": "Filtrar por pasta",
     "Sort links": "Ordenar links",
-    "Select all links": "Selecionar todos os links"
+    "Select all links": "Selecionar todos os links",
+    "This is already a short link. Paste the final page address instead.": "Isto já é um link curto. Cole o endereço da página final.",
+    "Password & redirect type": "Senha e tipo de redirecionamento",
+    "Open in the app (phones)": "Abrir no app (celulares)",
+    "Send visitors to different pages": "Enviar visitantes para páginas diferentes",
+    "Normal (recommended)": "Normal (recomendado)",
+    "Permanent (search engines remember it)": "Permanente (os buscadores memorizam)",
+    "Normal, keeps form data": "Normal, mantém os dados do formulário",
+    "Permanent, keeps form data": "Permanente, mantém os dados do formulário",
+    "We haven't checked this site yet. Only continue if you trust who sent it.": "Ainda não verificamos este site. Continue só se você confia em quem enviou.",
+    "Create a link first; each link gets its own QR code.": "Crie um link primeiro; cada link ganha seu próprio QR code.",
+    "{1} Move or delete the 1 link in :folder first: select it in My links and use \"Move to folder\".|[2,*] Move or delete the :count links in :folder first: select them in My links and use \"Move to folder\".": "{1} Primeiro mova ou exclua o link em :folder: selecione-o em Meus links e use \"Mover para pasta\".|[2,*] Primeiro mova ou exclua os :count links em :folder: selecione-os em Meus links e use \"Mover para pasta\".",
+    "You have reached today's limit of :max new links. You can make more tomorrow.": "Você atingiu o limite de hoje de :max links novos. Amanhã você pode criar mais.",
+    "{1} You can make 1 more link today.|[2,*] You can make :count more links today.": "{1} Você ainda pode criar 1 link hoje.|[2,*] Você ainda pode criar :count links hoje."
 }

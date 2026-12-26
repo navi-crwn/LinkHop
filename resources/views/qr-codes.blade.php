@@ -151,7 +151,7 @@
         {{-- The QR codes of the short links: they live with the link (colours, downloads) --}}
         <h2 class="section-title pt-2">{{ __('From your short links') }}</h2>
         @if ($links->isEmpty())
-            <div class="glass-card text-sm text-muted">{{ __('No short link has a QR code yet.') }}</div>
+            <div class="glass-card text-sm text-muted">{{ __('Create a link first; each link gets its own QR code.') }}</div>
         @else
             <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" id="qc-links">
                 @foreach ($links as $link)

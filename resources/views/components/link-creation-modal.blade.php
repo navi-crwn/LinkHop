@@ -364,19 +364,19 @@
                                     <button type="button" @click="openSheet('protect', $el)" data-chip="protect"
                                         class="btn-soft btn-dense inline-flex items-center gap-1.5"
                                         :class="chipSummary('protect') ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400' : ''">
-                                        <span class="text-sm">{{ __('Protection') }}</span>
+                                        <span class="text-sm">{{ __('Password & redirect type') }}</span>
                                         <span x-show="chipSummary('protect')" x-cloak x-text="chipSummary('protect')" class="rounded-full bg-emerald-600/15 px-1.5 text-[11px] font-semibold"></span>
                                     </button>
                                     <button type="button" @click="openSheet('app', $el)" data-chip="app"
                                         class="btn-soft btn-dense inline-flex items-center gap-1.5"
                                         :class="chipSummary('app') ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400' : ''">
-                                        <span class="text-sm">{{ __('Open in the app') }}</span>
+                                        <span class="text-sm">{{ __('Open in the app (phones)') }}</span>
                                         <span x-show="chipSummary('app')" x-cloak x-text="chipSummary('app')" class="rounded-full bg-emerald-600/15 px-1.5 text-[11px] font-semibold"></span>
                                     </button>
                                     <button type="button" @click="openSheet('routing', $el)" data-chip="routing"
                                         class="btn-soft btn-dense inline-flex items-center gap-1.5"
                                         :class="chipSummary('routing') ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400' : ''">
-                                        <span class="text-sm">{{ __('Routing and split') }}</span>
+                                        <span class="text-sm">{{ __('Send visitors to different pages') }}</span>
                                         <span x-show="chipSummary('routing')" x-cloak x-text="chipSummary('routing')" class="rounded-full bg-emerald-600/15 px-1.5 text-[11px] font-semibold"></span>
                                     </button>
                                     <button type="button" @click="openSheet('wa', $el)" data-chip="wa"
@@ -631,10 +631,12 @@
                         x-model="formData.redirect_type"
                         class="input"
                     >
-                        <option value="302">302 ({{ __('Temporary') }})</option>
-                        <option value="301">301 ({{ __('Permanent') }})</option>
-                        <option value="307">307 ({{ __('Temporary, keep method') }})</option>
-                        <option value="308">308 ({{ __('Permanent, keep method') }})</option>
+                        <option value="302">{{ __('Normal (recommended)') }}</option>
+                        <option value="301">{{ __('Permanent (search engines remember it)') }}</option>
+                        <optgroup label="{{ __('Advanced') }}">
+                            <option value="307">{{ __('Normal, keeps form data') }} (307)</option>
+                            <option value="308">{{ __('Permanent, keeps form data') }} (308)</option>
+                        </optgroup>
                     </select>
                     <p x-show="formData.redirect_type === '301' || formData.redirect_type === '308'" x-cloak class="mt-1 text-xs text-amber-700 dark:text-amber-300">{{ __('Browsers remember a permanent redirect: visitors who already opened the link keep going to the old address if you change it. A link with a warning, a password, a rule, a limit or a start or end time answers with a temporary redirect instead.') }}</p>
                 </div>

@@ -1499,5 +1499,18 @@
     "Least clicks": "Wenigste Klicks",
     "Filter by folder": "Nach Ordner filtern",
     "Sort links": "Links sortieren",
-    "Select all links": "Alle Links auswählen"
+    "Select all links": "Alle Links auswählen",
+    "This is already a short link. Paste the final page address instead.": "Das ist schon ein Kurzlink. Fügen Sie stattdessen die Adresse der Zielseite ein.",
+    "Password & redirect type": "Passwort & Weiterleitungsart",
+    "Open in the app (phones)": "In der App öffnen (Handys)",
+    "Send visitors to different pages": "Besucher auf verschiedene Seiten schicken",
+    "Normal (recommended)": "Normal (empfohlen)",
+    "Permanent (search engines remember it)": "Dauerhaft (Suchmaschinen merken es sich)",
+    "Normal, keeps form data": "Normal, Formulardaten bleiben erhalten",
+    "Permanent, keeps form data": "Dauerhaft, Formulardaten bleiben erhalten",
+    "We haven't checked this site yet. Only continue if you trust who sent it.": "Wir haben diese Seite noch nicht geprüft. Fahren Sie nur fort, wenn Sie dem Absender vertrauen.",
+    "Create a link first; each link gets its own QR code.": "Erstellen Sie zuerst einen Link; jeder Link bekommt seinen eigenen QR-Code.",
+    "{1} Move or delete the 1 link in :folder first: select it in My links and use \"Move to folder\".|[2,*] Move or delete the :count links in :folder first: select them in My links and use \"Move to folder\".": "{1} Verschieben oder löschen Sie zuerst den 1 Link in :folder: Wählen Sie ihn in Meine Links aus und nutzen Sie „In Ordner verschieben“.|[2,*] Verschieben oder löschen Sie zuerst die :count Links in :folder: Wählen Sie sie in Meine Links aus und nutzen Sie „In Ordner verschieben“.",
+    "You have reached today's limit of :max new links. You can make more tomorrow.": "Sie haben das heutige Limit von :max neuen Links erreicht. Morgen können Sie weitere erstellen.",
+    "{1} You can make 1 more link today.|[2,*] You can make :count more links today.": "{1} Sie können heute noch 1 Link erstellen.|[2,*] Sie können heute noch :count Links erstellen."
 }

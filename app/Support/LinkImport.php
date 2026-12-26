@@ -167,7 +167,7 @@ class LinkImport
                 }
             }
             if ($url !== '' && ! $validator->errors()->has('target_url') && ! $problems && LinkLimits::pointsAtShortLinks($url)) {
-                $problems[] = __('The address cannot be another short link: it could send visitors in a circle.');
+                $problems[] = __('This is already a short link. Paste the final page address instead.');
             }
             if ($url !== '' && ! $validator->errors()->has('target_url') && ! $problems) {
                 $reason = $safety->rejectionReason($url, $slug);

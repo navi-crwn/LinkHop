@@ -197,7 +197,7 @@ class ShortenController extends Controller
             return response()->json([
                 'success' => false,
                 'error' => 'Validation Error',
-                'messages' => ['url' => [__('The address cannot be another short link: it could send visitors in a circle.')]],
+                'messages' => ['url' => [__('This is already a short link. Paste the final page address instead.')]],
             ], 422);
         }
         if ($reason = app(LinkSafety::class)->rejectionReason($targetUrl, $this->textInput($request, 'alias'))) {
