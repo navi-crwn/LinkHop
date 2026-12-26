@@ -1512,5 +1512,15 @@
     "Create a link first; each link gets its own QR code.": "请先创建链接；每个链接都会自动生成二维码。",
     "{1} Move or delete the 1 link in :folder first: select it in My links and use \"Move to folder\".|[2,*] Move or delete the :count links in :folder first: select them in My links and use \"Move to folder\".": "{1} 请先移动或删除 :folder 中的 1 个链接：在“我的链接”中选中它，然后使用“移动到文件夹”。|[2,*] 请先移动或删除 :folder 中的 :count 个链接：在“我的链接”中选中它们，然后使用“移动到文件夹”。",
     "You have reached today's limit of :max new links. You can make more tomorrow.": "您已达到今天 :max 个新链接的上限。明天可以继续创建。",
-    "{1} You can make 1 more link today.|[2,*] You can make :count more links today.": "{1} 今天还能再创建 1 个链接。|[2,*] 今天还能再创建 :count 个链接。"
+    "{1} You can make 1 more link today.|[2,*] You can make :count more links today.": "{1} 今天还能再创建 1 个链接。|[2,*] 今天还能再创建 :count 个链接。",
+    "Type": "类型",
+    "Back": "上一页",
+    "Next": "下一页",
+    "Page :page": "第 :page 页",
+    "Activity log pages": "活动日志分页",
+    "Basics": "基本",
+    "Protection and schedule": "保护和时间安排",
+    "Parts of the link": "链接的各部分",
+    "Changed, not saved yet": "已修改，尚未保存",
+    "Problems in this tab: :count": "此标签页中的问题：:count"
 }

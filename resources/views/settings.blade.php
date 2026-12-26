@@ -182,7 +182,16 @@
                     </div>
                     <form method="GET" action="{{ route('settings') }}#activity" class="glass-inset rounded-xl p-4">
                         <input type="hidden" name="tab" value="activity">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label for="activity-type" class="label">{{ __('Type') }}</label>
+                                <select id="activity-type" name="activity_type" class="input mt-1">
+                                    <option value="">{{ __('All') }}</option>
+                                    @foreach (\App\Http\Controllers\SettingsController::ACTIVITY_TYPES as $type)
+                                        <option value="{{ $type }}" @selected($activityType === $type)>{{ __(ucfirst($type)) }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
                             <div>
                                 <label for="fsettin-15" class="label">{{ __('From date') }}</label>
                                 <input id="fsettin-15" type="date" name="activity_from" value="{{ $activityFrom }}" class="input mt-1">
@@ -221,6 +230,21 @@
                             <p class="text-sm text-muted">{{ __('No activity logs found for the selected date range.') }}</p>
                         @endforelse
                     </div>
+                    @if ($activityLogs->hasPages())
+                        <nav class="flex items-center justify-between gap-2" aria-label="{{ __('Activity log pages') }}">
+                            @if ($activityLogs->onFirstPage())
+                                <span class="btn-ghost btn-sm pointer-events-none opacity-50" aria-disabled="true">{{ __('Back') }}</span>
+                            @else
+                                <a href="{{ $activityLogs->previousPageUrl() }}" rel="prev" class="btn-ghost btn-sm">{{ __('Back') }}</a>
+                            @endif
+                            <span class="text-xs text-muted">{{ __('Page :page', ['page' => $activityLogs->currentPage()]) }}</span>
+                            @if ($activityLogs->hasMorePages())
+                                <a href="{{ $activityLogs->nextPageUrl() }}" rel="next" class="btn-ghost btn-sm">{{ __('Next') }}</a>
+                            @else
+                                <span class="btn-ghost btn-sm pointer-events-none opacity-50" aria-disabled="true">{{ __('Next') }}</span>
+                            @endif
+                        </nav>
+                    @endif
                 </div>
             </div>
         </div>

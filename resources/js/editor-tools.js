@@ -128,6 +128,48 @@ export const registerEditorComponents = (Alpine) => {
     Alpine.data('slugField', (endpoint, linkId, original) => ({
         check: window.hopSlugChecker(endpoint, linkId, original),
     }));
+    // Tabs inside one form (the edit page). Every panel stays in the form, so switching tabs keeps what was typed and
+    // one Save sends everything. Without JavaScript the tab bar stays hidden (x-cloak) and the sections stack as before.
+    Alpine.data('formTabs', (ids, errorCounts = {}) => ({
+        ids,
+        errors: errorCounts,
+        dirty: {},
+        tab: ids[0],
+        init() {
+            const fromHash = (window.location.hash || '').replace('#tab-', '');
+            const firstError = ids.find((id) => (this.errors[id] || 0) > 0);
+            this.tab = firstError || (ids.includes(fromHash) ? fromHash : ids[0]);
+            window.addEventListener('hashchange', () => {
+                const id = (window.location.hash || '').replace('#tab-', '');
+                if (ids.includes(id)) this.tab = id;
+            });
+            this.$el.addEventListener('input', (e) => this.mark(e.target), true);
+            this.$el.addEventListener('change', (e) => this.mark(e.target), true);
+            // The browser cannot point at a required field in a hidden tab: open that tab first.
+            this.$el.addEventListener('invalid', (e) => {
+                const id = this.panelOf(e.target);
+                if (id && id !== this.tab) this.show(id);
+            }, true);
+        },
+        panelOf(el) {
+            return el?.closest?.('[data-tab-panel]')?.dataset.tabPanel || null;
+        },
+        mark(el) {
+            const id = this.panelOf(el);
+            if (id) this.dirty[id] = true;
+        },
+        show(id, focus = false) {
+            this.tab = id;
+            history.replaceState(null, '', '#tab-' + id);
+            // On a phone the tab row scrolls sideways: keep the chosen tab in view.
+            this.$nextTick(() => document.getElementById('tab-btn-' + id)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+            if (focus) this.$nextTick(() => document.getElementById('tab-btn-' + id)?.focus());
+        },
+        move(step) {
+            const i = (ids.indexOf(this.tab) + step + ids.length) % ids.length;
+            this.show(ids[i], true);
+        },
+    }));
     Alpine.data('urlPreview', (endpoint, original) => ({
         loading: false,
         info: null,
