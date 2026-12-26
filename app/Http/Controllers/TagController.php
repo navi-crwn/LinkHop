@@ -7,6 +7,8 @@ use App\Models\Tag;
 use App\Support\EncryptedNoteLink;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TagController extends Controller
@@ -26,9 +28,7 @@ class TagController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:60', EncryptedNoteLink::rule()],
-        ]);
+        $data = $request->validate($this->nameRules($request), $this->nameMessages());
         $tag = $request->user()->tags()->create($data);
         ActivityLog::log('created', 'Tag', $tag->id, "Created tag: {$tag->name}");
         if ($request->wantsJson()) {
@@ -38,26 +38,29 @@ class TagController extends Controller
                     'id' => $tag->id,
                     'name' => $tag->name,
                 ],
-                'message' => 'Tag ditambahkan.',
+                'message' => __('Tag added successfully.'),
             ]);
         }
 
-        return back()->with('status', 'Tag added successfully.');
+        return back()->with('status', __('Tag added successfully.'));
     }
 
     public function update(Request $request, Tag $tag): RedirectResponse
     {
         abort_unless($tag->user_id === $request->user()->id, 403);
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:60', EncryptedNoteLink::rule()],
-        ]);
+        // A failed rename reports under 'tag', not 'name': an error on 'name' would open the "Create new tag" dialog.
+        $validator = Validator::make($request->all(), $this->nameRules($request, $tag), $this->nameMessages());
+        if ($validator->fails()) {
+            return back()->withErrors(['tag' => $validator->errors()->first('name')]);
+        }
+        $data = $validator->validated();
         $originalName = $tag->name;
         $tag->update($data);
         if ($originalName !== $tag->name) {
             ActivityLog::log('updated', 'Tag', $tag->id, "Updated tag: {$originalName} → {$tag->name}");
         }
 
-        return back()->with('status', 'Tag updated successfully.');
+        return back()->with('status', __('Tag updated successfully.'));
     }
 
     public function destroy(Request $request, Tag $tag): RedirectResponse
@@ -91,5 +94,18 @@ class TagController extends Controller
             'links' => $links,
             'search' => $search,
         ]);
+    }
+
+    /** Two tags with the same name could not be told apart in the lists and filters. */
+    private function nameRules(Request $request, ?Tag $ignore = null): array
+    {
+        $unique = Rule::unique('tags', 'name')->where('user_id', $request->user()->id);
+
+        return ['name' => ['required', 'string', 'max:60', EncryptedNoteLink::rule(), $ignore ? $unique->ignore($ignore->id) : $unique]];
+    }
+
+    private function nameMessages(): array
+    {
+        return ['name.unique' => __('You already have a tag with this name.')];
     }
 }

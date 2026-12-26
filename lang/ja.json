@@ -1522,5 +1522,12 @@
     "Protection and schedule": "保護とスケジュール",
     "Parts of the link": "リンクの項目",
     "Changed, not saved yet": "変更あり、未保存",
-    "Problems in this tab: :count": "このタブの問題: :count"
+    "Problems in this tab: :count": "このタブの問題: :count",
+    "Folder added successfully.": "フォルダーを作成しました。",
+    "Folder updated successfully.": "フォルダー名を変更しました。",
+    "Default folder cannot be edited.": "既定のフォルダーは名前を変更できません。",
+    "Tag added successfully.": "タグを作成しました。",
+    "Tag updated successfully.": "タグ名を変更しました。",
+    "You already have a folder with this name.": "この名前のフォルダーはすでにあります。",
+    "You already have a tag with this name.": "この名前のタグはすでにあります。"
 }

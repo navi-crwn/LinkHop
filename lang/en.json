@@ -1522,5 +1522,12 @@
     "Protection and schedule": "Protection and schedule",
     "Parts of the link": "Parts of the link",
     "Changed, not saved yet": "Changed, not saved yet",
-    "Problems in this tab: :count": "Problems in this tab: :count"
+    "Problems in this tab: :count": "Problems in this tab: :count",
+    "Folder added successfully.": "Folder added successfully.",
+    "Folder updated successfully.": "Folder updated successfully.",
+    "Default folder cannot be edited.": "Default folder cannot be edited.",
+    "Tag added successfully.": "Tag added successfully.",
+    "Tag updated successfully.": "Tag updated successfully.",
+    "You already have a folder with this name.": "You already have a folder with this name.",
+    "You already have a tag with this name.": "You already have a tag with this name."
 }

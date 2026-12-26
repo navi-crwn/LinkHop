@@ -1522,5 +1522,12 @@
     "Protection and schedule": "Protección y horario",
     "Parts of the link": "Partes del enlace",
     "Changed, not saved yet": "Cambiado, aún sin guardar",
-    "Problems in this tab: :count": "Problemas en esta pestaña: :count"
+    "Problems in this tab: :count": "Problemas en esta pestaña: :count",
+    "Folder added successfully.": "Carpeta creada.",
+    "Folder updated successfully.": "Carpeta renombrada.",
+    "Default folder cannot be edited.": "La carpeta predeterminada no se puede renombrar.",
+    "Tag added successfully.": "Etiqueta creada.",
+    "Tag updated successfully.": "Etiqueta renombrada.",
+    "You already have a folder with this name.": "Ya tienes una carpeta con este nombre.",
+    "You already have a tag with this name.": "Ya tienes una etiqueta con este nombre."
 }

@@ -1522,5 +1522,12 @@
     "Protection and schedule": "Schutz und Zeitplan",
     "Parts of the link": "Teile des Links",
     "Changed, not saved yet": "Geändert, noch nicht gespeichert",
-    "Problems in this tab: :count": "Probleme in diesem Tab: :count"
+    "Problems in this tab: :count": "Probleme in diesem Tab: :count",
+    "Folder added successfully.": "Ordner angelegt.",
+    "Folder updated successfully.": "Ordner umbenannt.",
+    "Default folder cannot be edited.": "Der Standardordner kann nicht umbenannt werden.",
+    "Tag added successfully.": "Tag angelegt.",
+    "Tag updated successfully.": "Tag umbenannt.",
+    "You already have a folder with this name.": "Du hast schon einen Ordner mit diesem Namen.",
+    "You already have a tag with this name.": "Du hast schon einen Tag mit diesem Namen."
 }

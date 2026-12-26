@@ -1522,5 +1522,12 @@
     "Protection and schedule": "Proteção e agenda",
     "Parts of the link": "Partes do link",
     "Changed, not saved yet": "Alterado, ainda não salvo",
-    "Problems in this tab: :count": "Problemas nesta aba: :count"
+    "Problems in this tab: :count": "Problemas nesta aba: :count",
+    "Folder added successfully.": "Pasta criada.",
+    "Folder updated successfully.": "Pasta renomeada.",
+    "Default folder cannot be edited.": "A pasta padrão não pode ser renomeada.",
+    "Tag added successfully.": "Tag criada.",
+    "Tag updated successfully.": "Tag renomeada.",
+    "You already have a folder with this name.": "Você já tem uma pasta com este nome.",
+    "You already have a tag with this name.": "Você já tem uma tag com este nome."
 }

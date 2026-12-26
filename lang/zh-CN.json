@@ -1522,5 +1522,12 @@
     "Protection and schedule": "保护和时间安排",
     "Parts of the link": "链接的各部分",
     "Changed, not saved yet": "已修改，尚未保存",
-    "Problems in this tab: :count": "此标签页中的问题：:count"
+    "Problems in this tab: :count": "此标签页中的问题：:count",
+    "Folder added successfully.": "文件夹已创建。",
+    "Folder updated successfully.": "文件夹已重命名。",
+    "Default folder cannot be edited.": "默认文件夹不能重命名。",
+    "Tag added successfully.": "标签已创建。",
+    "Tag updated successfully.": "标签已重命名。",
+    "You already have a folder with this name.": "你已经有同名的文件夹。",
+    "You already have a tag with this name.": "你已经有同名的标签。"
 }

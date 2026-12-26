@@ -1522,5 +1522,12 @@
     "Protection and schedule": "Perlindungan dan jadwal",
     "Parts of the link": "Bagian tautan",
     "Changed, not saved yet": "Diubah, belum disimpan",
-    "Problems in this tab: :count": "Masalah di tab ini: :count"
+    "Problems in this tab: :count": "Masalah di tab ini: :count",
+    "Folder added successfully.": "Folder berhasil dibuat.",
+    "Folder updated successfully.": "Nama folder berhasil diubah.",
+    "Default folder cannot be edited.": "Folder bawaan tidak bisa diganti namanya.",
+    "Tag added successfully.": "Tag berhasil dibuat.",
+    "Tag updated successfully.": "Nama tag berhasil diubah.",
+    "You already have a folder with this name.": "Kamu sudah punya folder dengan nama ini.",
+    "You already have a tag with this name.": "Kamu sudah punya tag dengan nama ini."
 }

@@ -1522,5 +1522,12 @@
     "Protection and schedule": "Защита и расписание",
     "Parts of the link": "Разделы ссылки",
     "Changed, not saved yet": "Изменено, ещё не сохранено",
-    "Problems in this tab: :count": "Ошибок на этой вкладке: :count"
+    "Problems in this tab: :count": "Ошибок на этой вкладке: :count",
+    "Folder added successfully.": "Папка создана.",
+    "Folder updated successfully.": "Папка переименована.",
+    "Default folder cannot be edited.": "Папку по умолчанию нельзя переименовать.",
+    "Tag added successfully.": "Тег создан.",
+    "Tag updated successfully.": "Тег переименован.",
+    "You already have a folder with this name.": "У вас уже есть папка с таким названием.",
+    "You already have a tag with this name.": "У вас уже есть тег с таким названием."
 }

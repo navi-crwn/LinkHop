@@ -1522,5 +1522,12 @@
     "Protection and schedule": "Protection et calendrier",
     "Parts of the link": "Parties du lien",
     "Changed, not saved yet": "Modifié, pas encore enregistré",
-    "Problems in this tab: :count": "Problèmes dans cet onglet : :count"
+    "Problems in this tab: :count": "Problèmes dans cet onglet : :count",
+    "Folder added successfully.": "Dossier créé.",
+    "Folder updated successfully.": "Dossier renommé.",
+    "Default folder cannot be edited.": "Le dossier par défaut ne peut pas être renommé.",
+    "Tag added successfully.": "Étiquette créée.",
+    "Tag updated successfully.": "Étiquette renommée.",
+    "You already have a folder with this name.": "Vous avez déjà un dossier portant ce nom.",
+    "You already have a tag with this name.": "Vous avez déjà une étiquette portant ce nom."
 }
