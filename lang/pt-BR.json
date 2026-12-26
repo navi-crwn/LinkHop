@@ -1454,5 +1454,7 @@
     "Feedback": "Feedback",
     "Send feedback": "Enviar feedback",
     "The Feedback link opens a form on the HOP ID site this app is connected to. This app receives nothing from that form; what the form stores and for how long is described in the :link.": "O link Feedback abre um formulário no site HOP ID ao qual este app está conectado. Este app não recebe nada desse formulário; o que o formulário guarda e por quanto tempo está descrito na :link.",
-    "HOP ID privacy policy": "política de privacidade do HOP ID"
+    "HOP ID privacy policy": "política de privacidade do HOP ID",
+    "Visit": "Visitar",
+    "Visit :slug": "Visitar :slug"
 }

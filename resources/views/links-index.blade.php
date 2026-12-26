@@ -72,7 +72,7 @@
                     <span class="flex-1">Link</span>
                     <span class="w-20 text-right">Clicks</span>
                     <span class="w-24 text-right">Created</span>
-                    <span class="w-28"></span>
+                    <span class="w-40"></span>
                 </div>
             @endif
             <div class="divide-glass">
@@ -120,7 +120,7 @@
                                     <span class="chip-gray">{{ $tag->name }}</span>
                                 @endforeach
                             </div>
-                            <p class="truncate text-xs text-muted">{{ $link->target_url }}</p>
+                            <x-link-destination :link="$link" />
                             @if ($link->folder)
                                 <p class="mt-0.5 text-[11px] text-muted">📁 {{ $link->folder->name }}</p>
                             @endif
@@ -131,7 +131,8 @@
                             <p class="text-[11px] text-muted md:hidden">clicks</p>
                         </div>
                         <p class="hidden w-24 text-right text-xs text-muted md:block" title="{{ $link->created_at }}">{{ $link->created_at->format('M d, Y') }}</p>
-                        <div class="flex w-full justify-end md:w-28">
+                        <div class="flex w-full shrink-0 justify-end md:w-40">
+                            <x-link-visit :link="$link" />
                             <button type="button" class="icon-btn" title="{{ __('Copy link') }}" aria-label="{{ __('Copy link') }}" data-copied="{{ __('Copied') }}" data-failed="{{ __('Copy failed') }}" x-data @click="hopCopy(@js($link->short_url), $el)">
                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
                             </button>
