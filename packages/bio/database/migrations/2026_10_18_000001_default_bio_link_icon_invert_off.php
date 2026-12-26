@@ -12,6 +12,9 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasTable('bio_links')) {
+            return; // nothing to alter yet (fresh database runs the create migrations first)
+        }
         Schema::table('bio_links', function (Blueprint $table) {
             $table->boolean('btn_icon_invert')->default(false)->change();
         });

@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('bio_pages') || Schema::hasColumn('bio_pages', 'layout')) {
+            return; // already applied by LinkHop (shared database)
+        }
         // Add design customization columns to bio_pages
         Schema::table('bio_pages', function (Blueprint $table) {
             $table->string('layout', 50)->default('default')->after('bio');
