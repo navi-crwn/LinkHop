@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('bio_links')) {
+            return; // already created by LinkHop (shared database)
+        }
         Schema::create('bio_links', function (Blueprint $table) {
             $table->id();
             $table->foreignId('bio_page_id')->constrained()->onDelete('cascade');

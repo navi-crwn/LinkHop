@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('bio_pages') || Schema::hasColumn('bio_pages', 'avatar_shape')) {
+            return; // already applied by LinkHop (shared database)
+        }
         Schema::table('bio_pages', function (Blueprint $table) {
             $table->string('avatar_shape', 20)->nullable()->after('avatar_url');
             $table->string('background_image', 500)->nullable()->after('background_gradient');

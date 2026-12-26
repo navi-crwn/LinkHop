@@ -9,6 +9,9 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasTable('bio_pages')) {
+            return; // nothing to alter yet (fresh database runs the create migrations first)
+        }
         Schema::table('bio_pages', function (Blueprint $table) {
             $table->string('text_color', 50)->default('#000000')->change();
             $table->string('title_color', 50)->default('#000000')->change();

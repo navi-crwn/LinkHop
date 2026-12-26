@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('bio_links') || Schema::hasColumn('bio_links', 'custom_icon')) {
+            return; // already applied by LinkHop (shared database)
+        }
         Schema::table('bio_links', function (Blueprint $table) {
             $table->string('custom_icon')->nullable()->after('brand');
         });
