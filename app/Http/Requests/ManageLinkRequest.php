@@ -130,6 +130,10 @@ class ManageLinkRequest extends FormRequest
             if ($problem = LinkLimits::orderProblem($this->input('starts_at'), $this->input('expires_at'))) {
                 $validator->errors()->add('expires_at', $problem);
             }
+            // A destination on this site's own /l/ path sends visitors in a circle (and counts a click at every turn).
+            if ($url && ! $validator->errors()->has('target_url') && LinkLimits::pointsAtShortLinks($url)) {
+                $validator->errors()->add('target_url', __('The address cannot be another short link: it could send visitors in a circle.'));
+            }
             if ($url && ! $validator->errors()->has('target_url')) {
                 $reason = app(LinkSafety::class)->rejectionReason($url, implode(' ', [$this->input('slug'), $this->input('custom_title'), $this->input('custom_description')]));
                 if ($reason) {
