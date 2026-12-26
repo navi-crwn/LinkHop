@@ -1420,16 +1420,16 @@
         },
         {
             "name": "hop/ui",
-            "version": "v0.5.0",
+            "version": "v0.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/navi-crwn/hop-ui.git",
-                "reference": "39a6020bad401b83e1eb334773cb064d8a078077"
+                "reference": "d7b59892d5f8b88ac4830ffa85384f342c5e4196"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/navi-crwn/hop-ui/zipball/39a6020bad401b83e1eb334773cb064d8a078077",
-                "reference": "39a6020bad401b83e1eb334773cb064d8a078077",
+                "url": "https://api.github.com/repos/navi-crwn/hop-ui/zipball/d7b59892d5f8b88ac4830ffa85384f342c5e4196",
+                "reference": "d7b59892d5f8b88ac4830ffa85384f342c5e4196",
                 "shasum": ""
             },
             "require": {
@@ -1454,10 +1454,10 @@
             ],
             "description": "HOP shared package: ui.",
             "support": {
-                "source": "https://github.com/navi-crwn/hop-ui/tree/v0.5.0",
+                "source": "https://github.com/navi-crwn/hop-ui/tree/v0.5.1",
                 "issues": "https://github.com/navi-crwn/hop-ui/issues"
             },
-            "time": "2026-12-26T20:57:18+00:00"
+            "time": "2026-12-26T23:38:41+00:00"
         },
         {
             "name": "jean85/pretty-package-versions",
