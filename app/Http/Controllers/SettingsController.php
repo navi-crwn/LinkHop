@@ -11,6 +11,10 @@ use Illuminate\Support\Facades\DB;
  */
 class SettingsController extends Controller
 {
+    public const ACTIVITY_PER_PAGE = 25;
+
+    public const ACTIVITY_TYPES = ['created', 'updated', 'deleted'];
+
     public function index(Request $request)
     {
         $user = $request->user();
@@ -25,7 +29,16 @@ class SettingsController extends Controller
         if ($activityTo !== '') {
             $activityQuery->whereDate('created_at', '<=', $activityTo);
         }
-        $activityLogs = $activityQuery->limit(50)->get();
+        // The kinds of entry the log holds. Sign-ins are recorded at the hub, not here, so there is no such filter.
+        $activityType = $this->textInput($request, 'activity_type');
+        if (in_array($activityType, self::ACTIVITY_TYPES, true)) {
+            $activityQuery->where('action', $activityType);
+        } else {
+            $activityType = '';
+        }
+        // 25 a page with Back and Next; the filters ride along in the page links.
+        $activityLogs = $activityQuery->simplePaginate(self::ACTIVITY_PER_PAGE, ['*'], 'activity_page')
+            ->withQueryString()->fragment('activity');
         $folders = $user->folders()->orderBy('name')->get();
         $tags = $user->tags()->orderBy('name')->get();
 
@@ -33,6 +46,7 @@ class SettingsController extends Controller
             'activityLogs' => $activityLogs,
             'activityFrom' => $activityFrom,
             'activityTo' => $activityTo,
+            'activityType' => $activityType,
             'folders' => $folders,
             'tags' => $tags,
             'webhooks' => $user->webhookEndpoints()->with(['deliveries' => fn ($q) => $q->latest('id')->limit(10)])->orderBy('id')->get(),

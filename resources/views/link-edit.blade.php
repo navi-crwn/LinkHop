@@ -17,13 +17,43 @@
     @php
         $selectedTags = collect(old('tags', $link->tags->pluck('id')->all()))->map(fn ($id) => (int) $id)->all();
         $redirect = (string) old('redirect_type', $link->redirect_type);
+        // One form in five tabs. The fields each tab holds, so a refused save opens the tab with the problem and counts it.
+        $tabs = [
+            'basics' => [__('Basics'), ['target_url', 'slug', 'status', 'redirect_type', 'folder_id', 'tags']],
+            'protect' => [__('Protection and schedule'), ['password', 'remove_password', 'expires_at', 'starts_at', 'max_clicks', 'fallback_url']],
+            'routing' => [__('Routing'), ['store_links', 'store_mode', 'ab_variants', 'routing_rules', 'app_links', 'wa_mode', 'wa_numbers']],
+            'social' => [__('Social preview'), ['custom_title', 'custom_description', 'custom_image_url', 'content_warning', 'warning_reason']],
+            'note' => [__('Note'), ['comment']],
+        ];
+        $tabErrors = [];
+        foreach ($tabs as $id => [, $fields]) {
+            $tabErrors[$id] = collect($errors->keys())->filter(fn ($key) => in_array(strtok($key, '.'), $fields, true))->count();
+        }
     @endphp
 
     <form x-data="{ submitting: false }" x-on:submit="submitting = true" method="POST" action="{{ route('links.update', $link) }}"
           class="glass mx-auto w-full max-w-4xl divide-glass rounded-2xl">
         @csrf
         @method('PUT')
+        <div x-data="formTabs(@js(array_keys($tabs)), @js($tabErrors))" class="divide-glass">
+        {{-- Hidden until JavaScript runs: without it every section shows, one below the other. --}}
+        <div x-cloak class="flex gap-1 overflow-x-auto p-3" role="tablist" aria-label="{{ __('Parts of the link') }}"
+             @keydown.arrow-right.prevent="move(1)" @keydown.arrow-left.prevent="move(-1)">
+            @foreach ($tabs as $id => [$label])
+                <button type="button" role="tab" id="tab-btn-{{ $id }}" aria-controls="tab-{{ $id }}" data-tab="{{ $id }}"
+                        :aria-selected="(tab === '{{ $id }}').toString()" :tabindex="tab === '{{ $id }}' ? 0 : -1" @click="show('{{ $id }}')"
+                        class="tab shrink-0 gap-1.5" :class="tab === '{{ $id }}' ? 'bg-slate-900/5 text-ink dark:bg-white/10' : 'text-muted hover:text-ink'">
+                    {{ $label }}
+                    <span x-show="dirty['{{ $id }}'] && !errors['{{ $id }}']" class="h-1.5 w-1.5 rounded-full bg-indigo-500" title="{{ __('Changed, not saved yet') }}"></span>
+                    <span x-show="dirty['{{ $id }}'] && !errors['{{ $id }}']" class="sr-only">{{ __('Changed, not saved yet') }}</span>
+                    @if ($tabErrors[$id] > 0)
+                        <span class="rounded-full bg-rose-600 px-1.5 text-[11px] font-semibold leading-4 text-white">{{ $tabErrors[$id] }}<span class="sr-only"> {{ __('Problems in this tab: :count', ['count' => $tabErrors[$id]]) }}</span></span>
+                    @endif
+                </button>
+            @endforeach
+        </div>
 
+        <div id="tab-basics" data-tab-panel="basics" :role="'tabpanel'" aria-labelledby="tab-btn-basics" x-show="tab === 'basics'" class="divide-glass">
         <div class="grid gap-4 p-5 md:grid-cols-3">
             <div>
                 <h2 class="section-title">Destination</h2>
@@ -117,6 +147,9 @@
             </div>
         </div>
 
+        </div>
+
+        <div id="tab-protect" data-tab-panel="protect" :role="'tabpanel'" aria-labelledby="tab-btn-protect" x-show="tab === 'protect'" class="divide-glass">
         <div class="grid gap-4 p-5 md:grid-cols-3">
             <div>
                 <h2 class="section-title">Protection</h2>
@@ -168,6 +201,9 @@
             </div>
         </div>
 
+        </div>
+
+        <div id="tab-routing" data-tab-panel="routing" :role="'tabpanel'" aria-labelledby="tab-btn-routing" x-show="tab === 'routing'" class="divide-glass">
         <x-link-store-fields :link="$link" :section="true" />
 
         <x-link-routing-fields :link="$link" :section="true" />
@@ -176,6 +212,9 @@
 
         <x-link-whatsapp-fields :link="$link" :section="true" />
 
+        </div>
+
+        <div id="tab-social" data-tab-panel="social" :role="'tabpanel'" aria-labelledby="tab-btn-social" x-show="tab === 'social'" class="divide-glass">
         <div class="grid gap-4 p-5 md:grid-cols-3">
             <div>
                 <h2 class="section-title">Social preview</h2>
@@ -198,6 +237,9 @@
             </div>
         </div>
 
+        </div>
+
+        <div id="tab-note" data-tab-panel="note" :role="'tabpanel'" aria-labelledby="tab-btn-note" x-show="tab === 'note'" class="divide-glass">
         <div class="grid gap-4 p-5 md:grid-cols-3">
             <div>
                 <h2 class="section-title">Note</h2>
@@ -207,6 +249,9 @@
                 <label for="flinked-4" class="sr-only">New note</label>
                 <textarea id="flinked-4" name="comment" rows="2" class="input" placeholder="Internal note"></textarea>
             </div>
+        </div>
+
+        </div>
         </div>
 
         <div class="flex items-center justify-end gap-2 p-4">
