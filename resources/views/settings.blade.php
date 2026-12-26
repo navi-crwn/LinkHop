@@ -158,7 +158,7 @@
                         </label>
                         <button type="submit" class="btn-primary btn-sm mt-3">{{ __('Save') }}</button>
                     </form>
-                    {{-- An install note for the operator, not something a member can act on (round 1 LINKHOP-05): admins only. --}}
+                    {{-- An install note for the operator, not something a member can act on: admins only. --}}
                     @if (auth()->user()->isAdmin() && config('mail.default') === 'log')
                     <div class="rounded-lg border border-yellow-200 bg-yellow-50 p-4 dark:border-yellow-900/30 dark:bg-yellow-900/20">
                         <p class="text-sm text-yellow-800 dark:text-yellow-200">

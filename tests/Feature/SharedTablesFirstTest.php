@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 |--------------------------------------------------------------------------
 | The hub creates ip_bans, domain_blacklist, abuse_reports and abuse_flags (so BioHop works without LinkHop), and
 | BioHop creates the bio tables. Adding LinkHop to such a hub ran these migrations again and stopped on "table
-| already exists" (INST-02, INST-03). Each one must do nothing when its table, or its column, is there already.
+| already exists". Each one must do nothing when its table, or its column, is there already.
 */
 
 test('the moderation tables are left alone when the hub made them first', function () {

@@ -6,7 +6,7 @@ use App\Models\User;
 
 /*
 | An admin who opens a member's link sees whose it is, and every change they save also lands in the owner's activity
-| log with the admin's email (LH2-06, round 1 LINKHOP-04). The owner and other members never see the banner.
+| log with the admin's email. The owner and other members never see the banner.
 */
 
 function adminAndMemberLink(): array

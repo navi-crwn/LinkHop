@@ -4,7 +4,7 @@ use App\Models\Link;
 use App\Models\User;
 
 /*
-| New links cannot point at one of our short links any more, but older ones still can (LH2-05). They are marked in the
+| New links cannot point at one of our short links any more, but older ones still can. They are marked in the
 | lists, and links:find-loops lists them or switches them off.
 */
 
