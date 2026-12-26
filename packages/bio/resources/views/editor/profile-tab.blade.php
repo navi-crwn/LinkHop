@@ -14,7 +14,7 @@
                 <div class="flex flex-col items-center gap-3 shrink-0">
                     <div class="relative">
                         <div class="w-24 h-24 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"
-                             :class="{ 'rounded-xl': bioPage.avatar_shape === 'rounded-sm', 'rounded-none': bioPage.avatar_shape === 'square' }">
+                             :class="{ 'rounded-xl': ['rounded', 'rounded-sm'].includes(bioPage.avatar_shape), 'rounded-none': bioPage.avatar_shape === 'square' }">
                             <template x-if="bioPage.avatar_url">
                                 <img :src="bioPage.avatar_url.startsWith('/storage/') || bioPage.avatar_url.startsWith('http') ? bioPage.avatar_url : '/storage/' + bioPage.avatar_url" alt="Avatar" class="w-full h-full object-cover">
                             </template>
@@ -43,8 +43,8 @@
                                     <circle cx="12" cy="12" r="10"/>
                                 </svg>
                             </button>
-                            <button aria-label="Rounded avatar" @click="bioPage.avatar_shape = 'rounded-sm'" 
-                                    :class="bioPage.avatar_shape === 'rounded-sm' ? 'ring-2 ring-blue-500 active' : ''"
+                            <button aria-label="Rounded avatar" @click="bioPage.avatar_shape = 'rounded'" 
+                                    :class="['rounded', 'rounded-sm'].includes(bioPage.avatar_shape) ? 'ring-2 ring-blue-500 active' : ''"
                                     class="option-btn w-8 h-8 rounded-lg transition-all flex items-center justify-center" title="Rounded">
                                 <svg class="w-4 h-4 editor-icon" viewBox="0 0 24 24" fill="currentColor">
                                     <rect x="2" y="2" width="20" height="20" rx="6"/>

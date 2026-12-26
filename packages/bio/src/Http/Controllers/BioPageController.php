@@ -227,7 +227,8 @@ class BioPageController extends Controller
             'socials' => 'nullable|array',
             'socials_position' => 'nullable|in:top,bottom',
             'social_icons_position' => 'nullable|in:below_bio,bottom_page',
-            'avatar_shape' => 'nullable|in:circle,rounded,square',
+            // Editors opened before this fix still send 'rounded-sm': accepted and stored as 'rounded'.
+            'avatar_shape' => 'nullable|in:circle,rounded,rounded-sm,square',
             'badge' => 'nullable|in:verified,star,crown,fire',
             'badge_color' => CssValue::color(20),
             'seo_title' => 'nullable|string|max:47',
@@ -253,6 +254,9 @@ class BioPageController extends Controller
             'hover_effect' => CssValue::keyword(30),
             'background_animation' => CssValue::keyword(30),
         ]);
+        if (($validated['avatar_shape'] ?? null) === 'rounded-sm') {
+            $validated['avatar_shape'] = 'rounded';
+        }
         $this->assertSafeContent($validated);
         if (! empty($validated['is_published']) && ! $bioPage->is_published && AbuseFlag::locks('bio_page', $bioPage->id)) {
             throw ValidationException::withMessages(['is_published' => 'This page was disabled by moderation. Contact support to appeal.']);
