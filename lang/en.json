@@ -1490,5 +1490,14 @@
     "Turn off": "Turn off",
     "Could not change the selected links": "Could not change the selected links",
     "Some links stay off": "Some links stay off",
-    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off."
+    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.",
+    "More actions for :slug": "More actions for :slug",
+    "Filters": "Filters",
+    "Newest": "Newest",
+    "Oldest": "Oldest",
+    "Most clicks": "Most clicks",
+    "Least clicks": "Least clicks",
+    "Filter by folder": "Filter by folder",
+    "Sort links": "Sort links",
+    "Select all links": "Select all links"
 }

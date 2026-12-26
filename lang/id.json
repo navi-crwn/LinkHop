@@ -1490,5 +1490,14 @@
     "Turn off": "Nonaktifkan",
     "Could not change the selected links": "Tautan yang dipilih tidak bisa diubah",
     "Some links stay off": "Beberapa tautan tetap nonaktif",
-    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 tautan tetap nonaktif: dinonaktifkan oleh moderator.|[2,*] :count tautan tetap nonaktif: dinonaktifkan oleh moderator."
+    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 tautan tetap nonaktif: dinonaktifkan oleh moderator.|[2,*] :count tautan tetap nonaktif: dinonaktifkan oleh moderator.",
+    "More actions for :slug": "Aksi lain untuk :slug",
+    "Filters": "Filter",
+    "Newest": "Terbaru",
+    "Oldest": "Terlama",
+    "Most clicks": "Klik terbanyak",
+    "Least clicks": "Klik paling sedikit",
+    "Filter by folder": "Saring menurut folder",
+    "Sort links": "Urutkan tautan",
+    "Select all links": "Pilih semua tautan"
 }

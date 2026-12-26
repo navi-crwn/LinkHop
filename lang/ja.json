@@ -1490,5 +1490,14 @@
     "Turn off": "オフにする",
     "Could not change the selected links": "選択したリンクを変更できませんでした",
     "Some links stay off": "一部のリンクはオフのままです",
-    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1件のリンクはオフのままです：モデレーターがオフにしました。|[2,*] :count件のリンクはオフのままです：モデレーターがオフにしました。"
+    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1件のリンクはオフのままです：モデレーターがオフにしました。|[2,*] :count件のリンクはオフのままです：モデレーターがオフにしました。",
+    "More actions for :slug": ":slug のその他の操作",
+    "Filters": "絞り込み",
+    "Newest": "新しい順",
+    "Oldest": "古い順",
+    "Most clicks": "クリックが多い順",
+    "Least clicks": "クリックが少ない順",
+    "Filter by folder": "フォルダーで絞り込む",
+    "Sort links": "リンクを並べ替え",
+    "Select all links": "すべてのリンクを選択"
 }
