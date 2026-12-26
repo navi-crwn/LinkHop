@@ -1465,5 +1465,16 @@
     "No access": "Нет доступа",
     "You do not have access to this page. It may belong to another account.": "У вас нет доступа к этой странице. Возможно, она принадлежит другому аккаунту.",
     "Back to my links": "Назад к моим ссылкам",
-    "Account suspended.": "Аккаунт заблокирован."
+    "Account suspended.": "Аккаунт заблокирован.",
+    "24 hours": "24 часа",
+    "7 days": "7 дней",
+    "30 days": "30 дней",
+    "90 days": "90 дней",
+    "Last 24 hours": "Последние 24 часа",
+    "Last 7 days": "Последние 7 дней",
+    "Last 30 days": "Последние 30 дней",
+    "Last 90 days": "Последние 90 дней",
+    "Custom range": "Свой период",
+    "From": "С",
+    "To": "По"
 }

@@ -1465,5 +1465,16 @@
     "No access": "Tidak ada akses",
     "You do not have access to this page. It may belong to another account.": "Anda tidak punya akses ke halaman ini. Mungkin halaman ini milik akun lain.",
     "Back to my links": "Kembali ke tautan saya",
-    "Account suspended.": "Akun ditangguhkan."
+    "Account suspended.": "Akun ditangguhkan.",
+    "24 hours": "24 jam",
+    "7 days": "7 hari",
+    "30 days": "30 hari",
+    "90 days": "90 hari",
+    "Last 24 hours": "24 jam terakhir",
+    "Last 7 days": "7 hari terakhir",
+    "Last 30 days": "30 hari terakhir",
+    "Last 90 days": "90 hari terakhir",
+    "Custom range": "Pilih tanggal",
+    "From": "Dari",
+    "To": "Sampai"
 }

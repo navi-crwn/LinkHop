@@ -1465,5 +1465,16 @@
     "No access": "Kein Zugriff",
     "You do not have access to this page. It may belong to another account.": "Sie haben keinen Zugriff auf diese Seite. Sie gehört vielleicht zu einem anderen Konto.",
     "Back to my links": "Zurück zu meinen Links",
-    "Account suspended.": "Konto gesperrt."
+    "Account suspended.": "Konto gesperrt.",
+    "24 hours": "24 Stunden",
+    "7 days": "7 Tage",
+    "30 days": "30 Tage",
+    "90 days": "90 Tage",
+    "Last 24 hours": "Letzte 24 Stunden",
+    "Last 7 days": "Letzte 7 Tage",
+    "Last 30 days": "Letzte 30 Tage",
+    "Last 90 days": "Letzte 90 Tage",
+    "Custom range": "Eigener Zeitraum",
+    "From": "Von",
+    "To": "Bis"
 }

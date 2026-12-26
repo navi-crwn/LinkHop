@@ -54,7 +54,7 @@ test('analytics is one toolbar, one KPI card and one card with tabs', function (
     // the toolbar keeps the train-4 fixes: the form is its own layer above the cards, the open list is solid
     expect($html)->toContain('glass relative z-20')->toContain('glass-popover');
     // one row: segmented range on wide screens, a compact select on a phone, location and device in one popover
-    expect($html)->toContain('pick(24)')->toContain('name="hours"')->toContain('>Filter<');
+    expect($html)->toContain("pick('7d')")->toContain('name="range"')->toContain('>Filter<');
     // one tabbed card for every breakdown, remembered in the URL
     foreach (["setTab('locations')", "setTab('sources')", "setTab('technology')", "setTab('links')", "setTab('hours')", "setTab('networks')"] as $needle) {
         expect($html)->toContain($needle);
