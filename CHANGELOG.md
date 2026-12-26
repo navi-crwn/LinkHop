@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Adding LinkHop to a hub that already has BioHop no longer stops on "table bio_pages already exists": the old bio module is off for new installs (BIO_ENABLED=false) and its migrations, like the moderation tables the hub now creates too, skip what is already there (INST-02, INST-03).
 - **Imperium.** The admin pages for LinkHop in Imperium load again on a hub with its own APP_KEY. LinkHop now reads the app secrets in the shared database with the hub's key (HOP_HUB_APP_KEY, copied from the hub's .env by install.sh and update.sh). When the key is missing the signed request is refused instead of failing with a server error. Reason: every admin request answered "500 The MAC is invalid".
+- **Bio editor, rounded picture.** Choosing the rounded shape for the profile picture no longer makes every later save fail, and the public page shows it with rounded corners instead of a circle. Pages that already store it keep working; no database change.
 
 ### Added
 

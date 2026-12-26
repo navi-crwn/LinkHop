@@ -665,10 +665,10 @@
                         <img src="{{ Storage::disk('public')->url($bioPage->avatar_url) }}" 
                              alt="{{ $bioPage->title }}" 
                              class="bio-avatar mx-auto mb-4 h-24 w-24 object-cover" width="96" height="96" fetchpriority="high"
-                             style="border-radius: {{ $bioPage->avatar_shape === 'rounded-sm' ? '16px' : ($bioPage->avatar_shape === 'square' ? '0' : '50%') }};">
+                             style="border-radius: {{ in_array($bioPage->avatar_shape, ['rounded', 'rounded-sm'], true) ? '16px' : ($bioPage->avatar_shape === 'square' ? '0' : '50%') }};">
                     @else
                         <div class="bio-avatar mx-auto mb-4 flex h-24 w-24 items-center justify-center bg-linear-to-br from-blue-500 to-indigo-600 text-3xl font-bold text-white"
-                             style="border-radius: {{ $bioPage->avatar_shape === 'rounded-sm' ? '16px' : ($bioPage->avatar_shape === 'square' ? '0' : '50%') }};">
+                             style="border-radius: {{ in_array($bioPage->avatar_shape, ['rounded', 'rounded-sm'], true) ? '16px' : ($bioPage->avatar_shape === 'square' ? '0' : '50%') }};">
                             {{ substr($bioPage->title, 0, 1) }}
                         </div>
                     @endif
