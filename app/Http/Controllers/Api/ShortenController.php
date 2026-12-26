@@ -192,6 +192,14 @@ class ShortenController extends Controller
         if (! preg_match('/^https?:\/\//i', $targetUrl)) {
             $targetUrl = LinkRouting::address($targetUrl);
         }
+        // A destination on this site's own /l/ path would send visitors in a circle.
+        if (LinkLimits::pointsAtShortLinks($targetUrl)) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Validation Error',
+                'messages' => ['url' => [__('The address cannot be another short link: it could send visitors in a circle.')]],
+            ], 422);
+        }
         if ($reason = app(LinkSafety::class)->rejectionReason($targetUrl, $this->textInput($request, 'alias'))) {
             return response()->json([
                 'success' => false,

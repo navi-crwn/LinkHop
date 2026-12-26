@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Support\EncryptedNoteLink;
+use App\Support\LinkLimits;
 use App\Support\LinkRouting;
 use App\Support\ReservedSlugs;
 use Hop\Safety\LinkSafety;
@@ -58,6 +59,9 @@ class ShortenLinkRequest extends FormRequest
             $url = $this->input('target_url');
             if ($url && ! filter_var($url, FILTER_VALIDATE_URL)) {
                 $validator->errors()->add('target_url', 'Invalid URL format. Please check the URL format.');
+            }
+            if ($url && ! $validator->errors()->has('target_url') && LinkLimits::pointsAtShortLinks($url)) {
+                $validator->errors()->add('target_url', __('The address cannot be another short link: it could send visitors in a circle.'));
             }
             if ($url && ! $validator->errors()->has('target_url')) {
                 $reason = app(LinkSafety::class)->rejectionReason($url, (string) $this->input('slug'));

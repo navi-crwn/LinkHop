@@ -166,6 +166,9 @@ class LinkImport
                     $problems[] = __('The slug is used twice in this file (first on row :line).', ['line' => $seenSlugs[$slug]]);
                 }
             }
+            if ($url !== '' && ! $validator->errors()->has('target_url') && ! $problems && LinkLimits::pointsAtShortLinks($url)) {
+                $problems[] = __('The address cannot be another short link: it could send visitors in a circle.');
+            }
             if ($url !== '' && ! $validator->errors()->has('target_url') && ! $problems) {
                 $reason = $safety->rejectionReason($url, $slug);
                 if ($reason) {
