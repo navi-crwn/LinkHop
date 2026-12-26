@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Hop\Auth\Ticket;
+use Hop\Ui\Apps;
 use Illuminate\Support\Facades\Cache;
 
 /*
@@ -113,6 +114,6 @@ test('sign-out asks the hub to bring the person back to this app, not to the hub
 
 test('the footer opens with the family row and has no language row', function () {
     preg_match('~<footer.*</footer>~s', $this->get('/about')->assertOk()->getContent(), $m);
-    expect($m[0])->toContain('Hop Easy Link')->toContain('Part of')->toContain('href="https://hel.ink"')
+    expect($m[0])->toContain('<b>HEL.ink</b>')->toContain('Part of')->toContain('href="'.Apps::siteUrl().'"')
         ->not->toContain('aria-label="Language"')->not->toContain('?lang=');
 });

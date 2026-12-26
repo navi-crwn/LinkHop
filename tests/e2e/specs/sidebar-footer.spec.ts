@@ -1,6 +1,6 @@
 /**
  * The sidebar footer in a real browser: Help, Terms, Privacy, Changelog, GitHub and Announcement, one per line in that
- * order, then "Part of Hop Easy Link" below them. On a phone the footer scrolls with the menu and can be scrolled
+ * order, then "Part of HEL.ink" below them. On a phone the footer scrolls with the menu and can be scrolled
  * into view. Needs the app with E2E_HOOKS=true (bash tests/e2e/serve.sh).
  */
 import { test, expect } from '@playwright/test';
