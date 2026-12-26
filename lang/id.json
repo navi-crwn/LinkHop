@@ -1478,5 +1478,8 @@
     "From": "Dari",
     "To": "Sampai",
     "Points to a short link": "Mengarah ke tautan pendek",
-    "This link opens another short link, which can send visitors round in a circle. Edit it and paste the final page address instead.": "Tautan ini membuka tautan pendek lain, sehingga pengunjung bisa berputar-putar. Ubah tautannya dan tempel alamat halaman tujuan akhirnya."
+    "This link opens another short link, which can send visitors round in a circle. Edit it and paste the final page address instead.": "Tautan ini membuka tautan pendek lain, sehingga pengunjung bisa berputar-putar. Ubah tautannya dan tempel alamat halaman tujuan akhirnya.",
+    "This link belongs to :owner": "Tautan ini milik :owner",
+    "You can open it because you are an admin. Anything you change here is also shown in the owner's activity log, with your email.": "Anda bisa membukanya karena Anda admin. Setiap perubahan yang Anda simpan di sini juga muncul di log aktivitas pemiliknya, beserta email Anda.",
+    "Moderate in :name": "Moderasi di :name"
 }

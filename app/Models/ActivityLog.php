@@ -27,8 +27,14 @@ class ActivityLog extends Model
         if (! auth()->check()) {
             return;
         }
+        self::logFor((int) auth()->id(), $action, $model, $modelId, $description);
+    }
+
+    /** The same entry in someone else's log: an admin's change to a member's link is shown to that member too. */
+    public static function logFor(int $userId, string $action, string $model, ?int $modelId, string $description): void
+    {
         self::create([
-            'user_id' => auth()->id(),
+            'user_id' => $userId,
             'action' => $action,
             'model' => $model,
             'model_id' => $modelId,
