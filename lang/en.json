@@ -1465,5 +1465,16 @@
     "No access": "No access",
     "You do not have access to this page. It may belong to another account.": "You do not have access to this page. It may belong to another account.",
     "Back to my links": "Back to my links",
-    "Account suspended.": "Account suspended."
+    "Account suspended.": "Account suspended.",
+    "24 hours": "24 hours",
+    "7 days": "7 days",
+    "30 days": "30 days",
+    "90 days": "90 days",
+    "Last 24 hours": "Last 24 hours",
+    "Last 7 days": "Last 7 days",
+    "Last 30 days": "Last 30 days",
+    "Last 90 days": "Last 90 days",
+    "Custom range": "Custom range",
+    "From": "From",
+    "To": "To"
 }

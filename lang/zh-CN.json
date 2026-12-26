@@ -1465,5 +1465,16 @@
     "No access": "无权访问",
     "You do not have access to this page. It may belong to another account.": "您无权访问此页面。它可能属于另一个账户。",
     "Back to my links": "返回我的链接",
-    "Account suspended.": "账户已被暂停。"
+    "Account suspended.": "账户已被暂停。",
+    "24 hours": "24 小时",
+    "7 days": "7 天",
+    "30 days": "30 天",
+    "90 days": "90 天",
+    "Last 24 hours": "最近 24 小时",
+    "Last 7 days": "最近 7 天",
+    "Last 30 days": "最近 30 天",
+    "Last 90 days": "最近 90 天",
+    "Custom range": "自定义时间段",
+    "From": "从",
+    "To": "到"
 }

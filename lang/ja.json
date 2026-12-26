@@ -1465,5 +1465,16 @@
     "No access": "アクセスできません",
     "You do not have access to this page. It may belong to another account.": "このページにはアクセスできません。別のアカウントのページかもしれません。",
     "Back to my links": "マイリンクに戻る",
-    "Account suspended.": "アカウントは停止されています。"
+    "Account suspended.": "アカウントは停止されています。",
+    "24 hours": "24時間",
+    "7 days": "7日間",
+    "30 days": "30日間",
+    "90 days": "90日間",
+    "Last 24 hours": "過去24時間",
+    "Last 7 days": "過去7日間",
+    "Last 30 days": "過去30日間",
+    "Last 90 days": "過去90日間",
+    "Custom range": "期間を指定",
+    "From": "開始日",
+    "To": "終了日"
 }

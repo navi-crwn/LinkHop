@@ -70,18 +70,42 @@
                     </div>
                 </div>
             </div>
-            {{-- Time range: a segmented control on wide screens, a compact select on a phone. Both write the same field. --}}
-            <div class="hidden items-center gap-0.5 rounded-xl bg-slate-900/5 p-0.5 dark:bg-white/10 md:flex" role="group" aria-label="{{ __('Time range') }}"
-                 x-data="{ pick(hours) { const form = this.$el.closest('form'); form.querySelector('[name=hours]').value = hours; form.requestSubmit(); } }">
-                @foreach ([6, 12, 24, 48, 72] as $option)
-                    <button type="button" @click="pick({{ $option }})" data-ctl="tab" class="{{ $tabBtn }}" @class([$tabOn => $range == $option, $tabOff => $range != $option])>{{ __(':count h', ['count' => $option]) }}</button>
-                @endforeach
+            {{-- Period: a segmented control on wide screens, a compact select on a phone; "Custom" opens two date fields.
+                 All of them write the same ?range= (and ?from= / ?to=) and submit at once. --}}
+            @php
+                $rangeLabels = ['24h' => __('24 hours'), '7d' => __('7 days'), '30d' => __('30 days'), '90d' => __('90 days')];
+                $rangeLong = ['24h' => __('Last 24 hours'), '7d' => __('Last 7 days'), '30d' => __('Last 30 days'), '90d' => __('Last 90 days')];
+            @endphp
+            <input type="hidden" name="range" value="{{ $range }}">
+            <div class="relative flex items-center gap-2" x-data="{
+                    custom: @js($range === 'custom'),
+                    pick(key) { const form = this.$el.closest('form'); form.querySelector('[name=range]').value = key; form.requestSubmit(); },
+                    apply() { const form = this.$el.closest('form'); form.querySelector('[name=range]').value = 'custom'; form.requestSubmit(); }
+                }" @keydown.escape="custom = @js($range === 'custom')">
+                <div class="hidden items-center gap-0.5 rounded-xl bg-slate-900/5 p-0.5 dark:bg-white/10 md:flex" role="group" aria-label="{{ __('Time range') }}">
+                    @foreach ($rangeLabels as $key => $label)
+                        <button type="button" @click="pick('{{ $key }}')" data-ctl="tab" class="{{ $tabBtn }}" @class([$tabOn => $range === $key, $tabOff => $range !== $key]) aria-pressed="{{ $range === $key ? 'true' : 'false' }}">{{ $label }}</button>
+                    @endforeach
+                    <button type="button" @click="custom = !custom" :aria-expanded="custom.toString()" data-ctl="tab" class="{{ $tabBtn }}" @class([$tabOn => $range === 'custom', $tabOff => $range !== 'custom'])>{{ __('Custom range') }}</button>
+                </div>
+                <select class="input w-auto md:hidden" aria-label="{{ __('Time range') }}" @change="$event.target.value === 'custom' ? (custom = true) : pick($event.target.value)">
+                    @foreach ($rangeLabels as $key => $label)
+                        <option value="{{ $key }}" @selected($range === $key)>{{ $rangeLong[$key] }}</option>
+                    @endforeach
+                    <option value="custom" @selected($range === 'custom')>{{ __('Custom range') }}</option>
+                    @unless (isset($rangeLabels[$range]) || $range === 'custom')
+                        <option value="{{ $range }}" selected>{{ __('Last :count hours', ['count' => (int) $range]) }}</option>
+                    @endunless
+                </select>
+                <div x-show="custom" x-cloak class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Custom range') }}">
+                    <label class="sr-only" for="analytics-from">{{ __('From') }}</label>
+                    <input id="analytics-from" type="date" name="from" value="{{ $from }}" max="{{ now()->toDateString() }}" class="input w-auto" :disabled="!custom">
+                    <span class="text-sm text-muted" aria-hidden="true">–</span>
+                    <label class="sr-only" for="analytics-to">{{ __('To') }}</label>
+                    <input id="analytics-to" type="date" name="to" value="{{ $to }}" max="{{ now()->toDateString() }}" class="input w-auto" :disabled="!custom">
+                    <button type="button" @click="apply()" class="btn-soft btn-sm">{{ __('Show') }}</button>
+                </div>
             </div>
-            <select name="hours" data-autosubmit class="input w-auto md:hidden" aria-label="{{ __('Time range') }}">
-                @foreach ([6, 12, 24, 48, 72] as $option)
-                    <option value="{{ $option }}" @selected($range == $option)>{{ __('Last :count hours', ['count' => $option]) }}</option>
-                @endforeach
-            </select>
             {{-- Location and device live in one popover, so the toolbar stays one row; the badge counts what is active. --}}
             <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="if (open) { open = false; $refs.filterToggle.focus(); }">
                 <button type="button" x-ref="filterToggle" @click="open = !open" :aria-expanded="open.toString()" data-ctl="select" class="input flex w-auto items-center justify-between gap-2 text-left">
@@ -112,7 +136,7 @@
                     </div>
                 </div>
             </div>
-            @if ($linkFilter !== 'all' || $countryFilter !== 'all' || $deviceFilter !== 'all' || $range != 24)
+            @if ($linkFilter !== 'all' || $countryFilter !== 'all' || $deviceFilter !== 'all' || $range !== '7d')
                 <a href="{{ route('analytics') }}" class="btn-ghost">{{ __('Reset') }}</a>
             @endif
         </form>

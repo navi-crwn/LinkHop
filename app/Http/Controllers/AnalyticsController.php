@@ -14,8 +14,8 @@ class AnalyticsController extends Controller
     public function __invoke(Request $request)
     {
         $user = $request->user();
-        $range = $request->integer('hours', 24);
-        $start = now()->subHours($range);
+        [$start, $end, $range, $from, $to] = $this->period($request);
+        $spanHours = max(1, (int) ceil($start->diffInHours($end ?? now())));
         $countryFilter = $this->textInput($request, 'country', 'all');
         $deviceFilter = $this->textInput($request, 'device', 'all');
         $linkFilter = $this->textInput($request, 'link_id', 'all');
@@ -46,8 +46,10 @@ class AnalyticsController extends Controller
 
             return $query;
         };
-        $clicksQuery = $filtered()->where('clicked_at', '>=', $start);
-        $previousClicks = $filtered()->where('clicked_at', '>=', $start->copy()->subHours($range))->where('clicked_at', '<', $start)->count();
+        $clicksQuery = $filtered()->where('clicked_at', '>=', $start)->when($end, fn ($q) => $q->where('clicked_at', '<', $end));
+        $previousClicks = $filtered()->where('clicked_at', '>=', $start->copy()->subHours($spanHours))->where('clicked_at', '<', $start)->count();
+        // Up to three days the chart counts per hour; a longer period counts per day.
+        $daily = $spanHours > 72;
         $heatmap = array_fill(0, 7, array_fill(0, 24, 0));
         $filtered()->where('clicked_at', '>=', now()->subDays(30))
             ->selectRaw(sql_date_format('clicked_at', '%w').' as wd, '.sql_date_format('clicked_at', '%H').' as hr, COUNT(*) as total')
@@ -57,12 +59,12 @@ class AnalyticsController extends Controller
             });
         $timeline = $clicksQuery
             ->clone()
-            ->selectRaw(sql_date_format('clicked_at', '%Y-%m-%d %H:00:00').' as bucket, COUNT(*) as total')
+            ->selectRaw(sql_date_format('clicked_at', $daily ? '%Y-%m-%d' : '%Y-%m-%d %H:00:00').' as bucket, COUNT(*) as total')
             ->groupBy('bucket')
             ->orderBy('bucket')
             ->get()
             ->mapWithKeys(fn ($row) => [
-                Carbon::parse($row->bucket)->format('H:i') => (int) $row->total,
+                Carbon::parse($row->bucket)->translatedFormat($daily ? 'j M' : 'H:i') => (int) $row->total,
             ]);
         // Top links only ranks links that still work; expired/disabled ones are listed separately.
         $topLinks = $clicksQuery
@@ -231,6 +233,8 @@ class AnalyticsController extends Controller
             'osStats',
             'mapData',
             'range',
+            'from',
+            'to',
             'availableCountries',
             'availableDevices',
             'countryFilter',
@@ -246,5 +250,61 @@ class AnalyticsController extends Controller
             'heatmap',
             'insights'
         ));
+    }
+
+    /** The preset periods, in hours. */
+    public const RANGES = ['24h' => 24, '7d' => 168, '30d' => 720, '90d' => 2160];
+
+    /** The longest period a custom range or an old ?hours= link may ask for. */
+    private const MAX_DAYS = 366;
+
+    /**
+     * The period to show: a preset (?range=7d, the default), a custom range of whole days (?range=custom&from=&to=,
+     * at most a year, never in the future), or an old ?hours= link (kept so bookmarks still work).
+     *
+     * @return array{0: Carbon, 1: ?Carbon, 2: string, 3: string, 4: string} start, end (null: up to now), range key, from, to (Y-m-d)
+     */
+    private function period(Request $request): array
+    {
+        $key = $this->textInput($request, 'range');
+        $now = now();
+        if ($key === 'custom') {
+            $from = $this->dateInput($request, 'from');
+            $to = $this->dateInput($request, 'to');
+            if ($from && $to) {
+                if ($from->gt($to)) {
+                    [$from, $to] = [$to, $from];
+                }
+                $to = $to->min($now->copy()->startOfDay());
+                $from = $from->max($to->copy()->subDays(self::MAX_DAYS - 1))->min($to);
+                $end = $to->copy()->addDay();
+
+                return [$from, $end->gte($now) ? null : $end, 'custom', $from->toDateString(), $to->toDateString()];
+            }
+            $key = '7d';
+        }
+        if (! isset(self::RANGES[$key]) && $request->has('hours')) {
+            $hours = min(max($request->integer('hours', 168), 1), self::MAX_DAYS * 24);
+            $key = (string) array_search($hours, self::RANGES, true) ?: $hours.'h';
+        } else {
+            $hours = self::RANGES[$key] ?? self::RANGES['7d'];
+            $key = isset(self::RANGES[$key]) ? $key : '7d';
+        }
+        $start = $now->copy()->subHours($hours);
+
+        return [$start, null, $key, $start->toDateString(), $now->toDateString()];
+    }
+
+    private function dateInput(Request $request, string $name): ?Carbon
+    {
+        $value = $this->textInput($request, $name);
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return null;
+        }
+        try {
+            return Carbon::createFromFormat('!Y-m-d', $value);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }
