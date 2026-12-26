@@ -164,7 +164,7 @@
                             <p class="truncate text-sm font-medium text-ink">/{{ $link->slug }}</p>
                             <x-link-destination :link="$link" />
                             <div class="mt-2 flex flex-wrap gap-1.5">
-                                <a href="{{ $link->target_url ?: $link->short_url }}" target="_blank" rel="noopener noreferrer nofollow" class="btn-soft btn-sm">{{ __('Visit') }}</a>
+                                <x-link-visit :link="$link" :button="true" />
                                 <a href="{{ route('links.show', $link) }}" class="btn-soft btn-sm">{{ __('View') }}</a>
                                 <a href="{{ route('links.qr.download', [$link, 'png']) }}" download class="btn-soft btn-sm">PNG</a>
                                 <a href="{{ route('links.qr.download', [$link, 'svg']) }}" download class="btn-soft btn-sm">SVG</a>

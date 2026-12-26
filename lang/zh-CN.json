@@ -1434,7 +1434,7 @@
     "Notes: :notes.": "备注：:notes。",
     "No known issues found for this destination.": "该目的地没有已知问题。",
     "Copy destination": "复制目的地",
-    "Open destination": "打开目的地",
+    "Open destination": "打开目标页面",
     "Created :time.": "创建于 :time。",
     "Created :time by a guest.": "由访客创建于 :time。",
     "Something wrong?": "有问题？",
@@ -1456,5 +1456,10 @@
     "The Feedback link opens a form on the HOP ID site this app is connected to. This app receives nothing from that form; what the form stores and for how long is described in the :link.": "“反馈”链接会打开本应用所连接的 HOP ID 站点上的表单。本应用不会从该表单接收任何内容；表单保存什么、保存多久，详见:link。",
     "HOP ID privacy policy": "HOP ID 隐私政策",
     "Visit": "访问",
-    "Visit :slug": "访问 :slug"
+    "Visit :slug": "访问 :slug",
+    "Open destination (not counted)": "打开目标页面（不计入点击）",
+    "Opens the page this link points to; not counted as a click": "打开此链接指向的页面；不计为点击",
+    "Visitors see: Link not found (the link is switched off)": "访客看到：找不到链接（链接已关闭）",
+    "Visitors see: this link is not live yet": "访客看到：此链接尚未生效",
+    "Visitors see: this link has ended": "访客看到：此链接已结束"
 }

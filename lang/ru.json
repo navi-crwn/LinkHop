@@ -1434,7 +1434,7 @@
     "Notes: :notes.": "Заметки: :notes.",
     "No known issues found for this destination.": "Для этого адреса известных проблем не найдено.",
     "Copy destination": "Копировать адрес",
-    "Open destination": "Открыть адрес",
+    "Open destination": "Открыть адрес назначения",
     "Created :time.": "Создано :time.",
     "Created :time by a guest.": "Создано :time гостем.",
     "Something wrong?": "Что-то не так?",
@@ -1456,5 +1456,10 @@
     "The Feedback link opens a form on the HOP ID site this app is connected to. This app receives nothing from that form; what the form stores and for how long is described in the :link.": "Ссылка «Отзыв» открывает форму на сайте HOP ID, к которому подключено это приложение. Это приложение ничего не получает из этой формы; что форма сохраняет и как долго, описано в :link.",
     "HOP ID privacy policy": "политике конфиденциальности HOP ID",
     "Visit": "Открыть",
-    "Visit :slug": "Открыть :slug"
+    "Visit :slug": "Открыть :slug",
+    "Open destination (not counted)": "Открыть адрес назначения (не учитывается)",
+    "Opens the page this link points to; not counted as a click": "Открывает страницу, на которую ведёт ссылка; переход не засчитывается",
+    "Visitors see: Link not found (the link is switched off)": "Посетители видят: ссылка не найдена (ссылка выключена)",
+    "Visitors see: this link is not live yet": "Посетители видят: ссылка ещё не работает",
+    "Visitors see: this link has ended": "Посетители видят: срок действия ссылки закончился"
 }

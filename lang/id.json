@@ -1456,5 +1456,10 @@
     "The Feedback link opens a form on the HOP ID site this app is connected to. This app receives nothing from that form; what the form stores and for how long is described in the :link.": "Tautan Masukan membuka formulir di situs HOP ID yang terhubung dengan aplikasi ini. Aplikasi ini tidak menerima apa pun dari formulir itu; apa yang disimpan formulir dan berapa lama dijelaskan di :link.",
     "HOP ID privacy policy": "kebijakan privasi HOP ID",
     "Visit": "Kunjungi",
-    "Visit :slug": "Kunjungi :slug"
+    "Visit :slug": "Kunjungi :slug",
+    "Open destination (not counted)": "Buka tujuan (tidak dihitung)",
+    "Opens the page this link points to; not counted as a click": "Membuka halaman tujuan tautan ini; tidak dihitung sebagai klik",
+    "Visitors see: Link not found (the link is switched off)": "Pengunjung melihat: Tautan tidak ditemukan (tautan dimatikan)",
+    "Visitors see: this link is not live yet": "Pengunjung melihat: tautan ini belum aktif",
+    "Visitors see: this link has ended": "Pengunjung melihat: tautan ini sudah berakhir"
 }

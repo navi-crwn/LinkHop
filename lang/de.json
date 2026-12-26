@@ -1456,5 +1456,10 @@
     "The Feedback link opens a form on the HOP ID site this app is connected to. This app receives nothing from that form; what the form stores and for how long is described in the :link.": "Der Link „Feedback“ öffnet ein Formular auf der HOP-ID-Seite, mit der diese App verbunden ist. Diese App erhält aus diesem Formular nichts; was das Formular speichert und wie lange, steht in der :link.",
     "HOP ID privacy policy": "Datenschutzerklärung von HOP-ID",
     "Visit": "Öffnen",
-    "Visit :slug": ":slug öffnen"
+    "Visit :slug": ":slug öffnen",
+    "Open destination (not counted)": "Ziel öffnen (wird nicht gezählt)",
+    "Opens the page this link points to; not counted as a click": "Öffnet die Seite, auf die dieser Link zeigt; zählt nicht als Klick",
+    "Visitors see: Link not found (the link is switched off)": "Besucher sehen: Link nicht gefunden (der Link ist ausgeschaltet)",
+    "Visitors see: this link is not live yet": "Besucher sehen: Dieser Link ist noch nicht aktiv",
+    "Visitors see: this link has ended": "Besucher sehen: Dieser Link ist abgelaufen"
 }
