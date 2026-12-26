@@ -28,6 +28,7 @@
                     </div>
                 @endif
                 <div class="mt-2 flex flex-wrap gap-1.5">
+                    <x-link-loop-chip :link="$link" />
                     {{-- The state a visitor meets, not only the on/off switch: an exhausted or expired link is not "Active". --}}
                     @if ($link->isExpired())
                         <span class="chip-red">{{ __('Expired') }}</span>

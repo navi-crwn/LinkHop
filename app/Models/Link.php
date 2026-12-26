@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\LinkLimits;
 use App\Services\LinkService;
 use App\Support\ClickSource;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -223,6 +224,15 @@ class Link extends Model
     public function isBroken(): bool
     {
         return $this->broken_since !== null;
+    }
+
+    /**
+     * The destination is one of our own short links. New links are refused that (LinkLimits), but links saved before
+     * that rule can still send visitors from one short link to another, sometimes in a circle (links:find-loops).
+     */
+    public function pointsAtShortLink(): bool
+    {
+        return filled($this->target_url) && LinkLimits::pointsAtShortLinks((string) $this->target_url);
     }
 
     /** Not live yet: a start time is set and has not come. */
