@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- install.sh: choose "join an existing HOP hub" or "install the HOP hub with LinkHop"; standalone is gone (a clear message explains why). LinkHop adds itself at the hub (php artisan hop:app-add) and joins family.list; with the hub on this computer it takes the hub's database settings, and it stops with a clear message instead of reporting success when the database is not the hub's (INST-04, INST-05). uninstall.sh takes LinkHop off the hub.
+
+### Fixed
+- Adding LinkHop to a hub that already has BioHop no longer stops on "table bio_pages already exists": the old bio module is off for new installs (BIO_ENABLED=false) and its migrations, like the moderation tables the hub now creates too, skip what is already there (INST-02, INST-03).
+
 ## [2.6.0] - 2026-11-16 - A Feedback link in the sidebar and the footer
 
 You can now tell us about a problem or an idea from inside LinkHop, without sending an email.

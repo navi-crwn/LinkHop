@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # LinkHop: uninstall. Run it in the folder where LinkHop is installed. --help lists the options.
-APP='LinkHop'; SLUG='linkhop'; REPO='LinkHop'; PORT_DEFAULT=8001
+APP='LinkHop'; SLUG='linkhop'; HOP_SLUG='linkhop'; HUB_KEY='HOP_HUB_URL'; REPO='LinkHop'; PORT_DEFAULT=8001
 # ---------------------------------------------------------------------------
 # Shared helpers (the same in every HOP installer). Plain bash 3.2+, no extras.
 # ---------------------------------------------------------------------------
@@ -145,6 +145,25 @@ Options:
   -h, --help
 USAGE
 }
+# HOP family: take this app off the hub it was added to (php artisan hop:app-remove there: the registry row is
+# switched off, the hub's .env says disabled, family.list and so start-all.sh drop it). Without the hub on this
+# computer, say what to do there.
+hop_leave_hub() {
+  local hd c php="${PHP_BIN:-php}"
+  hd="$(get_env .env HOP_HUB_DIR 2>/dev/null || true)"
+  if [ -z "$hd" ]; then
+    for c in "$(dirname "$SELF_DIR")/hel-hub" "$(dirname "$SELF_DIR")/hub"; do
+      if [ -f "$c/family.list" ] && grep -qE "^$HOP_SLUG [0-9]+ $SELF_DIR\$" "$c/family.list"; then hd="$c"; break; fi
+    done
+  fi
+  if [ -n "$hd" ] && [ -f "$hd/artisan" ]; then
+    if [ "$DRY" = 1 ]; then say "   (dry run) cd $hd && $php artisan hop:app-remove $HOP_SLUG"
+    elif (cd "$hd" && "$php" artisan hop:app-remove "$HOP_SLUG" >/dev/null 2>&1); then ok "Taken off the hub in $hd: its launcher and start-all.sh no longer list $APP"
+    else warn "Could not take $APP off the hub in $hd. There, run:  php artisan hop:app-remove $HOP_SLUG"; fi
+  elif grep -qE "^$HUB_KEY=.+" .env 2>/dev/null; then
+    say "  At the hub ($(get_env .env "$HUB_KEY")), take $APP off the list: Admin → Apps → Turn off, or there:  php artisan hop:app-remove $HOP_SLUG"
+  fi
+}
 main() {
 # ---------------------------------------------------------------------------
 # Uninstall LinkHop (Laravel). By default only the generated parts go (installed
@@ -181,6 +200,7 @@ if [ "$PURGE" = 1 ] && [ "$YES" = 0 ]; then
   [ "$CONFIRM_NAME" = "$NAME" ] || die "Not confirmed: nothing was changed."
 fi
 
+hop_leave_hub
 rm_() { for p in "$@"; do if [ -e "$p" ] || [ -L "$p" ]; then if [ "$DRY" = 1 ]; then say "   (dry run) rm -rf $p"; else rm -rf "$p" && ok "Removed $p"; fi; fi; done; }
 [ "$DRY" = 1 ] || "$PHP_BIN" artisan queue:restart >/dev/null 2>&1 || true
 rm_ vendor node_modules public/build public/hot public/storage start.sh bootstrap/cache/*.php
