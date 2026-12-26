@@ -198,3 +198,8 @@ Route::get('/up', fn () => response('ok', 200, ['Content-Type' => 'text/plain; c
 // NoIndex: no answer of a short link (redirect, preview, password, ended, missing) is ever a search result.
 Route::middleware(['ip.ban', NoIndex::class])->match(['GET', 'POST'], '/l/{slug}', RedirectController::class)
     ->where('slug', '[A-Za-z0-9._-]+')->name('links.open');
+// Anything after a short link's address (hel.ink/l/contoh/contoh1) is not that link: the same "Link not found" page,
+// no redirect, no click. A trailing slash alone still opens the link (the web server trims it first).
+Route::middleware([NoIndex::class])->match(['GET', 'HEAD', 'POST'], '/l/{slug}/{rest}', function (string $slug) {
+    return response()->view('errors.link-missing', ['slug' => $slug], 404);
+})->where('rest', '.*');
