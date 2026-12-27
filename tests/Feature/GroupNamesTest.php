@@ -52,3 +52,27 @@ test('the messages after creating or renaming follow the chosen language', funct
         ->and(__(ucfirst($kind).' updated successfully.'))->not->toBe(ucfirst($kind).' updated successfully.')
         ->and($model::where('user_id', $user->id)->count())->toBe(1);
 })->with(['folder', 'tag']);
+
+test('the folder and tag pages follow the chosen language', function (string $kind) {
+    $user = User::factory()->create();
+    $model = $kind === 'folder' ? Folder::class : Tag::class;
+    $group = $model::create(['user_id' => $user->id, 'name' => 'Kerja']);
+
+    $index = $this->actingAs($user)->get(route($kind.'s.index', ['lang' => 'id']))->assertOk()->getContent();
+    expect($index)->toContain($kind === 'folder' ? 'Buka folder' : 'Buka tag')
+        ->toContain($kind === 'folder' ? 'Buat folder baru' : 'Buat tag baru')
+        ->not->toContain('Open '.$kind)
+        ->not->toContain('Create new '.$kind);
+
+    $manage = $this->actingAs($user)->get(route($kind.'s.manage', [$group, 'lang' => 'id']))->assertOk()->getContent();
+    expect($manage)->toContain('Simpan nama')
+        ->toContain($kind === 'folder' ? 'Semua folder' : 'Semua tag')
+        ->not->toContain('Save name')
+        ->not->toContain('Open in My links');
+})->with(['folder', 'tag']);
+
+test('the cookie notice follows the chosen language', function () {
+    $html = $this->actingAs(User::factory()->create())->get(route('settings', ['lang' => 'id']))->assertOk()->getContent();
+
+    expect($html)->toContain('Kami memakai cookie')->not->toContain('We use cookies to enhance');
+});

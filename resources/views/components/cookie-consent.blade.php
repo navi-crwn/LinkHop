@@ -31,8 +31,8 @@
                 </div>
                 <div class="flex-1">
                     <p class="text-xs text-gray-600 dark:text-gray-300 leading-snug">
-                        We use cookies to enhance your experience. 
-                        <a href="{{ route('pages.privacy') }}" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">Learn more</a>
+                        {{ __('We use cookies to enhance your experience.') }}
+                        <a href="{{ route('pages.privacy') }}" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">{{ __('Learn more') }}</a>
                     </p>
                 </div>
             </div>
@@ -41,13 +41,13 @@
                     @click="declineCookies()"
                     class="btn-soft btn-dense"
                 >
-                    Decline
+                    {{ __('Decline') }}
                 </button>
                 <button 
                     @click="acceptCookies()"
                     class="btn-primary btn-dense"
                 >
-                    Accept
+                    {{ __('Accept') }}
                 </button>
             </div>
         </div>
