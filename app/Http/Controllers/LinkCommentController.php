@@ -20,6 +20,6 @@ class LinkCommentController extends Controller
             'user_id' => $request->user()->id,
         ]);
 
-        return back()->with('status', 'Comment added successfully.');
+        return back()->with('status', __('Comment added successfully.'));
     }
 }

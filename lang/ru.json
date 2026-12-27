@@ -1561,5 +1561,13 @@
     "We use cookies to enhance your experience.": "Мы используем файлы cookie, чтобы сайт работал лучше.",
     "Learn more": "Подробнее",
     "Decline": "Отклонить",
-    "Accept": "Принять"
+    "Accept": "Принять",
+    "Security verification failed. Please try again.": "Проверка безопасности не пройдена. Попробуйте ещё раз.",
+    "Too many reports have been submitted from this IP address. Please try again later.": "С этого IP-адреса отправлено слишком много жалоб. Попробуйте позже.",
+    "Incorrect password.": "Неверный пароль.",
+    "Comment added successfully.": "Комментарий добавлен.",
+    "Daily link quota reached. Try again tomorrow.": "Дневной лимит ссылок исчерпан. Попробуйте завтра.",
+    "Link created successfully.": "Ссылка создана.",
+    "Link updated.": "Ссылка обновлена.",
+    "Link deleted.": "Ссылка удалена."
 }

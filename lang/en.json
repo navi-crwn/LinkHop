@@ -1561,5 +1561,13 @@
     "We use cookies to enhance your experience.": "We use cookies to enhance your experience.",
     "Learn more": "Learn more",
     "Decline": "Decline",
-    "Accept": "Accept"
+    "Accept": "Accept",
+    "Security verification failed. Please try again.": "Security verification failed. Please try again.",
+    "Too many reports have been submitted from this IP address. Please try again later.": "Too many reports have been submitted from this IP address. Please try again later.",
+    "Incorrect password.": "Incorrect password.",
+    "Comment added successfully.": "Comment added successfully.",
+    "Daily link quota reached. Try again tomorrow.": "Daily link quota reached. Try again tomorrow.",
+    "Link created successfully.": "Link created successfully.",
+    "Link updated.": "Link updated.",
+    "Link deleted.": "Link deleted."
 }

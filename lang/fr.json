@@ -1561,5 +1561,13 @@
     "We use cookies to enhance your experience.": "Nous utilisons des cookies pour améliorer votre expérience.",
     "Learn more": "En savoir plus",
     "Decline": "Refuser",
-    "Accept": "Accepter"
+    "Accept": "Accepter",
+    "Security verification failed. Please try again.": "La vérification de sécurité a échoué. Veuillez réessayer.",
+    "Too many reports have been submitted from this IP address. Please try again later.": "Trop de signalements ont été envoyés depuis cette adresse IP. Veuillez réessayer plus tard.",
+    "Incorrect password.": "Mot de passe incorrect.",
+    "Comment added successfully.": "Commentaire ajouté.",
+    "Daily link quota reached. Try again tomorrow.": "Limite quotidienne de liens atteinte. Réessayez demain.",
+    "Link created successfully.": "Lien créé.",
+    "Link updated.": "Lien mis à jour.",
+    "Link deleted.": "Lien supprimé."
 }

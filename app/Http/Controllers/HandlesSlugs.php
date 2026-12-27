@@ -26,7 +26,7 @@ trait HandlesSlugs
         // A link keeps the slug it already has, even if that word became reserved later.
         if ($slug !== $ignore?->slug && $this->isReservedSlug($slug)) {
             throw ValidationException::withMessages([
-                'slug' => 'Slug ini disediakan untuk sistem.',
+                'slug' => __('This slug is reserved.'),
             ]);
         }
         $exists = Link::query()
@@ -35,7 +35,7 @@ trait HandlesSlugs
             ->exists();
         if ($exists || RetiredSlug::isBlocked($slug)) {
             throw ValidationException::withMessages([
-                'slug' => 'Slug sudah dipakai.',
+                'slug' => __('This slug is already taken.'),
             ]);
         }
 

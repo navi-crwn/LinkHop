@@ -70,7 +70,7 @@ class RedirectController extends Controller
                 if (! Hash::check($request->input('password'), $link->password_hash)) {
                     RateLimiter::hit($key, 600);
 
-                    return back()->withErrors(['password' => 'Incorrect password.']);
+                    return back()->withErrors(['password' => __('Incorrect password.')]);
                 }
                 RateLimiter::clear($key);
                 session([$passwordKey => hash('sha256', $link->password_hash)]);

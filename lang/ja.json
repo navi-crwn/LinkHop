@@ -1561,5 +1561,13 @@
     "We use cookies to enhance your experience.": "サイトを快適に使えるよう、Cookie を使用しています。",
     "Learn more": "詳細",
     "Decline": "拒否",
-    "Accept": "同意"
+    "Accept": "同意",
+    "Security verification failed. Please try again.": "セキュリティ確認に失敗しました。もう一度お試しください。",
+    "Too many reports have been submitted from this IP address. Please try again later.": "この IP アドレスからの報告が多すぎます。しばらくしてからお試しください。",
+    "Incorrect password.": "パスワードが違います。",
+    "Comment added successfully.": "コメントを追加しました。",
+    "Daily link quota reached. Try again tomorrow.": "1日のリンク作成上限に達しました。明日もう一度お試しください。",
+    "Link created successfully.": "リンクを作成しました。",
+    "Link updated.": "リンクを更新しました。",
+    "Link deleted.": "リンクを削除しました。"
 }

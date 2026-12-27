@@ -1561,5 +1561,13 @@
     "We use cookies to enhance your experience.": "Kami memakai cookie agar situs ini berjalan lebih baik.",
     "Learn more": "Selengkapnya",
     "Decline": "Tolak",
-    "Accept": "Terima"
+    "Accept": "Terima",
+    "Security verification failed. Please try again.": "Verifikasi keamanan gagal. Coba lagi.",
+    "Too many reports have been submitted from this IP address. Please try again later.": "Terlalu banyak laporan dari alamat IP ini. Coba lagi nanti.",
+    "Incorrect password.": "Kata sandi salah.",
+    "Comment added successfully.": "Komentar ditambahkan.",
+    "Daily link quota reached. Try again tomorrow.": "Batas tautan harian sudah tercapai. Coba lagi besok.",
+    "Link created successfully.": "Tautan berhasil dibuat.",
+    "Link updated.": "Tautan diperbarui.",
+    "Link deleted.": "Tautan dihapus."
 }

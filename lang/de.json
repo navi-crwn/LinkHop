@@ -1561,5 +1561,13 @@
     "We use cookies to enhance your experience.": "Wir verwenden Cookies, damit die Seite besser funktioniert.",
     "Learn more": "Mehr erfahren",
     "Decline": "Ablehnen",
-    "Accept": "Akzeptieren"
+    "Accept": "Akzeptieren",
+    "Security verification failed. Please try again.": "Die Sicherheitsprüfung ist fehlgeschlagen. Bitte versuch es noch einmal.",
+    "Too many reports have been submitted from this IP address. Please try again later.": "Von dieser IP-Adresse kamen zu viele Meldungen. Bitte versuch es später noch einmal.",
+    "Incorrect password.": "Falsches Passwort.",
+    "Comment added successfully.": "Kommentar hinzugefügt.",
+    "Daily link quota reached. Try again tomorrow.": "Das Tageslimit für Links ist erreicht. Versuch es morgen wieder.",
+    "Link created successfully.": "Link erstellt.",
+    "Link updated.": "Link gespeichert.",
+    "Link deleted.": "Link gelöscht."
 }
