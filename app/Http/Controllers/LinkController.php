@@ -217,10 +217,10 @@ class LinkController extends Controller
     {
         if (! $this->quotas->checkUserLimits($request->user()->id)) {
             if ($request->wantsJson()) {
-                return response()->json(['error' => 'Daily link quota reached. Try again tomorrow.'], 429);
+                return response()->json(['error' => __('Daily link quota reached. Try again tomorrow.')], 429);
             }
 
-            return back()->withErrors(['target_url' => 'Daily link quota reached. Try again tomorrow.']);
+            return back()->withErrors(['target_url' => __('Daily link quota reached. Try again tomorrow.')]);
         }
         $data = $request->validated();
         // A rotator stands for its numbers, not for one address: the duplicate warning is for plain links.
@@ -243,10 +243,10 @@ class LinkController extends Controller
         $link = $this->quotas->createWithinLimits($request->user()->id, fn () => $request->user()->links()->create($this->mapPayload($data)));
         if (! $link) {
             if ($request->wantsJson()) {
-                return response()->json(['error' => 'Daily link quota reached. Try again tomorrow.'], 429);
+                return response()->json(['error' => __('Daily link quota reached. Try again tomorrow.')], 429);
             }
 
-            return back()->withInput()->withErrors(['target_url' => 'Daily link quota reached. Try again tomorrow.']);
+            return back()->withInput()->withErrors(['target_url' => __('Daily link quota reached. Try again tomorrow.')]);
         }
         $this->syncRelations($link, $request);
         if ($request->input('generate_qr', true)) {
@@ -272,7 +272,7 @@ class LinkController extends Controller
         return redirect()
             ->route('dashboard')
             ->with('shortlink', $link)
-            ->with('status', 'Link created successfully.');
+            ->with('status', __('Link created successfully.'));
     }
 
     public function edit(Link $link)
@@ -309,7 +309,7 @@ class LinkController extends Controller
             $this->logLink($link, 'updated', "Updated link {$link->slug}: ".implode(', ', $changes));
         }
 
-        return redirect()->route('links.show', $link)->with('status', 'Link updated.');
+        return redirect()->route('links.show', $link)->with('status', __('Link updated.'));
     }
 
     /**
@@ -385,10 +385,10 @@ class LinkController extends Controller
         $this->logLink($link, 'deleted', "Deleted link: {$slug}", $linkId);
         // Handle AJAX requests
         if (request()->ajax() || request()->wantsJson()) {
-            return response()->json(['success' => true, 'message' => 'Link deleted.']);
+            return response()->json(['success' => true, 'message' => __('Link deleted.')]);
         }
 
-        return redirect()->back()->with('status', 'Link deleted.');
+        return redirect()->back()->with('status', __('Link deleted.'));
     }
 
     public function show(Link $link)

@@ -7,6 +7,8 @@ use App\Models\Folder;
 use App\Support\EncryptedNoteLink;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class FolderController extends Controller
@@ -26,9 +28,7 @@ class FolderController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:120', EncryptedNoteLink::rule()],
-        ]);
+        $data = $request->validate($this->nameRules($request), $this->nameMessages());
         $folder = $request->user()->folders()->create($data);
         ActivityLog::log('created', 'Folder', $folder->id, "Created folder: {$folder->name}");
         if ($request->wantsJson()) {
@@ -38,29 +38,32 @@ class FolderController extends Controller
                     'id' => $folder->id,
                     'name' => $folder->name,
                 ],
-                'message' => 'Folder added successfully.',
+                'message' => __('Folder added successfully.'),
             ]);
         }
 
-        return back()->with('status', 'Folder added successfully.');
+        return back()->with('status', __('Folder added successfully.'));
     }
 
     public function update(Request $request, Folder $folder): RedirectResponse
     {
         abort_unless($folder->user_id === $request->user()->id, 403);
         if ($folder->is_default) {
-            return back()->withErrors(['folder' => 'Default folder cannot be edited.']);
+            return back()->withErrors(['folder' => __('Default folder cannot be edited.')]);
         }
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:120', EncryptedNoteLink::rule()],
-        ]);
+        // A failed rename reports under 'folder', not 'name': an error on 'name' would open the "Create new folder" dialog.
+        $validator = Validator::make($request->all(), $this->nameRules($request, $folder), $this->nameMessages());
+        if ($validator->fails()) {
+            return back()->withErrors(['folder' => $validator->errors()->first('name')]);
+        }
+        $data = $validator->validated();
         $originalName = $folder->name;
         $folder->update($data);
         if ($originalName !== $folder->name) {
             ActivityLog::log('updated', 'Folder', $folder->id, "Updated folder: {$originalName} → {$folder->name}");
         }
 
-        return back()->with('status', 'Folder updated successfully.');
+        return back()->with('status', __('Folder updated successfully.'));
     }
 
     public function destroy(Request $request, Folder $folder): RedirectResponse
@@ -96,5 +99,18 @@ class FolderController extends Controller
             'links' => $links,
             'search' => $search,
         ]);
+    }
+
+    /** Two folders with the same name could not be told apart in the lists and filters. */
+    private function nameRules(Request $request, ?Folder $ignore = null): array
+    {
+        $unique = Rule::unique('folders', 'name')->where('user_id', $request->user()->id);
+
+        return ['name' => ['required', 'string', 'max:120', EncryptedNoteLink::rule(), $ignore ? $unique->ignore($ignore->id) : $unique]];
+    }
+
+    private function nameMessages(): array
+    {
+        return ['name.unique' => __('You already have a folder with this name.')];
     }
 }
