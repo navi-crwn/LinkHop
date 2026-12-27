@@ -32,6 +32,7 @@ You can now change several links in one step, pick the period you want in Analyt
 
 ### Fixed
 
+- **Bio editor, picture blocks.** A picture you upload as a new block no longer shows its file name (like IMG_2041.jpg) under it on your bio page.
 - **Folders and tags, names.** A second folder or tag with a name you already use is refused with a clear message, when you create it and when you rename one. A refused rename now shows the reason on the page; before, it opened the "Create new folder" dialog with the rejected name inside. The messages after creating or renaming a folder or tag appear in your language. Reason: two folders with the same name could not be told apart in the lists and filters.
 - **Folders and tags pages, language.** The Folders and Tags pages, each folder's and tag's own page and the cookie notice now appear in your language. Before, they stayed in English whatever language you picked.
 - **Messages in your language.** "Incorrect password" on a protected short link, the slug errors, the notes after you create, save or delete a link or add a comment, the daily limit message and the errors on the report form now follow your language. The slug errors used to be in Indonesian for everyone.
