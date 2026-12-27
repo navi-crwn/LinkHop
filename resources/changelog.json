@@ -77,6 +77,26 @@
         },
         {
           "type": "fixed",
+          "where": "Bio editor, picture blocks",
+          "text": "A picture you upload as a new block no longer shows its file name (like IMG_2041.jpg) under it on your bio page."
+        },
+        {
+          "type": "fixed",
+          "where": "Folders and tags, names",
+          "text": "A second folder or tag with a name you already use is refused with a clear message, when you create it and when you rename one. A refused rename now shows the reason on the page; before, it opened the \"Create new folder\" dialog with the rejected name inside. The messages after creating or renaming a folder or tag appear in your language. Reason: two folders with the same name could not be told apart in the lists and filters."
+        },
+        {
+          "type": "fixed",
+          "where": "Folders and tags pages, language",
+          "text": "The Folders and Tags pages, each folder's and tag's own page and the cookie notice now appear in your language. Before, they stayed in English whatever language you picked."
+        },
+        {
+          "type": "fixed",
+          "where": "Messages in your language",
+          "text": "\"Incorrect password\" on a protected short link, the slug errors, the notes after you create, save or delete a link or add a comment, the daily limit message and the errors on the report form now follow your language. The slug errors used to be in Indonesian for everyone."
+        },
+        {
+          "type": "fixed",
           "where": "Anything after a short link",
           "text": "An address such as /l/abc/more now answers \"Link not found\" with a 404, like an unknown link. A trailing slash still opens the link."
         },
