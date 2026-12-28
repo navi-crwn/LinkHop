@@ -1295,9 +1295,8 @@ function linkCreationModal() {
                 window.location.reload();
                 return;
             }
-            setTimeout(() => {
-                this.resetForm();
-            }, 300);
+            // emptied when it is out of sight, unless it was opened again in the meantime
+            setTimeout(() => { if (!this.panel) this.resetForm(); }, 300);
         },
         // A message in the family dialog (hop-ui) when the page has it, in the browser's own otherwise.
         say(title, message) {
