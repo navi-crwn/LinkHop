@@ -21,13 +21,8 @@ class GuestDigestTest extends TestCase
     {
         parent::setUp();
         HopApp::factory()->imperium(self::SECRET)->create();
-        File::deleteDirectory(storage_path('app/sweeps'));
-    }
-
-    protected function tearDown(): void
-    {
-        File::deleteDirectory(storage_path('app/sweeps'));
-        parent::tearDown();
+        // Its own folder: PhishingSweepTest empties the same one when both run at once.
+        $this->useOwnStorage();
     }
 
     private function signed(string $method, string $path)

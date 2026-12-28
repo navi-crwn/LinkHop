@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Schema;
@@ -26,5 +27,19 @@ abstract class TestCase extends BaseTestCase
         if (! Schema::hasColumn('api_tokens', 'scopes')) {
             Schema::table('api_tokens', fn ($t) => $t->json('scopes')->nullable()->after('rate_limit'));
         }
+    }
+
+    /**
+     * Points storage_path() at an empty folder for this test only, for tests that write there (storage/app/changelog.json):
+     * with --parallel the other processes read the real folder at the same moment.
+     */
+    protected function useOwnStorage(): string
+    {
+        $dir = sys_get_temp_dir().'/linkhop-test-'.bin2hex(random_bytes(6));
+        mkdir($dir.'/app', 0775, true);
+        $this->app->useStoragePath($dir);
+        $this->beforeApplicationDestroyed(fn () => (new Filesystem)->deleteDirectory($dir));
+
+        return $dir;
     }
 }
