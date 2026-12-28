@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-29 - Clicks that all count, and clearer API keys
+
 ### Added
 
 - **Your links, a link that moderation switched off.** The link page and the edit page now say that a moderator or the safety check switched it off, since when and why, and where to ask for a review. The lists show "Switched off by moderation" next to the link.
