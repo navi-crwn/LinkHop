@@ -9,6 +9,7 @@
     </x-page-header>
 
     <x-link-owner-banner :link="$link" />
+    <x-link-moderation-notice :link="$link" />
     <x-flash />
 
     <div class="grid grid-cols-1 gap-3 lg:grid-cols-4">
@@ -33,6 +34,8 @@
                     {{-- The state a visitor meets, not only the on/off switch: an exhausted or expired link is not "Active". --}}
                     @if ($link->isExpired())
                         <span class="chip-red">{{ __('Expired') }}</span>
+                    @elseif ($link->status !== 'active' && \App\Models\AbuseFlag::locks('link', $link->id))
+                        <span class="chip-red">{{ __('Switched off by moderation') }}</span>
                     @elseif ($link->status !== 'active')
                         <span class="chip-gray">{{ __('Inactive') }}</span>
                     @elseif ($link->isLimitReached())
@@ -109,6 +112,12 @@
                         </div>
                         <x-input-error :messages="$errors->get('qr_bg_color')" class="mt-1" />
                     </div>
+                    @if (filled($link->qr_logo_url))
+                        <label class="flex items-center gap-2 text-sm text-ink">
+                            <input type="checkbox" name="remove_logo" value="1" class="h-4 w-4 shrink-0 border-slate-300">
+                            {{ __('Remove the logo') }}
+                        </label>
+                    @endif
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="submit" class="btn-primary btn-sm">{{ __('Save colours') }}</button>
                         <button type="button" class="btn-ghost btn-sm" @click="qrOpen = false">{{ __('Cancel') }}</button>

@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Cookie;
  * The browser that made a guest link receives a random claim token in a cookie (HttpOnly, Secure, SameSite=Lax, 30
  * days). Only a keyed hash of the token is stored, in links.claim_token_hash. The token is never put in a URL, a log
  * line or a response body. After signing in, the same browser can move those links to the account, once: the move is
- * a single UPDATE limited to links that are still unowned, active, not flagged, not reported and not expired, so a
+ * a single UPDATE limited to links that are still unowned, active, not flagged, without an open report and not expired, so a
  * stolen link id without the cookie claims nothing and a second claim finds nothing left.
  * The per-address guest limits (GuestLinkPolicy, creator_hash) are not touched.
  */
@@ -89,11 +89,11 @@ class GuestClaim
             ->where('status', Link::STATUS_ACTIVE)
             ->where(fn ($q) => $q->whereNull('safety_status')->orWhere('safety_status', '!=', Link::SAFETY_FLAGGED))
             ->whereNot(fn ($q) => $q->guestExpired())
-            ->whereNotExists(fn ($q) => $q->from('abuse_reports')->whereColumn('abuse_reports.slug', 'links.slug')->where('abuse_reports.status', '!=', 'dismissed')
+            ->whereNotExists(fn ($q) => $q->from('abuse_reports')->whereColumn('abuse_reports.slug', 'links.slug')->whereIn('abuse_reports.status', ['open', 'investigating'])
                 // a report about a bio page that happens to share the slug says nothing about this link
                 ->when(Schema::hasColumn('abuse_reports', 'source'), fn ($r) => $r->where('abuse_reports.source', 'linkhop')))
             ->whereNotExists(fn ($q) => $q->from('abuse_flags')->where('abuse_flags.subject_type', 'link')->whereColumn('abuse_flags.subject_id', 'links.id')
-                ->where('abuse_flags.action', AbuseFlag::ACTION_DISABLED)->where('abuse_flags.status', '!=', AbuseFlag::STATUS_DISMISSED));
+                ->whereIn('abuse_flags.action', AbuseFlag::LOCKING)->where('abuse_flags.status', '!=', AbuseFlag::STATUS_DISMISSED));
     }
 
     public static function pending(Request $request): int

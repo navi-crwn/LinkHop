@@ -6,6 +6,7 @@ use App\Models\AbuseReport;
 use App\Models\ActivityLog;
 use Hop\Bio\Models\BioClick;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Retention periods promised in the privacy policy (resources/views/marketing/privacy.blade.php).
@@ -36,7 +37,14 @@ class PrunePersonalData extends Command
                 ->where('updated_at', '<', now()->subDays(self::CLOSED_ABUSE_REPORT_DAYS))->delete(),
             'abuse reporter IPs' => AbuseReport::whereNotNull('ip_address')
                 ->where('created_at', '<', now()->subDays(self::ABUSE_REPORT_IP_DAYS))->update(['ip_address' => null]),
+            'daily link counts' => DB::table('link_day_counts')->where('day', '<', today()->subDays(7)->toDateString())->delete(),
         ];
+        // The database cache leaves rows that ran out where they are, and some are named after a visitor's address.
+        if (config('cache.default') === 'database') {
+            $store = config('cache.stores.database');
+            $counts['cache rows that ran out'] = DB::connection($store['connection'] ?? null)->table($store['table'] ?? 'cache')
+                ->where('expiration', '<=', now()->timestamp)->delete();
+        }
         foreach ($counts as $what => $n) {
             $this->info("{$what}: {$n}");
         }

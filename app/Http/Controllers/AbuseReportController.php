@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AbuseReport;
 use App\Services\TurnstileService;
+use App\Support\ClientNetwork;
 use App\Support\EncryptedNoteLink;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,9 +37,7 @@ class AbuseReportController extends Controller
             'reason' => ['required', 'string', 'min:10', 'max:1000'],
         ]);
         $ip = $request->ip();
-        $alreadyToday = AbuseReport::where('ip_address', $ip)
-            ->where('created_at', '>=', now()->subMinutes(30))
-            ->count();
+        $alreadyToday = ClientNetwork::rows(AbuseReport::where('created_at', '>=', now()->subMinutes(30)), $ip)->count();
         if ($alreadyToday >= 3) {
             return back()->withErrors(['reason' => __('Too many reports have been submitted from this IP address. Please try again later.')])->withInput();
         }

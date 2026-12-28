@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Comment;
 use App\Models\Link;
 use App\Support\EncryptedNoteLink;
 use Illuminate\Http\RedirectResponse;
@@ -13,7 +14,7 @@ class LinkCommentController extends Controller
     {
         abort_unless($link->user_id === $request->user()->id, 403);
         $data = $request->validate([
-            'body' => ['required', 'string', 'max:500', EncryptedNoteLink::rule()],
+            'body' => ['required', 'string', 'max:500', EncryptedNoteLink::rule(), Comment::capRule($link)],
         ]);
         $link->comments()->create([
             'body' => $data['body'],

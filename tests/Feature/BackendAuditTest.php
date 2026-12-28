@@ -24,7 +24,7 @@ function backendPage(array $attrs = []): BioPage
 }
 
 test('geoip tries at most two web apis for a new ip and skips a failing one afterwards', function () {
-    config(['services.geolite.city_db' => null]);
+    config(['services.geolite.city_db' => null, 'services.visitor_lookups' => ['freeipapi' => true, 'ipapi' => true, 'ipapico' => true, 'ipinfo' => true]]);
     Http::fake(fn () => Http::response('', 500));
 
     $geo = app(GeoIpService::class);
@@ -38,7 +38,7 @@ test('geoip tries at most two web apis for a new ip and skips a failing one afte
 });
 
 test('geoip never sends private addresses to web apis and does not log ip addresses', function () {
-    config(['services.geolite.city_db' => null]);
+    config(['services.geolite.city_db' => null, 'services.visitor_lookups' => ['freeipapi' => true, 'ipapi' => true, 'ipapico' => true, 'ipinfo' => true]]);
     Http::fake(fn () => Http::response('', 500));
     $logged = [];
     Log::listen(function ($event) use (&$logged) {
@@ -56,10 +56,10 @@ test('geoip never sends private addresses to web apis and does not log ip addres
 });
 
 test('geoip remembers an unresolved ip instead of looking it up again', function () {
-    config(['services.geolite.city_db' => null]);
+    config(['services.geolite.city_db' => null, 'services.visitor_lookups' => ['freeipapi' => true, 'ipapi' => true, 'ipapico' => true, 'ipinfo' => true]]);
     Http::fake(fn () => Http::response('', 500));
     app(GeoIpService::class)->country('8.8.4.4');
-    Cache::forget('geoip:down:freeipapi');
+    Cache::forget('geoip:down:FreeIpApi');
     $sent = count(Http::recorded());
     app(GeoIpService::class)->country('8.8.4.4');
     expect(count(Http::recorded()))->toBe($sent);

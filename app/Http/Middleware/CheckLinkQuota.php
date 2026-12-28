@@ -20,14 +20,8 @@ class CheckLinkQuota
             if (! $this->quotas->checkUserLimits($request->user()->id)) {
                 return response(__('Your account has reached its limit of links.'), Response::HTTP_TOO_MANY_REQUESTS);
             }
-        } else {
-            $ip = $request->ip();
-            $quotaExceeded = cache()->remember("guest-quota:{$ip}", now()->addMinutes(10), function () use ($ip) {
-                return ! $this->quotas->checkGuestLimits($ip);
-            });
-            if ($quotaExceeded) {
-                return response(__('You have reached the limit for guest links. Try again later.'), Response::HTTP_TOO_MANY_REQUESTS);
-            }
+        } elseif (! $this->quotas->checkGuestLimits((string) $request->ip())) {
+            return response(__('You have reached the limit for guest links. Try again later.'), Response::HTTP_TOO_MANY_REQUESTS);
         }
 
         return $next($request);

@@ -29,14 +29,36 @@
         </section>
     @endif
 
-    @if ($preview)
+    @if ($run)
+        <section class="glass-card space-y-3" role="status" data-import-run @if ($run->isRunning()) x-data x-init="setTimeout(() => window.location.reload(), 4000)" @endif>
+            @if ($run->isRunning())
+                <h2 class="section-title">{{ __('This import is still running') }}</h2>
+                <p class="text-sm text-muted">{{ __('Links created so far: :count. This page refreshes by itself.', ['count' => $run->created]) }}</p>
+                <a href="{{ request()->fullUrl() }}" class="btn-soft btn-sm">{{ __('Refresh') }}</a>
+            @else
+                <h2 class="section-title">{{ __('The import stopped before the end') }}</h2>
+                @if ($runRows !== null)
+                    <p class="text-sm text-muted">{{ __('Rows done: :done of :total. Links created: :count. Continue does the rest and makes nothing twice.', ['done' => collect($runRows)->where('line', '<=', $run->last_line)->count(), 'total' => count($runRows), 'count' => $run->created]) }}</p>
+                    <form method="POST" action="{{ route('links.import.commit') }}" class="flex flex-wrap items-center gap-3" x-data="{ submitting: false }" x-on:submit="submitting = true" x-on:pageshow.window="submitting = false">
+                        @csrf
+                        <input type="hidden" name="token" value="{{ $run->token }}">
+                        <button type="submit" class="btn-primary btn-sm" :disabled="submitting"><span x-text="submitting ? @js(__('Creating the links…')) : @js(__('Continue'))">{{ __('Continue') }}</span></button>
+                        <a href="{{ route('links.index') }}" class="btn-ghost btn-sm">{{ __('See my links') }}</a>
+                    </form>
+                @else
+                    <p class="text-sm text-muted">{{ __('It got to row :line of the file. Links created: :count. Upload the file again for the rest: the links you already have are marked as duplicates.', ['line' => $run->last_line, 'count' => $run->created]) }}</p>
+                    <a href="{{ route('links.import') }}" class="btn-primary btn-sm">{{ __('Choose a file') }}</a>
+                @endif
+            @endif
+        </section>
+    @elseif ($preview)
         @php
             $counts = $preview['counts'];
             $ready = ($counts['ok'] ?? 0);
             $dupes = ($counts['duplicate'] ?? 0);
             $chips = ['ok' => ['chip-green', __('Ready')], 'duplicate' => ['chip-amber', __('Duplicate')], 'error' => ['chip-red', __('Problem')], 'quota' => ['chip-gray', __('Over allowance')]];
         @endphp
-        <section class="glass-card space-y-4" x-data="{ dupes: false }">
+        <section class="glass-card space-y-4" x-data="{ dupes: false, submitting: false }" x-on:pageshow.window="submitting = false">
             <div class="flex flex-wrap items-center gap-2">
                 <h2 class="section-title mr-auto">{{ __('Preview') }}: {{ trans_choice(':count row|:count rows', count($preview['rows']), ['count' => count($preview['rows'])]) }}</h2>
                 @foreach ($chips as $status => [$class, $label])
@@ -69,7 +91,7 @@
                     </tbody>
                 </table>
             </div>
-            <form method="POST" action="{{ route('links.import.commit') }}" class="flex flex-wrap items-center gap-3">
+            <form method="POST" action="{{ route('links.import.commit') }}" class="flex flex-wrap items-center gap-3" x-on:submit="submitting = true">
                 @csrf
                 <input type="hidden" name="token" value="{{ $preview['token'] }}">
                 @if ($dupes > 0)
@@ -78,11 +100,7 @@
                         {{ __('Also create the :count duplicate rows', ['count' => $dupes]) }}
                     </label>
                 @endif
-                @if ($dupes > 0)
-                    <button type="submit" class="btn-primary btn-sm" :disabled="{{ $ready }} + (dupes ? {{ $dupes }} : 0) === 0">{{ __('Create the links') }}</button>
-                @else
-                    <button type="submit" class="btn-primary btn-sm" @disabled($ready === 0)>{{ __('Create the links') }}</button>
-                @endif
+                <button type="submit" class="btn-primary btn-sm" @disabled($ready + $dupes === 0) :disabled="submitting || {{ $ready }} + (dupes ? {{ $dupes }} : 0) === 0"><span x-text="submitting ? @js(__('Creating the links…')) : @js(__('Create the links'))">{{ __('Create the links') }}</span></button>
                 <a href="{{ route('links.import') }}" class="btn-ghost btn-sm">{{ __('Start over') }}</a>
                 <p class="w-full text-xs text-muted">{{ __('Rows with a problem are skipped. Nothing is created until you press the button.') }}</p>
             </form>

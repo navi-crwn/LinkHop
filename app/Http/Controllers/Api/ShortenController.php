@@ -11,8 +11,10 @@ use App\Models\RetiredSlug;
 use App\Services\LinkService;
 use App\Services\QuotaService;
 use App\Support\DeepLinks;
+use App\Support\DestinationCheck;
 use App\Support\EncryptedNoteLink;
 use App\Support\LinkLimits;
+use App\Support\LinkModeration;
 use App\Support\LinkRouting;
 use Hop\Safety\LinkSafety;
 use Illuminate\Http\JsonResponse;
@@ -72,12 +74,12 @@ class ShortenController extends Controller
         ])->header('Cache-Control', 'no-store');
     }
 
-    /** GET /api/links/{slug}: one of the caller's links with its click count. */
+    /** GET /api/links/{slug}: one of the caller's links with every click it ever had (not only the ones still in the log). */
     public function show(Request $request, string $slug): JsonResponse
     {
         $link = $this->ownLink($request, $slug);
 
-        return response()->json(['success' => true, 'data' => $this->payload($link) + ['clicks' => $link->clicks()->count()]]);
+        return response()->json(['success' => true, 'data' => $this->payload($link) + ['clicks' => (int) $link->clicks]]);
     }
 
     /**
@@ -93,8 +95,10 @@ class ShortenController extends Controller
         }
         $link->tags()->detach();
         $link->comments()->delete();
+        $moderated = LinkModeration::stands($link);
         $link->delete();
-        RetiredSlug::hold($link->slug, (int) $link->user_id);
+        // Held for its owner; the name of a link under moderation for everybody, or it would be a way around the decision.
+        RetiredSlug::hold($link->slug, $moderated ? null : (int) $link->user_id);
         $this->links->forgetCache($link);
         ActivityLog::log('deleted', 'Link', $link->id, "Deleted link via API: {$link->slug}");
 
@@ -182,12 +186,20 @@ class ShortenController extends Controller
             if (! $v->errors()->has('fallback_url') && $problem = LinkLimits::fallbackProblem($request->input('fallback_url'))) {
                 $v->errors()->add('fallback_url', $problem);
             }
+            foreach (['starts_at', 'expires_at'] as $field) {
+                if (! $v->errors()->has($field) && $problem = LinkLimits::dateProblem($request->input($field))) {
+                    $v->errors()->add($field, $problem);
+                }
+            }
             if ($problem = LinkLimits::orderProblem($request->input('starts_at'), $request->input('expires_at'))) {
                 $v->errors()->add('expires_at', $problem);
             }
             LinkRouting::check($v, $request->all());
             DeepLinks::check($v, $request->all());
             app(EncryptedNoteLink::class)->refuseIn($v, $request->all(), ['warning_reason', 'folder', 'title']);
+            if (! $v->errors()->any()) {
+                DestinationCheck::refuse($v, $request->except('wa_mode', 'wa_numbers', 'target_url'));
+            }
         });
         if ($validator->fails()) {
             return $this->invalid($validator->errors()->toArray());
@@ -227,8 +239,14 @@ class ShortenController extends Controller
             // Prepare folder
             $folderId = null;
             if ($request->filled('folder')) {
-                // Created if there is none with this name
-                $folderId = Folder::namedOrNew($user->id, $request->input('folder'))->id;
+                // Created if there is none with this name, while the account has room for one
+                $quotas = app(QuotaService::class);
+                $name = $request->input('folder');
+                $folder = Folder::named($user->id, $name) ?? $quotas->addWithinCap($user->id, 'folders', fn () => Folder::namedOrNew($user->id, $name));
+                if (! $folder) {
+                    throw ValidationException::withMessages(['folder' => $quotas->collectionMessage('folders')]);
+                }
+                $folderId = $folder->id;
             } else {
                 // Use default folder
                 $defaultFolder = Folder::where('user_id', $user->id)

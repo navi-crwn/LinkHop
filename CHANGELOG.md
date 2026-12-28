@@ -8,8 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Your links, a link that moderation switched off.** The link page and the edit page now say that a moderator or the safety check switched it off, since when and why, and where to ask for a review. The lists show "Switched off by moderation" next to the link.
+- **Folders, tags and notes.** An account can have 200 folders and 500 tags, and a link can have 200 notes. If you already have more, you keep all of them and only cannot add another. On your own server the numbers are LIMIT_USER_FOLDERS, LIMIT_USER_TAGS and LIMIT_LINK_COMMENTS in .env.
+- **QR code of a link, logo.** "Change colours" on a link's page has a "Remove the logo" box when the code has a logo. Until now a logo only went away by accident, when you saved the edit form.
+- **Your data at the hub.** The LinkHop part of the export now holds everything you set on a link: schedule, click limit, fallback address, routing rules, split test, app links, WhatsApp numbers, social preview, content warning, QR colours and comments, and also your webhooks. Link passwords and webhook secrets stay out.
+
 ### Changed
 
+- **Limits and bans for IPv6.** Limits and bans now count a whole IPv6 connection (its /64) as one visitor. A connection has so many addresses that a new one per request used to get around both. Bans that are already there hold for the connection they were given to, and lifting one lifts every ban on that connection. IPv4 is as before, and visitor counts do not change.
+- **Links that a moderator switched off or marked.** The owner can no longer switch such a link on or choose a weaker content warning. A stronger warning is fine, and a link you switched off yourself stays yours to switch on. The name of such a link does not become free when it is deleted or renamed.
+- **Safety check of links.** New and changed links are scanned every hour as before. In the same run, up to 300 older links now have their turn with the outside lists of harmful sites, so an address that turns bad later is found too. The terms and the feature page say it this way. On your own server the numbers are LINK_RESCAN_PER_RUN and LINK_RESCAN_SECONDS in .env.
+- **Safety check next to BioHop.** When BioHop is installed next to LinkHop, only BioHop scans the bio pages.
+- **Links you make in a day.** The daily allowance counts every link you made that day, also the ones you deleted again. Deleting a link used to give the place back.
+- **Links that are switched on.** The limit of 1,000 active links now also holds when you switch links on, from the edit page or for several links at once. The page says how many you can have. Links that are on stay on, also above the limit.
 - **API limits.** The limit now belongs to your account and is higher: 60 requests a minute and 600 an hour, of which 30 a minute and 300 an hour may create or delete links. All your tokens share it. Before, each token had 100 requests an hour, and a script found out only when it was refused.
 - **API answers.** Every answer to a valid token says how much is left (RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset). A refusal for too many requests says how many seconds to wait. When a field is wrong, the first reason is now also in message, so BioHop and ShareX can show it.
 - **API, title.** POST /api/shorten takes a title and stores it like the link form does. It used to be ignored, so short links made from BioHop had no title.
@@ -17,6 +30,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Deleted and renamed links.** For 90 days nobody else can take the name of a link you deleted or renamed, so visitors with the old address are not sent somewhere else. You can use the name again at once. The names of a deleted account are held too, without keeping whose they were.
 - **Automatic suspension.** When the abuse scan suspends an account, it now asks HOP ID to do it, so the other HOP apps know and API tokens stop as well. If HOP ID cannot be reached, the account is suspended here first and HOP ID is asked again later. Accounts with a role, such as moderators, are never suspended automatically.
 - **Queue health page.** It answers with error 503 when background jobs have stopped, so a monitor can notice. It used to answer 200 either way.
+- **Visitor addresses.** LinkHop no longer gives the IP address of your visitors to outside lookup services. The country comes from Cloudflare or from a file on the server, the city and the network from that file. If you run LinkHop yourself you can switch each service on in .env (SEND_VISITOR_IP_TO_…); all of them are off, and the log never holds a full address. The VPN and proxy numbers in Analytics will be lower, because home connections used as a proxy are no longer recognised.
+- **Analytics, period.** You can pick 24 hours, 7 or 30 days, or your own dates in the last 30 days. The page also offered 90 days and a year, but the details of a click are deleted after 30 days, so those showed the same clicks under a longer name. Old addresses with 90 days open 30 days. The comparison with the period before appears only when that period is still there.
+- **Split test and WhatsApp results.** Both now say that they count the clicks of the last 30 days.
+- **QR codes page.** It lists all your short links. Imported links and links made by BioHop were missing.
+- **Settings, activity log.** The text says 90 days, which is how long the log is kept. It said one month.
+- **Help page.** The steps for guests no longer promise a password or an expiry date. You can set those once you are signed in.
 
 ### Security
 
@@ -25,6 +44,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Imperium, details of a bio page.** Opening them ended in a server error on a server with MariaDB or MySQL. They now load, with the blocks in the order of the page.
+- **Start and end dates.** A date after 2037 or before 2000 is refused with a message, in the form, the API and the CSV import. It used to end in a server error.
+- **Feature page.** Abuse protection no longer lists proxy and VPN checks. They are a number in your statistics, never blocked anybody and are off unless the server's owner turns them on.
+- **Short links without an account.** The limit per connection was asked once in 10 minutes, and on a server that keeps its cache in the database it never counted at all. It now counts every link a guest makes.
+- **Title and preview of a page.** LinkHop reads at most the first 512 KB of a page for its title and preview, and an account can ask for 30 a minute.
+- **QR code after a rename.** Changing the name of a link left the picture of its old QR code on the server. The old file is now deleted.
+- **Safety check, every address of a link.** The check looked at the main destination only. It now covers routing rules, A/B addresses, the fallback, app addresses and the WhatsApp rotator, both when a link is saved and in the scans after that.
+- **Safety check, findings an admin dismissed.** A dismissed finding used to keep the link out of every later scan. It now covers only the address and the signs it was about. A hit on the block list is always acted on.
+- **Import links, double click.** Pressing "Create the links" twice, or sending the page again after it broke off, could make every link twice. Each row is now made once. The button is off while the import runs, a second try shows how far the first one is, and an import that stopped halfway has a Continue button for the rest.
+- **Import links, long files.** A long import stops by itself after about 40 seconds and offers to go on, so the web server no longer cuts it off in the middle.
 - **Deleting an account.** All links go, also when there are more than a thousand. Some were left behind without an owner.
 - **Export, unique visitors.** The number is now counted per day, like on the page of the link.
 - **Scheduled jobs.** After a crash or restart, a job such as the abuse scan or the webhook retries could stay off for a whole day. Now it is back within minutes or hours.
@@ -42,6 +71,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Edit link, old link loops.** A link that points at another short link could no longer be saved unless you changed its destination. Its other fields can be edited again.
 - **API, folder.** A folder name over 255 characters is refused with a message. It used to end in a server error.
 - **Home page, API example.** The example used a field name the API does not know. It works now when you copy it.
+- **Click totals.** The CSV export, the API (GET /api/links/…) and the export through the hub give every click since the link was made. They counted only what was left of the last 30 days, so an older link could show 0 clicks and "Never" as its last click. Totals of links you already have are right again. Unique visitors can only be counted for the last 30 days, and the CSV column now says so.
+- **Edit link, QR design.** Saving the edit form keeps the colours and the logo of the QR code. Every save used to set them back to black on white without a logo.
+- **Edit link, social image.** An image address of up to 500 characters is saved. One longer than 255 ended in an error page.
+- **Clicks with a long referrer.** A visit from a page with a very long address is counted. The database refused it, and the click was lost.
+- **Check a link.** The page no longer shows where a link goes, or the note of its maker, when the link has not started, has used up its clicks, has ended, is switched off or needs a password. For an open link it also lists the other addresses that routing rules or a split test can send you to, and checks those as well.
+- **Guest links under review.** A guest link that is held because many connections made links to the same address at once stays behind the warning page until an admin has looked at it. The next hourly scan used to let it go.
+- **Guest links, adding them to your account.** A report that an admin has closed no longer stops you from adding the link to your account.
+- **Imperium, "Scan again".** The button scans the link at once and switches it off when it is harmful. It did nothing before. Imperium also shows how long guest links are kept; those two values were empty.
+- **Deleted links.** The stored QR picture goes with the link in every case, also when the clean-up job deletes it or the link gets a new name.
+- **Bio pages inside LinkHop.** Deleting an account or a page no longer removes a picture that another account's page still uses. This concerns only installs that run bio pages in LinkHop itself, without BioHop.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 

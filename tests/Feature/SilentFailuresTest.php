@@ -49,7 +49,7 @@ test('a click keeps only the visitor hash of the day, and the export still count
 
     $csv = $this->actingAs($user)->post(route('settings.export'), ['format' => 'csv'])->assertOk()->streamedContent();
     $rows = array_map(fn ($line) => str_getcsv($line, ',', '"', ''), explode("\n", trim($csv)));
-    expect(array_combine($rows[0], $rows[1]))->toMatchArray(['Total Clicks' => '3', 'Unique Visitors' => '2']);
+    expect(array_combine($rows[0], $rows[1]))->toMatchArray(['Total Clicks' => '3', 'Unique Visitors (Last 30 Days)' => '2']);
 });
 
 test('the queue health page answers 503 when the worker is silent', function () {

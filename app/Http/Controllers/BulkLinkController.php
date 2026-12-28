@@ -6,6 +6,7 @@ use App\Models\AbuseFlag;
 use App\Models\ActivityLog;
 use App\Models\Link;
 use App\Services\LinkService;
+use App\Services\QuotaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -16,7 +17,7 @@ use Illuminate\Validation\Rule;
  */
 class BulkLinkController extends Controller
 {
-    public function __construct(private readonly LinkService $links) {}
+    public function __construct(private readonly LinkService $links, private readonly QuotaService $quotas) {}
 
     public function __invoke(Request $request): JsonResponse
     {
@@ -31,6 +32,7 @@ class BulkLinkController extends Controller
         $links = Link::where('user_id', $user->id)->whereIn('id', $data['ids'])->get();
         $done = 0;
         $locked = 0;
+        $overLimit = 0;
         foreach ($links as $link) {
             switch ($data['action']) {
                 case 'move':
@@ -44,18 +46,22 @@ class BulkLinkController extends Controller
                     $done += count($link->tags()->syncWithoutDetaching([(int) $data['tag_id']])['attached']);
                     break;
                 case 'activate':
-                case 'deactivate':
-                    $status = $data['action'] === 'activate' ? Link::STATUS_ACTIVE : Link::STATUS_INACTIVE;
-                    if ($link->status === $status) {
+                    if ($link->status === Link::STATUS_ACTIVE) {
                         break;
                     }
-                    if ($status === Link::STATUS_ACTIVE && AbuseFlag::locks('link', $link->id)) {
+                    if (AbuseFlag::locks('link', $link->id)) {
                         $locked++;
                         break;
                     }
-                    $link->status = $status;
-                    $link->save();
-                    $done++;
+                    // Under the lock of the account, so two requests cannot both take the last place under the cap.
+                    $on = $this->quotas->activateWithinLimits($user->id, fn (int $room) => $room > 0 && $link->update(['status' => Link::STATUS_ACTIVE]));
+                    $on ? $done++ : $overLimit++;
+                    break;
+                case 'deactivate':
+                    if ($link->status !== Link::STATUS_INACTIVE) {
+                        $link->update(['status' => Link::STATUS_INACTIVE]);
+                        $done++;
+                    }
                     break;
             }
             $this->links->forgetCache($link);
@@ -67,9 +73,11 @@ class BulkLinkController extends Controller
         return response()->json([
             'updated' => $done,
             'locked' => $locked,
-            'message' => $locked > 0
-                ? trans_choice('{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.', $locked, ['count' => $locked])
-                : '',
+            'over_limit' => $overLimit,
+            'message' => implode(' ', array_filter([
+                $locked > 0 ? trans_choice('{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.', $locked, ['count' => $locked]) : null,
+                $overLimit > 0 ? $this->quotas->activeMessage() : null,
+            ])),
         ]);
     }
 }
