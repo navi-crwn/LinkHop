@@ -50,12 +50,13 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 | build their URLs from PUBLIC_URL; everything else from APP_URL.
 */
 
-// Images and health checks need no session: no cookie on an answer that caches may share, and no row per request.
+// Images, the sitemap, health checks and the plain redirect of /l need no session: no cookie on an answer that caches
+// may share, and no row per request.
 $sessionless = [StartSession::class, ShareErrorsFromSession::class, ValidateCsrfToken::class, AutoLogout::class, CheckSuspended::class, NoStoreWhenSignedIn::class];
 
 Route::middleware('ip.ban')->group(function () use ($sessionless) {
     Route::get('/changelog', ChangelogController::class)->middleware('hop.recheck')->name('changelog');
-    Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+    Route::get('/sitemap.xml', [SitemapController::class, 'index'])->withoutMiddleware($sessionless)->name('sitemap');
     // Brand images, all from resources/brand (BrandAssetController). route() links carry a version ({v},
     // see AppServiceProvider) that changes with the files; the plain paths stay for emails and old pages.
     $brandFile = '[a-z0-9-]+\.(png|svg|ico)';
@@ -201,10 +202,10 @@ if (env('E2E_HOOKS') === true && ! app()->isProduction()) {
 // Root redirect fallback for hel.ink/l/ and /l when routed here (U-05).
 Route::match(['GET', 'HEAD'], '/l', function (Request $request) {
     return redirect()->away(rtrim((string) config('app.url'), '/').'/'.($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301);
-});
+})->withoutMiddleware($sessionless);
 Route::match(['GET', 'HEAD'], '/l/', function (Request $request) {
     return redirect()->away(rtrim((string) config('app.url'), '/').'/'.($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301);
-});
+})->withoutMiddleware($sessionless);
 // Health check for the watchdog: a plain answer (the framework's default /up page loads a CDN script and font).
 Route::get('/up', fn () => response('ok', 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store']))->withoutMiddleware($sessionless);
 
