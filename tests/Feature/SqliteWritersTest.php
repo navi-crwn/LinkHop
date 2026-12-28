@@ -66,7 +66,7 @@ test('a transaction asks for its turn at the start, and reading never waits', fu
 test('a file that is in use just now is changed to the new mode later, and nobody gets an error', function () {
     DB::purge('two');
     DB::connection('one')->statement('pragma journal_mode = DELETE');
-    DB::connection('one')->getPdo()->exec('BEGIN EXCLUSIVE');
+    DB::connection('one')->getPdo()->exec('BEGIN IMMEDIATE');
     expect(DB::connection('two')->getPdo())->toBeInstanceOf(PDO::class);
     DB::connection('one')->getPdo()->exec('COMMIT');
     DB::purge('one');
