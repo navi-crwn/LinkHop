@@ -30,7 +30,9 @@ class LinkLimits
             return __('The fallback address cannot be another short link: it could send visitors in a circle.');
         }
 
-        return app(LinkSafety::class)->rejectionReason($url);
+        $reason = app(LinkSafety::class)->rejectionReason($url);
+
+        return $reason === null ? null : __($reason);
     }
 
     /** True for an address on this site's short-link path, in any case. */
