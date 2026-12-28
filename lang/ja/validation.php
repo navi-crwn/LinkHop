@@ -1,0 +1,75 @@
+<?php
+
+// The Laravel messages under a form field. This file is the same in HEL.ink, LinkHop and BioHop: keep the three equal.
+// The names of this app's own fields, and the messages written for one field, are in form-fields.php.
+$form = require __DIR__.'/form-fields.php';
+
+return [
+    'accepted' => '「:attribute」にチェックを入れてください。',
+    'after' => '「:attribute」は :date より後にしてください。',
+    'alpha' => '「:attribute」に使えるのは英字だけです。',
+    'array' => '「:attribute」を読み取れませんでした。ページを再読み込みして、もう一度お試しください。',
+    'boolean' => '「:attribute」は「はい」か「いいえ」を選んでください。',
+    'confirmed' => '「:attribute」の確認の入力が一致しません。もう一度入力してください。',
+    'current_password' => 'パスワードが違います。',
+    'date' => '「:attribute」に正しい日付を入力してください。',
+    'date_format' => '「:attribute」は :format の形式で入力してください。',
+    'distinct' => '「:attribute」が重複しています。片方を削除してください。',
+    'email' => 'メールアドレスは name@example.com のような形で入力してください。',
+    'exists' => '「:attribute」を一覧から選んでください。',
+    'extensions' => '「:attribute」には :values 形式のファイルを使ってください。',
+    'file' => '「:attribute」のファイルを選んでください。',
+    'gt' => [
+        'array' => '「:attribute」は :value 件より多くしてください。',
+        'file' => '「:attribute」のファイルは :value KB より大きくしてください。',
+        'numeric' => '「:attribute」は :value より大きくしてください。',
+        'string' => '「:attribute」は :value 文字より長くしてください。',
+    ],
+    'image' => '「:attribute」には JPG、PNG、WebP などの画像を選んでください。',
+    'in' => '「:attribute」を一覧から選んでください。',
+    'integer' => '「:attribute」は整数で入力してください。',
+    'json' => '「:attribute」を読み取れませんでした。ページを再読み込みして、もう一度お試しください。',
+    'lowercase' => '「:attribute」は小文字だけで入力してください。',
+    'max' => [
+        'array' => '「:attribute」は :max 件までです。',
+        'file' => '「:attribute」のファイルが大きすぎます。:max KB までのファイルを選んでください。',
+        'numeric' => '「:attribute」は :max 以下にしてください。',
+        'string' => '「:attribute」が長すぎます。:max 文字以内で入力してください。',
+    ],
+    'mimes' => '「:attribute」には :values 形式のファイルを使ってください。',
+    'mimetypes' => 'この形式のファイルは「:attribute」に使えません。別のファイルを選んでください。',
+    'min' => [
+        'array' => '「:attribute」は :min 件以上必要です。',
+        'file' => '「:attribute」のファイルが小さすぎます。:min KB 以上のファイルを選んでください。',
+        'numeric' => '「:attribute」は :min 以上にしてください。',
+        'string' => '「:attribute」が短すぎます。:min 文字以上で入力してください。',
+    ],
+    'not_in' => '「:attribute」を一覧から選んでください。',
+    'numeric' => '「:attribute」は数字で入力してください。',
+    'password' => [
+        'letters' => '「:attribute」には英字を 1 文字以上入れてください。',
+        'mixed' => '「:attribute」には大文字と小文字の両方を入れてください。',
+        'numbers' => '「:attribute」には数字を 1 文字以上入れてください。',
+        'symbols' => '「:attribute」には記号を 1 文字以上入れてください。',
+        'uncompromised' => 'この「:attribute」は過去に流出したことがあります。別のものを使ってください。',
+    ],
+    'prohibited' => '「:attribute」はここでは指定できません。',
+    'regex' => '「:attribute」の形式が正しくありません。入力内容を確認してください。',
+    'required' => '「:attribute」を入力してください。',
+    'required_if' => '「:attribute」を入力してください。',
+    'required_with' => '「:attribute」を入力してください。',
+    'size' => [
+        'array' => '「:attribute」はちょうど :size 件にしてください。',
+        'file' => '「:attribute」のファイルはちょうど :size KB にしてください。',
+        'numeric' => '「:attribute」は :size にしてください。',
+        'string' => '「:attribute」はちょうど :size 文字で入力してください。',
+    ],
+    'string' => '「:attribute」には文字を入力してください。',
+    'timezone' => '「:attribute」を一覧から選んでください。',
+    'unique' => 'この「:attribute」はすでに使われています。別のものをお試しください。',
+    'uploaded' => '「:attribute」のファイルが届きませんでした。大きすぎる可能性があります。小さいファイルでお試しください。',
+    'url' => '「:attribute」は https://example.com のような形で入力してください。',
+
+    'attributes' => $form['names'],
+    'custom' => $form['messages'],
+];

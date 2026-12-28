@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Folders, tags and notes.** An account can have 200 folders and 500 tags, and a link can have 200 notes. If you already have more, you keep all of them and only cannot add another. On your own server the numbers are LIMIT_USER_FOLDERS, LIMIT_USER_TAGS and LIMIT_LINK_COMMENTS in .env.
 - **QR code of a link, logo.** "Change colours" on a link's page has a "Remove the logo" box when the code has a logo. Until now a logo only went away by accident, when you saved the edit form.
 - **Your data at the hub.** The LinkHop part of the export now holds everything you set on a link: schedule, click limit, fallback address, routing rules, split test, app links, WhatsApp numbers, social preview, content warning, QR colours and comments, and also your webhooks. Link passwords and webhook secrets stay out.
+- **Forms, every language.** The message under a field you still have to fix is now in your language and calls the field what the page calls it, for example "Destination" instead of "target url". This covers links, folders, tags, webhooks, imports and reports. These messages were in English in all nine languages. The page numbers under long lists are translated too.
+- **A file that is too large.** An import with a file larger than the server takes now opens a page in your language that says nothing was sent and what to do. Before, it was a bare English error page.
 
 ### Changed
 
@@ -26,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **API limits.** The limit now belongs to your account and is higher: 60 requests a minute and 600 an hour, of which 30 a minute and 300 an hour may create or delete links. All your tokens share it. Before, each token had 100 requests an hour, and a script found out only when it was refused.
 - **API answers.** Every answer to a valid token says how much is left (RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset). A refusal for too many requests says how many seconds to wait. When a field is wrong, the first reason is now also in message, so BioHop and ShareX can show it.
 - **API, title.** POST /api/shorten takes a title and stores it like the link form does. It used to be ignored, so short links made from BioHop had no title.
+- **API, error texts.** Error texts stay in English, but some name the field in plain words: "The expiry date has to be in the future." used to say "The expires at field must be a date after now." The keys in the answer (expires_at, target_url and so on) are the same, so read those in your scripts, not the text.
 - **ShareX.** The config you download now shows the reason when a link could not be made. Download it again to get this.
 - **Deleted and renamed links.** For 90 days nobody else can take the name of a link you deleted or renamed, so visitors with the old address are not sent somewhere else. You can use the name again at once. The names of a deleted account are held too, without keeping whose they were.
 - **Automatic suspension.** When the abuse scan suspends an account, it now asks HOP ID to do it, so the other HOP apps know and API tokens stop as well. If HOP ID cannot be reached, the account is suspended here first and HOP ID is asked again later. Accounts with a role, such as moderators, are never suspended automatically.
@@ -45,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **Imperium, details of a bio page.** Opening them ended in a server error on a server with MariaDB or MySQL. They now load, with the blocks in the order of the page.
+- **Imperium, blocking an address.** An end date that is not a date, is over already or lies after 2037 is refused with a message. The first and the last ended in a server error, and a date in the past made a block that did nothing.
 - **Start and end dates.** A date after 2037 or before 2000 is refused with a message, in the form, the API and the CSV import. It used to end in a server error.
 - **Feature page.** Abuse protection no longer lists proxy and VPN checks. They are a number in your statistics, never blocked anybody and are off unless the server's owner turns them on.
 - **Short links without an account.** The limit per connection was asked once in 10 minutes, and on a server that keeps its cache in the database it never counted at all. It now counts every link a guest makes.
@@ -68,6 +72,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Sidebar and top bar.** "Library" in Indonesian, and "New folder", "New tag", "New bio" and the menu and theme buttons in every language, are translated.
 - **Folders and tags with the same name.** If you still have two from before names had to be different, you can save either one without changing its name. The API and the CSV import now put links in the same one, the oldest.
 - **CSV import, default folder.** Links without a folder went to no folder when another folder had the same name as your default one.
+- **Create and edit a link.** A refused address or slug says why in your language, also for the fallback address. "This slug is reserved" and the safety messages were in English there.
 - **Edit link, old link loops.** A link that points at another short link could no longer be saved unless you changed its destination. Its other fields can be edited again.
 - **API, folder.** A folder name over 255 characters is refused with a message. It used to end in a server error.
 - **Home page, API example.** The example used a field name the API does not know. It works now when you copy it.

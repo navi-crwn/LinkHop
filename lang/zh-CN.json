@@ -1785,5 +1785,15 @@
     "Visitors see a warning first. You can choose a stronger warning, not a weaker one.": "访客会先看到警告。你可以改为更严格的警告，但不能降低。",
     "Is this a mistake? Ask for a review and name the link: :slug": "认为这是误判？请申请复核并注明链接：:slug",
     "Ask for a review": "申请复核",
-    "Choose a date between 2000 and the end of 2037.": "请选择 2000 年至 2037 年底之间的日期。"
+    "Choose a date between 2000 and the end of 2037.": "请选择 2000 年至 2037 年底之间的日期。",
+    "Showing": "显示第",
+    "to": "至",
+    "of": "条，共",
+    "results": "条",
+    "Pagination Navigation": "分页导航",
+    "Go to page :page": "前往第 :page 页",
+    "(and :count more error)": "（还有 :count 个错误）",
+    "(and :count more errors)": "（还有 :count 个错误）",
+    "This file is too large": "文件太大",
+    "Nothing was sent. Go back and choose a smaller file.": "内容没有发送。请返回并选择小一点的文件。"
 }

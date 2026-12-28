@@ -1785,5 +1785,15 @@
     "Visitors see a warning first. You can choose a stronger warning, not a weaker one.": "Os visitantes veem um aviso primeiro. Você pode escolher um mais rígido, não um mais brando.",
     "Is this a mistake? Ask for a review and name the link: :slug": "É um engano? Peça uma revisão e informe o link: :slug",
     "Ask for a review": "Pedir uma revisão",
-    "Choose a date between 2000 and the end of 2037.": "Escolha uma data entre 2000 e o fim de 2037."
+    "Choose a date between 2000 and the end of 2037.": "Escolha uma data entre 2000 e o fim de 2037.",
+    "Showing": "Mostrando",
+    "to": "a",
+    "of": "de",
+    "results": "resultados",
+    "Pagination Navigation": "Navegação entre páginas",
+    "Go to page :page": "Ir para a página :page",
+    "(and :count more error)": "(e mais :count erro)",
+    "(and :count more errors)": "(e mais :count erros)",
+    "This file is too large": "Este arquivo é grande demais",
+    "Nothing was sent. Go back and choose a smaller file.": "Nada foi enviado. Volte e escolha um arquivo menor."
 }
