@@ -6,6 +6,7 @@ use App\Helpers\SocialUrlHelper;
 use App\Models\AbuseFlag;
 use App\Models\Link;
 use App\Models\User;
+use App\Services\GuestLinkPolicy;
 use App\Services\LinkHopSafety;
 use App\Services\LinkService;
 use App\Services\NotificationService;
@@ -21,6 +22,7 @@ class AbuseScan extends Command
     protected $signature = 'abuse:scan
         {--since=2h : Only items created/updated within this window (e.g. 30m, 2h, 7d)}
         {--full : Scan everything, ignoring --since}
+        {--link= : Scan only the link with this id, now, whatever its age (an admin asked for it)}
         {--remote : Query Safe Browsing / URLhaus (default on for windowed scans, off for --full)}
         {--purge : Delete items disabled for abuse longer than abuse.purge_after_days (never CSAM)}
         {--dry-run : Report only, change nothing}';
@@ -60,6 +62,9 @@ class AbuseScan extends Command
             $this->safety->withDomainAge($this->remote);
         }
         $protected = $this->protectedUserIds();
+        if ($this->option('link') !== null) {
+            return $this->scanOne((int) $this->option('link'), $protected);
+        }
 
         $this->scanLinks($since, $protected);
         if (bio_enabled()) {
@@ -97,6 +102,34 @@ class AbuseScan extends Command
     }
 
     /**
+     * One link, asked for by an admin ("Scan again"). Only the link is judged: the account is left alone and the time
+     * of the scheduled scan is not touched, so a scheduler that stopped stays visible.
+     */
+    private function scanOne(int $id, array $protected): int
+    {
+        $link = Link::find($id);
+        if (! $link || ($link->user_id && in_array($link->user_id, $protected, true))) {
+            $this->error($link ? 'Links of the owner are not scanned.' : 'No such link.');
+
+            return self::FAILURE;
+        }
+        // A link that is off is not judged: it could only be switched off once more.
+        if ($link->status !== Link::STATUS_ACTIVE) {
+            $this->error('The link is switched off.');
+
+            return self::FAILURE;
+        }
+        $this->scanLink($link);
+        if (! $this->dryRun) {
+            // a check is no change of the link, so updated_at stays
+            Link::whereKey($id)->toBase()->update(['last_safety_scan_at' => now()]);
+        }
+        $this->table(array_keys($this->stats), [array_values($this->stats)]);
+
+        return self::SUCCESS;
+    }
+
+    /**
      * Guest links first (they are the ones behind a warning page, and the ones a kit makes by the hundred), then the
      * accounts' links. A guest link that was pending is cleared (safe) when the scan finds nothing, or marked flagged
      * when it is disabled; the warning page follows safety_status.
@@ -114,19 +147,25 @@ class AbuseScan extends Command
         foreach ($passes as $owners) {
             $owners(Link::query()->where('status', Link::STATUS_ACTIVE))->chunkById(500, function ($links) {
                 foreach ($links as $link) {
-                    $text = implode(' ', array_filter([$link->slug, $link->custom_title, $link->custom_description]));
-                    $result = $this->safety->assess($link->target_url, $text, $this->remote);
-                    $summary = '/'.$link->slug.' -> '.($this->safety->host($link->target_url) ?? '?');
-                    $disabled = $this->judge('link', $link->id, $link->user_id, $result, $summary, function () use ($link) {
-                        $link->forceFill(['status' => Link::STATUS_INACTIVE, 'safety_status' => $link->safety_status ? Link::SAFETY_FLAGGED : null])->save();
-                        $this->links->forgetCache($link);
-                    });
-                    if (! $disabled && $link->isPendingSafety() && ! $this->dryRun) {
-                        $link->forceFill(['safety_status' => Link::SAFETY_SAFE, 'last_safety_scan_at' => now()])->save();
-                        $this->links->forgetCache($link);
-                    }
+                    $this->scanLink($link);
                 }
             });
+        }
+    }
+
+    private function scanLink(Link $link): void
+    {
+        $text = implode(' ', array_filter([$link->slug, $link->custom_title, $link->custom_description]));
+        $result = $this->safety->assess($link->target_url, $text, $this->remote);
+        $summary = '/'.$link->slug.' -> '.($this->safety->host($link->target_url) ?? '?');
+        $disabled = $this->judge('link', $link->id, $link->user_id, $result, $summary, function () use ($link) {
+            $link->forceFill(['status' => Link::STATUS_INACTIVE, 'safety_status' => $link->safety_status ? Link::SAFETY_FLAGGED : null])->save();
+            $this->links->forgetCache($link);
+        });
+        // A link held after a burst waits for a person: a scan that finds nothing does not let it go.
+        if (! $disabled && $link->isPendingSafety() && ! $this->dryRun && ! GuestLinkPolicy::isHeld($link)) {
+            $link->forceFill(['safety_status' => Link::SAFETY_SAFE, 'last_safety_scan_at' => now()])->save();
+            $this->links->forgetCache($link);
         }
     }
 
