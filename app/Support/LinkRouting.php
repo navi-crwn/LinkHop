@@ -149,7 +149,7 @@ class LinkRouting
         return app(LinkSafety::class)->rejectionReason($url);
     }
 
-    /** A destination as people type it: trimmed, https:// added when there is no scheme. */
+    /** A destination as people type it: trimmed, https:// added when there is no scheme, written the way it is sent. */
     public static function address(mixed $url): string
     {
         $url = is_scalar($url) ? trim((string) $url) : '';
@@ -157,7 +157,22 @@ class LinkRouting
         // Only a bare address gets https://; anything that already names a scheme (ftp:, javascript:) is left for the checks to refuse.
         $hasScheme = preg_match('#^[a-z][a-z0-9+.\-]*:#i', $url) && ! preg_match('#^[^/:]+:\d+(/|$)#', $url);
 
-        return $url !== '' && ! $hasScheme ? 'https://'.$url : $url;
+        return self::written($url !== '' && ! $hasScheme ? 'https://'.$url : $url);
+    }
+
+    /**
+     * The same web address the way a browser sends it: https://münchen.de/ä is https://xn--mnchen-3ya.de/%C3%A4. The checks
+     * for a complete address and the lists of blocked domains know only that form. Anything else comes back as it is.
+     */
+    public static function written(string $url): string
+    {
+        if (! preg_match('/[^\x00-\x7f]/', $url) || ! mb_check_encoding($url, 'UTF-8')
+            || ! preg_match('~^(https?://(?:[^/?#@]*@)?)([^/?#:@]+)(.*)$~isu', $url, $m)) {
+            return $url;
+        }
+        $host = preg_match('/[^\x00-\x7f]/', $m[2]) ? idn_to_ascii($m[2], IDNA_NONTRANSITIONAL_TO_ASCII, INTL_IDNA_VARIANT_UTS46) : $m[2];
+
+        return $host === false ? $url : preg_replace_callback('/[^\x00-\x7f]+/', fn ($text) => rawurlencode($text[0]), $m[1].$host.$m[3]);
     }
 
     /**

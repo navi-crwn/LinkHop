@@ -170,6 +170,9 @@ class ShortenController extends Controller
             // Add https:// if missing, before the rule below asks for a complete address.
             $request->merge(['url' => LinkRouting::address($request->input('url'))]);
         }
+        if (is_string($request->input('fallback_url'))) {
+            $request->merge(['fallback_url' => LinkRouting::written($request->input('fallback_url'))]);
+        }
         $minSlugLength = config('shortener.min_custom_slug_length', 3);
         $validator = Validator::make($request->all(), [
             'url' => 'required|url|max:2048',
