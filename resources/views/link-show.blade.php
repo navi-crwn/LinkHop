@@ -139,11 +139,11 @@
         <div class="grid gap-3">
             <section class="glass-card">
                 <h2 class="section-title">{{ __('Top locations') }}</h2>
-                <x-analytics.rank-list class="mt-3" :limit="4" :items="$countries->map(fn ($c) => ['label' => country_name($c->country), 'value' => (int) $c->total, 'flag' => $c->country])" />
+                <x-analytics.rank-list class="mt-3" :total="$insights['total']" :limit="4" :items="$countries->map(fn ($c) => ['label' => country_name($c->country), 'value' => (int) $c->total, 'flag' => $c->country])" />
             </section>
             <section class="glass-card">
                 <h2 class="section-title">{{ __('Devices') }}</h2>
-                <x-analytics.rank-list class="mt-3" :limit="4" color="bg-sky-500/70" :items="collect($devices)->map(fn ($count, $device) => ['label' => click_label($device), 'value' => (int) $count])->values()" />
+                <x-analytics.rank-list class="mt-3" :total="$insights['total']" :limit="4" color="bg-sky-500/70" :items="collect($devices)->map(fn ($count, $device) => ['label' => click_label($device), 'value' => (int) $count])->values()" />
             </section>
             @php
                 $src = $insights['sources'];
@@ -151,12 +151,12 @@
             @endphp
             <section class="glass-card">
                 <h2 class="section-title">{{ __('QR scans vs direct clicks') }}</h2>
-                <x-analytics.rank-list class="mt-3" color="bg-teal-500/70" :items="collect($sourceRows)->map(fn ($count, $label) => ['label' => $label, 'value' => (int) $count])->values()" :empty="__('No clicks in this range.')" />
+                <x-analytics.rank-list class="mt-3" :total="$insights['total']" color="bg-teal-500/70" :items="collect($sourceRows)->map(fn ($count, $label) => ['label' => $label, 'value' => (int) $count])->values()" :empty="__('No clicks in this range.')" />
             </section>
             @if ($insights['in_app_total'] > 0)
                 <section class="glass-card">
                     <h2 class="section-title">{{ __('In-app browsers') }}</h2>
-                    <x-analytics.rank-list class="mt-3" :limit="4" color="bg-fuchsia-500/70" :items="collect($insights['in_app'])->map(fn ($count, $label) => ['label' => $label, 'value' => (int) $count])->values()" />
+                    <x-analytics.rank-list class="mt-3" :total="$insights['total']" :limit="4" color="bg-fuchsia-500/70" :items="collect($insights['in_app'])->map(fn ($count, $label) => ['label' => $label, 'value' => (int) $count])->values()" />
                 </section>
             @endif
         </div>

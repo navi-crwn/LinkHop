@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **API docs.** The public page and the one in the dashboard now list every field you can send, and how to list, read and delete links. The example answer has the address form that links have today.
 - **Indonesian privacy page.** It says "kamu" like the rest of LinkHop.
 - **Faster links with rules.** Links with a click limit, routing rules, app links or WhatsApp numbers open about ten times faster. The list of browsers and devices was read again for every visit.
+- **Faster statistics.** Analytics and the page of a link go over the clicks about half as often: with 100,000 clicks a week of analytics takes 0.6 instead of 3 seconds.
 
 ### Security
 
@@ -108,6 +109,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Click times.** A click gets the time of the visit. When the background worker was behind or had stopped, clicks got the time at which it caught up, so charts, days and visitor counts were off.
 - **Click limits and link checks.** A HEAD request, which chat apps and monitors send to look where a link goes, no longer counts as a click, uses up a click limit or takes the turn of a WhatsApp number.
 - **Very long addresses under /l/.** A name with more than about 235 letters shows the "Link not found" page. It ended in a server error and an alert to the admin.
+- **Analytics: numbers that add up.** For a range of two or three days the chart had one point per hour of the day, so the same hour of another day replaced it and most clicks were missing. Every hour and day has its own point now, also those without clicks.
+- **Analytics: browsers and systems.** The lists count every click of the period. They were made from the first 1,000 clicks only, without saying so.
+- **Analytics: percentages.** A percentage is the share of all clicks in the period. It was the share of the five or ten rows in the list, so a link with a third of the clicks could show 87%. Domains and destinations are counted from all clicks as well.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 

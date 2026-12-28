@@ -3,12 +3,6 @@
     @php
         $topCountryCode = $countries->keys()->first();
         $topDevice = collect($devices)->sortDesc()->keys()->first();
-        $domainBreakdown = [];
-        foreach ($referers as $ref => $total) {
-            $host = $ref === '(direct)' ? '(direct)' : parse_url($ref, PHP_URL_HOST);
-            $domainBreakdown[$host ?: $ref] = ($domainBreakdown[$host ?: $ref] ?? 0) + $total;
-        }
-        arsort($domainBreakdown);
         $rows = fn ($data, $flagKey = null) => collect($data)->map(fn ($v, $k) => ['label' => click_label($k), 'value' => (int) $v])->values();
         $tabBtn = 'tab';
         $tabOn = 'bg-slate-900/5 text-ink dark:bg-white/10';
@@ -247,13 +241,13 @@
                     </div>
                     <div class="min-w-0 order-1 lg:order-2 lg:col-span-2">
                         <div x-show="sub === 'countries'">
-                            <x-analytics.rank-list :limit="5" :items="collect($countries)->take(50)->map(fn ($v, $k) => ['label' => country_name($k), 'value' => (int) $v, 'flag' => $k])" :empty="__('No location data yet.')" />
+                            <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="collect($countries)->take(50)->map(fn ($v, $k) => ['label' => country_name($k), 'value' => (int) $v, 'flag' => $k])" :empty="__('No location data yet.')" />
                         </div>
                         <div x-show="sub === 'cities'" x-cloak>
-                            <x-analytics.rank-list :limit="5" :items="collect($cities)->take(50)->map(fn ($c) => ['label' => $c['city'], 'sub' => country_name($c['country']), 'value' => (int) $c['total'], 'flag' => $c['country']])" :empty="__('No city data yet.')" />
+                            <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="collect($cities)->take(50)->map(fn ($c) => ['label' => $c['city'], 'sub' => country_name($c['country']), 'value' => (int) $c['total'], 'flag' => $c['country']])" :empty="__('No city data yet.')" />
                         </div>
                         <div x-show="sub === 'regions'" x-cloak>
-                            <x-analytics.rank-list :limit="5" :items="collect($regions)->take(50)->map(fn ($r) => ['label' => $r['region'], 'sub' => country_name($r['country']), 'value' => (int) $r['total'], 'flag' => $r['country']])" :empty="__('No region data yet.')" />
+                            <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="collect($regions)->take(50)->map(fn ($r) => ['label' => $r['region'], 'sub' => country_name($r['country']), 'value' => (int) $r['total'], 'flag' => $r['country']])" :empty="__('No region data yet.')" />
                         </div>
                     </div>
                 </div>
@@ -269,10 +263,10 @@
                             <button type="button" @click="sub = 'urls'" :aria-pressed="(sub === 'urls').toString()" data-ctl="tab" class="subtab" :class="sub === 'urls' ? '{{ $subOn }}' : '{{ $subOff }}'">{{ __('URLs') }}</button>
                         </div>
                         <div x-show="sub === 'domains'">
-                            <x-analytics.rank-list :limit="5" :items="$rows($domainBreakdown)" color="bg-sky-500/70" :empty="__('No referrers yet.')" />
+                            <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($domains)" color="bg-sky-500/70" :empty="__('No referrers yet.')" />
                         </div>
                         <div x-show="sub === 'urls'" x-cloak>
-                            <x-analytics.rank-list :limit="5" :items="$rows($referers)" color="bg-sky-500/70" :empty="__('No referrers yet.')" />
+                            <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($referers)" color="bg-sky-500/70" :empty="__('No referrers yet.')" />
                         </div>
                     </div>
                     <div class="min-w-0">
@@ -282,7 +276,7 @@
                             $src = $insights['sources'];
                             $sourceRows = array_sum($src) === 0 ? [] : [__('Direct clicks') => $src['direct'], __('QR scans') => $src['qr']] + ($src['other'] > 0 ? [__('NFC taps') => $src['other']] : []);
                         @endphp
-                        <x-analytics.rank-list :limit="5" :items="$rows($sourceRows)" color="bg-teal-500/70" :empty="__('No clicks in this range.')" />
+                        <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($sourceRows)" color="bg-teal-500/70" :empty="__('No clicks in this range.')" />
                     </div>
                 </div>
             </div>
@@ -294,12 +288,12 @@
                         <button type="button" @click="sub = '{{ $key }}'" :aria-pressed="(sub === '{{ $key }}').toString()" data-ctl="tab" class="subtab" :class="sub === '{{ $key }}' ? '{{ $subOn }}' : '{{ $subOff }}'">{{ $label }}</button>
                     @endforeach
                 </div>
-                <div x-show="sub === 'devices'"><x-analytics.rank-list :limit="5" :items="$rows($devices)" color="bg-emerald-500/70" :empty="__('No device data.')" /></div>
-                <div x-show="sub === 'browsers'" x-cloak><x-analytics.rank-list :limit="5" :items="$rows($browserStats)" color="bg-violet-500/70" :empty="__('No browser data.')" /></div>
-                <div x-show="sub === 'os'" x-cloak><x-analytics.rank-list :limit="5" :items="$rows($osStats)" color="bg-amber-500/70" :empty="__('No OS data.')" /></div>
+                <div x-show="sub === 'devices'"><x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($devices)" color="bg-emerald-500/70" :empty="__('No device data.')" /></div>
+                <div x-show="sub === 'browsers'" x-cloak><x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($browserStats)" color="bg-violet-500/70" :empty="__('No browser data.')" /></div>
+                <div x-show="sub === 'os'" x-cloak><x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($osStats)" color="bg-amber-500/70" :empty="__('No OS data.')" /></div>
                 <div x-show="sub === 'inapp'" x-cloak>
                     <p class="mb-2 text-xs text-muted">{{ __('Visits opened inside another app, such as Instagram or WeChat: :count of :total.', ['count' => number_format($insights['in_app_total']), 'total' => number_format($totalClicks)]) }}</p>
-                    <x-analytics.rank-list :limit="5" :items="$rows($insights['in_app'])" color="bg-fuchsia-500/70" :empty="__('No in-app browser visits.')" />
+                    <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($insights['in_app'])" color="bg-fuchsia-500/70" :empty="__('No in-app browser visits.')" />
                 </div>
             </div>
 
@@ -311,14 +305,14 @@
                     @endforeach
                 </div>
                 <div x-show="sub === 'links'">
-                    <x-analytics.rank-list :limit="5" :items="collect($topLinks)->filter(fn ($r) => $r->link)->map(fn ($r) => ['label' => '/'.$r->link->slug, 'sub' => $r->link->target_url, 'value' => (int) $r->total, 'href' => route('links.show', $r->link)])" :empty="__('No clicks in this range.')" />
+                    <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="collect($topLinks)->filter(fn ($r) => $r->link)->map(fn ($r) => ['label' => '/'.$r->link->slug, 'sub' => $r->link->target_url, 'value' => (int) $r->total, 'href' => route('links.show', $r->link)])" :empty="__('No clicks in this range.')" />
                 </div>
                 <div x-show="sub === 'dest'" x-cloak>
-                    <x-analytics.rank-list :limit="5" :items="$rows($topDestinations)" :empty="__('No destination data.')" />
+                    <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($topDestinations)" :empty="__('No destination data.')" />
                 </div>
                 <div x-show="sub === 'ended'" x-cloak>
                     <p class="mb-2 text-xs text-muted">{{ __('Expired or disabled links that still got clicks in this range.') }}</p>
-                    <x-analytics.rank-list :limit="5" :items="collect($endedLinks)->filter(fn ($r) => $r->link)->map(fn ($r) => ['label' => '/'.$r->link->slug, 'sub' => $r->link->target_url, 'value' => (int) $r->total, 'href' => route('links.show', $r->link)])" color="bg-slate-400/60" :empty="__('No clicks on expired links.')" />
+                    <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="collect($endedLinks)->filter(fn ($r) => $r->link)->map(fn ($r) => ['label' => '/'.$r->link->slug, 'sub' => $r->link->target_url, 'value' => (int) $r->total, 'href' => route('links.show', $r->link)])" color="bg-slate-400/60" :empty="__('No clicks on expired links.')" />
                 </div>
             </div>
 
@@ -345,11 +339,11 @@
             <div x-show="tab === 'networks'" x-cloak>
                 <div class="mb-3 flex items-center justify-between gap-2">
                     <h3 class="section-title">{{ __('Internet providers') }}</h3>
-                    @if (($proxyStats['total'] ?? 0) > 0)
-                        <span class="chip-amber" title="{{ __('Clicks from VPN / proxy / hosting networks') }}">{{ __(':count via proxy/VPN', ['count' => number_format($proxyStats['total'])]) }}</span>
+                    @if ($insights['proxy'] > 0)
+                        <span class="chip-amber" title="{{ __('Clicks from VPN / proxy / hosting networks') }}">{{ __(':count via proxy/VPN', ['count' => number_format($insights['proxy'])]) }}</span>
                     @endif
                 </div>
-                <x-analytics.rank-list :limit="5" :items="collect($isps)->take(20)->map(fn ($i) => ['label' => ((object) $i)->isp, 'value' => (int) ((object) $i)->total])" color="bg-rose-500/60" :empty="__('No network data.')" />
+                <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="collect($isps)->take(20)->map(fn ($i) => ['label' => $i->isp, 'value' => (int) $i->total])" color="bg-rose-500/60" :empty="__('No network data.')" />
             </div>
         </section>
 
@@ -366,7 +360,7 @@
                         @forelse ($recentIps as $hit)
                             <tr>
                                 <td class="text-ink"><span class="inline-flex items-center gap-2 [&_img]:rounded-xs">{!! country_flag($hit->country) !!} {{ country_name($hit->country) }}</span></td>
-                                <td class="text-right text-xs text-muted">{{ \Carbon\Carbon::parse($hit->created_at)->diffForHumans() }}</td>
+                                <td class="text-right text-xs text-muted">{{ \Carbon\Carbon::parse($hit->clicked_at)->diffForHumans() }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="2" class="text-center text-sm text-muted">{{ __('No visitors for this filter.') }}</td></tr>
@@ -393,8 +387,8 @@
         <script nonce="{{ Vite::cspNonce() }}">
             (function () {
                 const dark = () => document.documentElement.classList.contains('dark');
-                const labels = @json(array_values($timeline->keys()->toArray()));
-                const dataset = @json(array_values($timeline->values()->toArray()));
+                const labels = @json($timeline->pluck('label'));
+                const dataset = @json($timeline->pluck('total'));
                 const clicksWord = @js(__('clicks'));
                 const ctx = document.getElementById('analyticsChart');
                 const grad = ctx.getContext('2d').createLinearGradient(0, 0, 0, 260);
