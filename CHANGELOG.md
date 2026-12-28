@@ -144,6 +144,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Counted sentences.** In several languages a sentence could say "1 link" for a number that is not one, and Russian used the wrong ending after 2 and 21. Every language now has the right form for every number.
 - **A missing database stops the scripts.** `install.sh` and `update.sh` no longer make an empty database when the hub's file is not there, for example because its disk is not connected. They stop before anything changes.
 - **After an update.** `update.sh` says so when the copy that ran before it still answers, because its queue worker has stopped. A port that another user's program holds, such as Docker, now counts as in use.
+- **Leaving an app out.** `BIOHOP_ENABLED=false` in `.env`, or the same line of another app, keeps that app out of the menu, also when the hub lists it. Older installers wrote that line for BioHop and PixelHop by themselves; `update.sh` and `install.sh` take it out once.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 

@@ -14,7 +14,7 @@ stub php 'echo "$*" >>"'"$tmp"'/php"; case "$*" in *PHP_VERSION*) echo 8.4.1 ;; 
 cp "$root/update.sh" "$root/.gitignore" "$tmp/source/"; : >"$tmp/source/artisan"
 (cd "$tmp/source" && g init -q && g add -A && g commit -qm one); g clone -q "$tmp/source" "$app"
 (cd "$tmp/source" && echo new >news && g add -A && g commit -qm two)
-printf 'APP_KEY=base64:mine\nDB_CONNECTION=sqlite\nDB_DATABASE="%s/disk/hub.sqlite"\n' "$tmp" >"$app/.env"
+printf 'APP_KEY=base64:mine\nDB_CONNECTION=sqlite\nDB_DATABASE="%s/disk/hub.sqlite"\nBIOHOP_ENABLED=false\nPIXELHOP_ENABLED=false\n' "$tmp" >"$app/.env"
 printf 'php artisan serve --host=127.0.0.1 --port=%s &\n' "$port" >"$app/start.sh"
 run() { rc=0; : >"$tmp/php"; (cd "$app" && env -i HOME="$tmp" PATH="$tmp/bin:$PATH" PHP_BIN=php bash ./update.sh --yes "$@" </dev/null) >"$tmp/log" 2>&1 || rc=$?; }
 
@@ -27,9 +27,11 @@ if command -v python3 >/dev/null; then
   (cd "$tmp" && exec python3 -m http.server "$port" --bind 127.0.0.1 >/dev/null 2>&1) & old=$!
   for _ in 1 2 3 4 5 6 7 8 9 10; do (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null && break; sleep 0.3; done
   run
+  check "shows the apps that an older installer hid" "$(grep -qx BIOHOP_ENABLED=true "$app/.env" && grep -qx PIXELHOP_ENABLED=true "$app/.env" && echo 1 || echo 0)"
   check "updates, and says that the copy from before still runs without its worker" "$([ "$rc" = 0 ] && [ -e "$app/news" ] && grep -q "still answers on port $port, and its queue worker has stopped" "$tmp/log" && echo 1 || echo 0)"
   kill "$old"; wait "$old" 2>/dev/null || true; old=''
 fi
+sed -i.bak 's/^BIOHOP_ENABLED=.*/BIOHOP_ENABLED=false/; s/^PIXELHOP_ENABLED=.*/PIXELHOP_ENABLED=false/' "$app/.env"
 run
-check "nothing runs: no such warning" "$([ "$rc" = 0 ] && grep -q migrate "$tmp/php" && ! grep -q 'still answers' "$tmp/log" && grep -q 'start it again' "$tmp/log" && echo 1 || echo 0)"
+check "nothing runs: no such warning, and BioHop left out on purpose stays out" "$([ "$rc" = 0 ] && grep -qx BIOHOP_ENABLED=false "$app/.env" && grep -q migrate "$tmp/php" && ! grep -q 'still answers' "$tmp/log" && grep -q 'start it again' "$tmp/log" && echo 1 || echo 0)"
 exit "$bad"

@@ -8,6 +8,7 @@ test('the install scripts keep what they say they keep', function (string $scrip
     expect($run->output())->not->toContain('FAIL')->and($run->successful())->toBeTrue($run->output().$run->errorOutput());
 })->with([
     'install.sh run again' => ['tests/test_install_again.sh'],
+    'update.sh' => ['tests/test_update.sh'],
     'uninstall.sh' => ['tests/test_uninstall.sh'],
 ]);
 

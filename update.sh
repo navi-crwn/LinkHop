@@ -346,6 +346,14 @@ no_made_up_keys() {
   ok "Took the made-up Turnstile keys out of .env: the guest form works, with rate limits only"
 }
 [ "$DRY" = 1 ] || no_made_up_keys
+# Older installers wrote these two for everybody, installed or not. Now an app shows up when it is installed, and "false"
+# leaves it out on purpose. Without DB_QUEUE this .env is still from an older installer.
+old_hidden_apps() {
+  [ -z "$(get_env .env DB_QUEUE)" ] && [ "$(get_env .env BIOHOP_ENABLED)" = false ] && [ "$(get_env .env PIXELHOP_ENABLED)" = false ] || return 0
+  set_env .env BIOHOP_ENABLED true; set_env .env PIXELHOP_ENABLED true
+  ok "BioHop and PixelHop are in the app menu when they are installed here (BIOHOP_ENABLED=false or PIXELHOP_ENABLED=false in .env leaves one out)"
+}
+[ "$DRY" = 1 ] || old_hidden_apps
 # The hub, LinkHop and BioHop share one jobs table. Older installs all used the queue "default", so one app's worker took
 # the jobs of another; now each app has its own.
 if [ "$DRY" = 0 ] && [ -z "$(get_env .env DB_QUEUE)" ]; then
