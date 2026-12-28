@@ -38,12 +38,14 @@ test('every counted text says the right number, in every language', function (st
     $keys = array_filter(array_keys(json_decode(file_get_contents(lang_path("$locale.json")), true)), fn (string $k) => str_contains($k, '|') && ! str_starts_with($k, 'Optional.'));
     foreach ([resource_path('views'), app_path(), base_path('packages/bio')] as $folder) {
         foreach (File::allFiles($folder) as $file) {
+            if ($file->getFilename() === 'helpers.php') {
+                continue; // where counted() itself is written, with an example in its comment
+            }
             $code = $file->getContents();
-            preg_match_all("/(?<!function )\b(?:trans_choice|counted)\(\s*'((?:[^'\\\\]|\\\\.)*)'/", $code, $m);
+            preg_match_all("/\b(?:trans_choice|counted)\(\s*'((?:[^'\\\\]|\\\\.)*)'/", $code, $m);
             $keys = [...$keys, ...array_map(stripslashes(...), $m[1])];
-            // another way of writing it would slip past this test (helpers.php defines counted() itself)
-            $calls = preg_match_all('/(?<!function )\b(?:trans_choice|counted)\(/', preg_replace('#//.*|/\*.*?\*/#', '', $code));
-            expect($file->getFilename() === 'helpers.php' ? count($m[1]) : $calls)->toBe(count($m[1]), $file->getPathname());
+            // another way of writing it would slip past this test
+            expect(preg_match_all('/\b(?:trans_choice|counted)\(/', $code))->toBe(count($m[1]), $file->getPathname());
         }
     }
     app()->setLocale($locale);
