@@ -27,12 +27,12 @@
         p span {color:#e2e8f0; overflow-wrap:anywhere;}
         label {display:block; margin:1.25rem 0 6px; font-size:13px; font-weight:500; color:#cbd5e1;}
         input[type="password"] {display:block; width:100%; height:40px; padding:0 12px; border-radius:8px; border:1px solid rgba(148,163,184,0.4); background:rgba(15,23,42,0.6); color:#f8fafc; font:inherit; font-size:14px; transition:border-color .15s ease, box-shadow .15s ease;}
-        input[type="password"]:focus-visible {outline:none; border-color:#818cf8; box-shadow:0 0 0 3px rgb(129 140 248 / 0.3);}
+        :focus-visible {outline:2px solid #a5b4fc; outline-offset:2px;}
+        input[type="password"]:focus-visible {outline-offset:-1px;}
         input[type="password"][aria-invalid="true"] {border-color:#fb7185; box-shadow:0 0 0 3px rgb(225 29 72 / 0.16);}
         button {display:inline-flex; align-items:center; justify-content:center; margin-top:1rem; width:100%; height:40px; padding:0 16px; border-radius:8px; background:#4f46e5; color:#fff; font:inherit; font-size:14px; font-weight:600; white-space:nowrap; border:1px solid transparent; cursor:pointer; transition:background-color .15s ease, box-shadow .15s ease, transform .12s ease;}
         button:hover {background:#4338ca;}
         button:active {transform:scale(.97);}
-        button:focus-visible {outline:none; box-shadow:0 0 0 3px rgb(129 140 248 / 0.45);}
         .error {color:#fda4af; margin-top:6px; font-size:13px;}
         @media (max-width: 639px) { input[type="password"] {font-size:16px;} }
         @media (pointer: coarse) { input[type="password"], button {min-height:44px;} }
@@ -42,6 +42,7 @@
     </style>
 </head>
 <body>
+    <main style="width:100%; max-width:24rem;">
     <form method="POST" action="{{ request()->fullUrl() }}" class="card">
         @csrf
         <h1>{{ __('Password required') }}</h1>
@@ -53,5 +54,6 @@
         @enderror
         <button type="submit" data-ctl-block>{{ __('Continue') }}</button>
     </form>
+    </main>
 </body>
 </html>

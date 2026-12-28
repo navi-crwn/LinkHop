@@ -75,7 +75,8 @@ if (! function_exists('bio_enabled')) {
     }
 }
 if (! function_exists('country_flag')) {
-    function country_flag(?string $countryCode): string
+    /** $alt only where the country's name does not stand next to the flag. */
+    function country_flag(?string $countryCode, string $alt = ''): string
     {
         if (! $countryCode || strlen($countryCode) !== 2) {
             return '<span class="inline-block w-5 h-4" title="'.e(__('Unknown')).'">🌍</span>';
@@ -89,7 +90,7 @@ if (! function_exists('country_flag')) {
             return '<img src="'.$url.'" 
                          width="20" 
                          height="15"
-                         alt="'.$countryName.'" 
+                         alt="'.e($alt).'"
                          title="'.$countryName.'"
                          class="inline-block rounded-sm"
                          style="border-radius: 2px;">';

@@ -86,7 +86,7 @@
                 <div class="min-w-0 space-y-3 lg:w-64">
                     <div class="mx-auto flex w-full max-w-60 items-center justify-center rounded-xl border border-slate-500/15 bg-white p-1" style="aspect-ratio: 1 / 1" aria-live="polite">
                         <div id="qc-preview" class="w-full"></div>
-                        <p id="qc-empty" class="px-3 text-center text-xs text-slate-500" hidden></p>
+                        <p id="qc-empty" class="px-3 text-center text-xs text-muted" hidden></p>
                     </div>
                     <p id="qc-error" class="text-sm text-rose-600 dark:text-rose-400" role="alert" hidden></p>
                     <div class="form-actions">

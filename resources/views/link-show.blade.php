@@ -136,7 +136,7 @@
             <h2 class="section-title">{{ __('Daily clicks') }}</h2>
             <div class="relative mt-3 h-52"><canvas id="clickChart"></canvas></div>
         </section>
-        <div class="grid gap-3">
+        <div class="grid min-w-0 grid-cols-1 gap-3">
             <section class="glass-card">
                 <h2 class="section-title">{{ __('Top locations') }}</h2>
                 <x-analytics.rank-list class="mt-3" :total="$insights['total']" :limit="4" :items="$countries->map(fn ($c) => ['label' => country_name($c->country), 'value' => (int) $c->total, 'flag' => $c->country])" />

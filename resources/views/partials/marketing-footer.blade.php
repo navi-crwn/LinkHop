@@ -50,7 +50,7 @@
             </div>
             @foreach ($footerBlocks as $block)
                 <div>
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/60">{{ __($block['title']) }}</p>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-white/60">{{ __($block['title']) }}</p>
                     <ul class="mt-3 space-y-2 text-[13px]">
                         @foreach ($block['items'] as $item)
                             <li><a href="{{ $item['route'] }}" @if (! empty($item['external'])) target="_blank" rel="noopener" @endif class="transition hover:text-slate-900 dark:hover:text-white @if (! empty($item['icon'])) inline-flex items-center gap-2 @endif">@if (! empty($item['icon']))<img src="{{ $item['icon'] }}" alt="" width="16" height="16" loading="lazy" class="h-4 w-4 shrink-0 rounded">@endif{{ __($item['label']) }}</a></li>
@@ -59,7 +59,7 @@
                 </div>
             @endforeach
         </div>
-        <div class="mt-8 flex flex-col items-center gap-3 border-t border-slate-200 pt-5 text-center text-xs text-slate-500 sm:flex-row sm:justify-end sm:text-right dark:border-white/10 dark:text-white/60">
+        <div class="mt-8 flex flex-col items-center gap-3 border-t border-slate-200 pt-5 text-center text-xs text-slate-600 sm:flex-row sm:justify-end sm:text-right dark:border-white/10 dark:text-white/60">
             <p>© {{ date('Y') }} navi-crwn · MIT License · <a href="https://db-ip.com" target="_blank" rel="noopener" class="hover:text-slate-900 dark:hover:text-white">IP Geolocation by DB-IP</a></p>
         </div>
     </div>

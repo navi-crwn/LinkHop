@@ -1769,10 +1769,6 @@
     "Is this a mistake? Ask for a review and name the link: :slug": "É um engano? Peça uma revisão e informe o link: :slug",
     "Ask for a review": "Pedir uma revisão",
     "Choose a date between 2000 and the end of 2037.": "Escolha uma data entre 2000 e o fim de 2037.",
-    "Showing": "Mostrando",
-    "to": "a",
-    "of": "de",
-    "results": "resultados",
     "Pagination Navigation": "Navegação entre páginas",
     "Go to page :page": "Ir para a página :page",
     "(and :count more error)": "(e mais :count erro)",
@@ -1826,5 +1822,7 @@
     "Deletes the link and its QR code. The name is held for you for :days days.": "Exclui o link e seu QR code. O nome fica reservado para você por :days dias.",
     "A slug that is not on your account answers 404.": "Um slug que não está na sua conta responde 404.",
     "Email is not set up on this server, so LinkHop cannot send the email about a destination that stopped answering.": "O e-mail não está configurado neste servidor, então o LinkHop não consegue avisar sobre um destino que parou de responder.",
-    "Times are UTC unless they name a time zone, like 2027-03-31T23:59+07:00.": "Os horários são em UTC, a menos que indiquem um fuso horário, como 2027-03-31T23:59+07:00."
+    "Times are UTC unless they name a time zone, like 2027-03-31T23:59+07:00.": "Os horários são em UTC, a menos que indiquem um fuso horário, como 2027-03-31T23:59+07:00.",
+    "Previous page": "Página anterior",
+    "Next page": "Próxima página"
 }

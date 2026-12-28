@@ -12,7 +12,7 @@
         <h1 class="mt-4 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl dark:text-white">{{ __('No access') }}</h1>
         <p class="mt-4 text-lg text-slate-600 dark:text-white/70">{{ __('You do not have access to this page. It may belong to another account.') }}</p>
         @if ($reason !== '')
-            <p class="mt-2 text-sm text-slate-500 dark:text-white/60">{{ __($reason) }}</p>
+            <p class="mt-2 text-sm text-slate-600 dark:text-white/60">{{ __($reason) }}</p>
         @endif
         <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
             @auth

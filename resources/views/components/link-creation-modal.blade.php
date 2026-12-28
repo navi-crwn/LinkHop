@@ -33,7 +33,7 @@
         <div x-show="createdLink" class="flex flex-col h-full">
             <div class="flex items-center justify-between border-b border-slate-200 px-4 py-4 sm:px-6 dark:border-slate-800">
                 <div>
-                    <h3 class="text-lg font-semibold text-emerald-600 dark:text-emerald-400">{{ __('Link created') }}</h3>
+                    <h3 class="text-lg font-semibold text-emerald-700 dark:text-emerald-400">{{ __('Link created') }}</h3>
                     <p class="text-sm text-slate-500 dark:text-slate-400">{{ __('Your short link is ready to use') }}</p>
                 </div>
                 <button type="button" aria-label="{{ __('Close') }}" @click="closePanel()" class="icon-btn">
@@ -148,7 +148,7 @@
                         <div class="space-y-5 p-4 sm:p-6">
                             @csrf
                             <div x-show="!formData.wa_mode">
-                                <label class="label">
+                                <label x-label class="label">
                                     {{ __('Destination URL') }}
                                     <span class="text-red-500">*</span>
                                 </label>
@@ -172,7 +172,7 @@
                                 </div>
                             </div>
                             <div>
-                                <label class="label">
+                                <label x-label class="label">
                                     {{ __('Short Link') }}
                                 </label>
                                 <div class="flex gap-2">
@@ -182,7 +182,7 @@
                                         @input="generateQrPreview()"
                                         @input.debounce.350ms="slugCheck.run(formData.slug)"
                                         placeholder="custom-slug"
-                                        pattern="[A-Za-z0-9\-]{3,48}" title="{{ __('Slug can only contain letters, numbers, and hyphens.') }}"
+                                        pattern="[A-Za-z0-9\-]{3,48}" title="{{ __('Slug can only contain letters, numbers, and hyphens.') }}" aria-label="{{ __('Short Link') }}"
                                         class="input min-w-0 flex-1"
                                     >
                                     <button 
@@ -195,15 +195,15 @@
                                 </div>
                                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ __('Leave empty to generate a slug automatically') }}</p>
                                 <p x-show="slugCheck.state === 'ok' || slugCheck.state === 'bad'" x-cloak x-text="slugCheck.message" role="status" aria-live="polite"
-                                   class="mt-1 text-xs" :class="slugCheck.state === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'"></p>
+                                   class="mt-1 text-xs" :class="slugCheck.state === 'ok' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'"></p>
                             </div>
                             <div>
                                 <div class="flex items-center justify-between mb-2">
                                     <div class="flex items-center gap-2">
-                                        <label class="label mb-0!">
+                                        <span class="label mb-0!" id="create-folders-label">
                                             {{ __('Folder') }}
-                                        </label>
-                                        <span x-show="folderSuccess" x-transition class="text-xs text-emerald-600 dark:text-emerald-400">{{ __('Folder created.') }}</span>
+                                        </span>
+                                        <span x-show="folderSuccess" x-transition class="text-xs text-emerald-700 dark:text-emerald-400">{{ __('Folder created.') }}</span>
                                     </div>
                                     <button 
                                         type="button"
@@ -217,7 +217,7 @@
                                     <button
                                         type="button"
                                         @click="activeDropdown = activeDropdown === 'folders' ? null : 'folders'; folderSearch = ''"
-                                        class="input flex items-center justify-between gap-2 text-left" data-ctl="select" data-select="folders"
+                                        class="input flex items-center justify-between gap-2 text-left" data-ctl="select" data-select="folders" id="create-folders" aria-labelledby="create-folders-label create-folders" :aria-expanded="(activeDropdown === 'folders').toString()"
                                     >
                                         <span class="text-sm" x-text="folders.find(f => f.id == formData.folder_id)?.name || @js(__('No folder'))"></span>
                                         <svg class="w-4 h-4 transition-transform" :class="activeDropdown === 'folders' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -266,10 +266,10 @@
                             <div>
                                 <div class="flex items-center justify-between mb-2">
                                     <div class="flex items-center gap-2">
-                                        <label class="label mb-0!">
+                                        <span class="label mb-0!" id="create-tags-label">
                                             {{ __('Tags') }}
-                                        </label>
-                                        <span x-show="tagSuccess" x-transition class="text-xs text-emerald-600 dark:text-emerald-400">{{ __('Tag created.') }}</span>
+                                        </span>
+                                        <span x-show="tagSuccess" x-transition class="text-xs text-emerald-700 dark:text-emerald-400">{{ __('Tag created.') }}</span>
                                     </div>
                                     <button 
                                         type="button"
@@ -284,7 +284,7 @@
                                     <button
                                         type="button"
                                         @click="activeDropdown = activeDropdown === 'tags' ? null : 'tags'; tagSearch = ''"
-                                        class="input flex items-center justify-between gap-2 text-left" data-ctl="select" data-select="tags"
+                                        class="input flex items-center justify-between gap-2 text-left" data-ctl="select" data-select="tags" id="create-tags" aria-labelledby="create-tags-label create-tags" :aria-expanded="(activeDropdown === 'tags').toString()"
                                     >
                                         <span class="text-sm" x-text="tagsLabel()"></span>
                                         <svg class="w-4 h-4 transition-transform" :class="activeDropdown === 'tags' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -400,9 +400,9 @@
                             {{-- QR preview: the "QR code" chip switches it on, this shows what will be generated. --}}
                             <div x-show="qrSettings.generateQr" x-cloak>
                                 <div class="flex items-center justify-between mb-3">
-                                    <label class="label mb-0!">
+                                    <span class="label mb-0!">
                                         {{ __('QR code preview') }}
-                                    </label>
+                                    </span>
                                     <button 
                                         type="button"
                                         @click="openSheet('qr', $el)"
@@ -439,9 +439,9 @@
                             {{-- Compact social card: the platform tabs and the custom fields live in the "Social preview" sheet. --}}
                             <div>
                                 <div class="flex items-center justify-between mb-3">
-                                    <label class="label mb-0!">
+                                    <span class="label mb-0!">
                                         {{ __('Link Preview') }}
-                                    </label>
+                                    </span>
                                     <button 
                                         type="button"
                                         @click="openSheet('og', $el)"
@@ -563,13 +563,13 @@
             </div>
             <div class="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
                 <div>
-                    <label class="label">{{ __('Starts at') }} <span class="font-normal text-slate-400">(UTC)</span></label>
+                    <label x-label class="label">{{ __('Starts at') }} <span class="font-normal text-muted">(UTC)</span></label>
                     <input type="datetime-local" x-model="formData.starts_at" class="input">
-                    <p class="mt-1 text-xs text-slate-500">{{ __('Until then the link says it is not live yet.') }}</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('Until then the link says it is not live yet.') }}</p>
                 </div>
                 <div>
-                    <label class="label">
-                        {{ __('Expires at') }} <span class="font-normal text-slate-400">(UTC)</span>
+                    <label x-label class="label">
+                        {{ __('Expires at') }} <span class="font-normal text-muted">(UTC)</span>
                     </label>
                     <input
                         type="datetime-local"
@@ -578,14 +578,14 @@
                     >
                 </div>
                 <div>
-                    <label class="label">{{ __('Stop after this many clicks') }}</label>
+                    <label x-label class="label">{{ __('Stop after this many clicks') }}</label>
                     <input type="number" min="1" max="10000000" inputmode="numeric" x-model="formData.max_clicks" placeholder="{{ __('Leave empty for no limit') }}" class="input">
-                    <p class="mt-1 text-xs text-slate-500">{{ __('Visits by crawlers and link-preview bots are not counted.') }}</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('Visits by crawlers and link-preview bots are not counted.') }}</p>
                 </div>
                 <div>
-                    <label class="label">{{ __('When the link has ended, send visitors to') }}</label>
+                    <label x-label class="label">{{ __('When the link has ended, send visitors to') }}</label>
                     <input type="url" x-model="formData.fallback_url" placeholder="https://" class="input">
-                    <p class="mt-1 text-xs text-slate-500">{{ __('Used after the expiry date or when the clicks run out. Empty shows a notice.') }}</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('Used after the expiry date or when the clicks run out. Empty shows a notice.') }}</p>
                 </div>
             </div>
             <div class="form-actions border-t border-slate-200 px-5 py-4 dark:border-slate-700">
@@ -622,7 +622,7 @@
             </div>
             <div class="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
                 <div>
-                    <label class="label">
+                    <label x-label class="label">
                         {{ __('Password protection') }}
                     </label>
                     <input 
@@ -633,7 +633,7 @@
                     >
                 </div>
                 <div>
-                    <label class="label">
+                    <label x-label class="label">
                         {{ __('Redirect type') }}
                     </label>
                     <select 
@@ -651,7 +651,7 @@
                 </div>
                 <x-content-warning-fields :model="true" prefix="modal-warning" />
                 <div>
-                    <label class="label">
+                    <label x-label class="label">
                         {{ __('Comments') }}
                     </label>
                     <textarea 
@@ -801,7 +801,7 @@
             <div class="grid min-h-0 flex-1 gap-6 overflow-y-auto p-4 sm:grid-cols-2 sm:p-6">
                 <div class="min-w-0 space-y-4">
                     <div>
-                        <label class="label">
+                        <label x-label class="label">
                             {{ __('Image URL') }}
                         </label>
                         <input 
@@ -812,8 +812,8 @@
                         >
                     </div>
                     <div>
-                        <label class="label">
-                            {{ __('Title') }} <span class="text-slate-500 font-normal text-xs">(<span x-text="ogData.title.length"></span>/120)</span>
+                        <label x-label class="label">
+                            {{ __('Title') }} <span class="text-muted font-normal text-xs">(<span x-text="ogData.title.length"></span>/120)</span>
                         </label>
                         <input 
                             type="text" 
@@ -824,8 +824,8 @@
                         >
                     </div>
                     <div>
-                        <label class="label">
-                            {{ __('Description') }} <span class="text-slate-500 font-normal text-xs">(<span x-text="ogData.description.length"></span>/240)</span>
+                        <label x-label class="label">
+                            {{ __('Description') }} <span class="text-muted font-normal text-xs">(<span x-text="ogData.description.length"></span>/240)</span>
                         </label>
                         <textarea 
                             x-model="ogData.description"
@@ -880,7 +880,7 @@
                                 x-on:error="$el.style.visibility = 'hidden'" @load="$el.style.visibility = ''"
                                 class="max-w-full max-h-full object-contain"
                             >
-                            <div x-show="!ogData.image" class="text-slate-400 dark:text-slate-600 text-sm">
+                            <div x-show="!ogData.image" class="text-slate-600 dark:text-slate-300 text-sm">
                                 {{ __('No image') }}
                             </div>
                         </div>
@@ -929,7 +929,7 @@
                     <input type="checkbox" x-model="qrSettings.generateQr" data-qr-toggle class="h-5 w-5 shrink-0 rounded border-slate-300 accent-blue-600">
                 </label>
                 <div class="text-center">
-                    <label class="label">{{ __('Preview') }}</label>
+                    <span class="label">{{ __('Preview') }}</span>
                     <div class="relative inline-block">
                         <div class="w-32 h-32 mx-auto rounded-xl border-2 border-slate-200 dark:border-slate-700 p-2" :style="'background-color: ' + qrSettings.bgColor">
                             <div class="relative w-full h-full flex items-center justify-center" x-effect="generateQrUrl(); qrEditorLoading = !!formData.slug">
@@ -955,9 +955,9 @@
                     </div>
                 </div>
                 <div>
-                    <label class="label">
+                    <span class="label">
                         {{ __('QR Code Color') }}
-                    </label>
+                    </span>
                     <div class="flex items-center gap-2 mb-3 flex-wrap">
                         <template x-for="color in qrColorPresets" :key="color">
                             <button :aria-label="@js(__('QR color')) + ' ' + color"
@@ -981,30 +981,30 @@
                     <div x-show="showColorPicker" class="flex items-center gap-2">
                         <input 
                             type="color" 
-                            x-model="qrSettings.fgColor"
+                            x-model="qrSettings.fgColor" aria-label="{{ __('Custom code colour') }}"
                             class="h-9 w-14 shrink-0 cursor-pointer rounded-lg border border-slate-300 dark:border-slate-600"
                         >
                         <input 
                             type="text" 
-                            x-model="qrSettings.fgColor"
+                            x-model="qrSettings.fgColor" aria-label="{{ __('Code colour as hex') }}"
                             placeholder="#000000"
                             class="input min-w-0 flex-1 font-mono"
                         >
                     </div>
                 </div>
                 <div>
-                    <label class="label">
+                    <label x-label class="label">
                         {{ __('Background Color') }}
                     </label>
                     <div class="flex items-center gap-2">
                         <input 
                             type="color" 
-                            x-model="qrSettings.bgColor"
+                            x-model="qrSettings.bgColor" aria-label="{{ __('Background colour') }}"
                             class="h-9 w-14 shrink-0 cursor-pointer rounded-lg border border-slate-300 dark:border-slate-600"
                         >
                         <input 
                             type="text" 
-                            x-model="qrSettings.bgColor"
+                            x-model="qrSettings.bgColor" aria-label="{{ __('Background colour as hex') }}"
                             placeholder="#ffffff"
                             class="input min-w-0 flex-1 font-mono"
                         >
@@ -1012,9 +1012,9 @@
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-2">
-                        <label class="label mb-0!">
+                        <span class="label mb-0!">
                             {{ __('Add Logo') }} <span class="text-xs text-slate-500 dark:text-slate-400">({{ __('optional') }})</span>
-                        </label>
+                        </span>
                         <button 
                             type="button"
                             @click="qrSettings.showLogo = !qrSettings.showLogo"
@@ -1033,7 +1033,7 @@
                         </button>
                     </div>
                     <div x-show="qrSettings.showLogo" x-transition class="mt-2">
-                        <label class="label">
+                        <label x-label class="label">
                             {{ __('Logo URL') }}
                         </label>
                         <input 

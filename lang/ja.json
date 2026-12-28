@@ -1769,10 +1769,6 @@
     "Is this a mistake? Ask for a review and name the link: :slug": "誤りだと思われる場合は、次のリンク名を添えて再確認を依頼してください：:slug",
     "Ask for a review": "再確認を依頼",
     "Choose a date between 2000 and the end of 2037.": "2000年から2037年末までの日付を選んでください。",
-    "Showing": "表示中：",
-    "to": "〜",
-    "of": "/",
-    "results": "件",
     "Pagination Navigation": "ページの移動",
     "Go to page :page": ":page ページへ",
     "(and :count more error)": "（ほか :count 件のエラー）",
@@ -1826,5 +1822,7 @@
     "Deletes the link and its QR code. The name is held for you for :days days.": "リンクと QR コードを削除します。名前は :days 日間、あなたのために確保されます。",
     "A slug that is not on your account answers 404.": "アカウントにないスラッグには 404 を返します。",
     "Email is not set up on this server, so LinkHop cannot send the email about a destination that stopped answering.": "このサーバーではメールが設定されていないため、リンク先が応答しなくなったときのメールを送れません。",
-    "Times are UTC unless they name a time zone, like 2027-03-31T23:59+07:00.": "時刻は UTC です。2027-03-31T23:59+07:00 のようにタイムゾーンを付けると、その時刻として扱います。"
+    "Times are UTC unless they name a time zone, like 2027-03-31T23:59+07:00.": "時刻は UTC です。2027-03-31T23:59+07:00 のようにタイムゾーンを付けると、その時刻として扱います。",
+    "Previous page": "前のページ",
+    "Next page": "次のページ"
 }

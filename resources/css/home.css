@@ -14,7 +14,7 @@
 .hop-home .lx-pad { padding: 0 20px 18px; margin: 0; }
 .hop-home .lx-lab { display: block; margin: 12px 0 6px; font: 11px var(--h-mono); letter-spacing: .04em; color: var(--home-muted); }
 .hop-home .lx-in { width: 100%; min-height: 44px; padding: 10px 12px; color: var(--home-text); background: transparent; border: 1px solid var(--home-line); border-radius: 12px; font: inherit; }
-.hop-home .lx-in:focus { outline: 0; border-color: #6366f1; box-shadow: 0 0 0 3px #6366f133; }
+.hop-home .lx-in:focus { border-color: var(--hop-focus); }
 
 /* hero: a bigger world, and the accent words that break into particles */
 .hop-home .link-world-canvas { height: 470px; }
@@ -113,7 +113,7 @@
 .hop-home .lx-chat-a { position: relative; z-index: 2; margin-inline-end: 22%; transform: rotateY(10deg) translateX(var(--tx)); }
 .hop-home .lx-chat-b { position: absolute; z-index: 1; inset-inline-end: 0; bottom: 0; transform: rotateY(-12deg) translateX(var(--tx)); }
 .hop-home .lx-msg { margin: 0; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: color-mix(in srgb, var(--home-text) 8%, transparent); font-size: 13px; width: fit-content; }
-.hop-home .lx-msg.me { margin-inline-start: auto; border-radius: 14px 14px 4px 14px; background: #6366f1; color: #fff; font-family: var(--h-mono); font-size: 11px; }
+.hop-home .lx-msg.me { margin-inline-start: auto; border-radius: 14px 14px 4px 14px; background: #4f46e5; color: #fff; font-family: var(--h-mono); font-size: 11px; }
 .hop-home .lx-card { display: grid; grid-template-columns: 96px 1fr; border: 1px solid var(--home-line); border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--home-panel) 70%, transparent); }
 .hop-home .lx-card.big { grid-template-columns: 1fr; }
 .hop-home .lx-card-img { min-height: 92px; background: linear-gradient(135deg, #22d3ee, #a78bfa 55%, #f472b6); transition: background .4s; }
@@ -232,9 +232,12 @@
 .hop-home .lx-ctl-card { display: grid; gap: 6px; padding: 18px 20px; border: 1px solid var(--home-line); border-radius: 18px; background: color-mix(in srgb, var(--home-text) 4%, transparent); min-width: 0; }
 .hop-home .lx-ctl-card b { font: 600 18px var(--h-mono); }
 .hop-home .lx-ctl-card small { font: 12px var(--h-mono); color: var(--home-muted); overflow-wrap: anywhere; }
-.hop-home .lx-state { width: fit-content; padding: 3px 12px; border-radius: 99px; background: #10b9811f; color: #10b981; font: 600 11px var(--h-mono); text-transform: uppercase; letter-spacing: .06em; }
-.hop-home .lx-state.is-ended { background: #f43f5e1f; color: #f43f5e; }
-.hop-home .lx-state.is-wait { background: #f59e0b1f; color: #f59e0b; }
+.hop-home .lx-state { width: fit-content; padding: 3px 12px; border-radius: 99px; background: #10b9811f; color: #065f46; font: 600 11px var(--h-mono); text-transform: uppercase; letter-spacing: .06em; }
+.hop-home .lx-state.is-ended { background: #f43f5e1f; color: #be123c; }
+.hop-home .lx-state.is-wait { background: #f59e0b1f; color: #92400e; }
+.dark .hop-home .lx-state { color: #34d399; }
+.dark .hop-home .lx-state.is-ended { color: #fb7185; }
+.dark .hop-home .lx-state.is-wait { color: #fbbf24; }
 
 /* 07 routing */
 .hop-home .lx-net { position: relative; aspect-ratio: 4 / 3.4; border: 1px solid var(--home-line); border-radius: 28px; background: var(--home-panel); overflow: hidden; }

@@ -84,7 +84,7 @@
                     <p id="week-title" class="stat-label">{{ __('Clicks this week') }}</p>
                     <p class="mt-1 text-3xl font-semibold tabular-nums text-ink">{{ number_format($week['total']) }}</p>
                     @if ($week['delta'] !== null)
-                        <p class="mt-0.5 text-xs {{ $week['delta'] >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500' }}">{{ $week['delta'] >= 0 ? '+' : '' }}{{ $week['delta'] }}% {{ __('against last week') }}</p>
+                        <p class="mt-0.5 text-xs {{ $week['delta'] >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">{{ $week['delta'] >= 0 ? '+' : '' }}{{ $week['delta'] }}% {{ __('against last week') }}</p>
                     @else
                         <p class="mt-0.5 text-xs text-muted">{{ __('No clicks last week to compare with') }}</p>
                     @endif

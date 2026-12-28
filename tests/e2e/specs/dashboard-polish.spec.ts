@@ -80,7 +80,7 @@ for (const entry of ['/links', '/links?create=qr', '/links?create=deeplink']) {
     expect(folder.y, 'Folder is above Tags').toBeLessThan(tags.y);
     expect(Math.abs(folder.x - tags.x), 'Folder and Tags share the left edge').toBeLessThan(2);
     // nothing called "Folder" is left in the right column
-    const folderLabel = await box(dialog(page).locator('label', { hasText: /^\s*Folder\s*$/ }));
+    const folderLabel = await box(dialog(page).locator('.label', { hasText: /^\s*Folder\s*$/ }));
     expect(folderLabel.x + folderLabel.width).toBeLessThan(preview.x);
     await context.close();
   });

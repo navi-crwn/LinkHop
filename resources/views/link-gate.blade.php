@@ -169,7 +169,7 @@
             border-width: 0 0 2px 2px;
             transform: translateY(-1px) rotate(-45deg);
         }
-        .checkbox-container input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(129 140 248 / 0.45); }
+        :focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
         /* The HOP control standard: 8px radius, 40px for the one action of the card (full width, the card is 24rem),
            36px for Go Back, which is as wide as its text. Hover changes the colour only. */
         .btn-continue {
@@ -192,7 +192,6 @@
             color: #ffffff;
         }
         .btn-continue:active { transform: scale(.97); }
-        .btn-continue:focus-visible, .btn-back:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(129 140 248 / 0.45); }
         .btn-adult { background-color: #dc2626; }
         .btn-adult:hover { background-color: #b91c1c; }
         .btn-sensitive { background-color: #b45309; }
@@ -224,14 +223,14 @@
         }
         .footer-note {
             font-size: 0.75rem;
-            color: #64748b;
+            color: #94a3b8;
             margin-top: 1.25rem;
             line-height: 1.4;
         }
         .brand-credit {
             margin-top: 1.5rem;
             font-size: 0.8rem;
-            color: #64748b;
+            color: #94a3b8;
             display: flex;
             align-items: center;
             justify-content: center;
