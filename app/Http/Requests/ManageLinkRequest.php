@@ -103,10 +103,11 @@ class ManageLinkRequest extends FormRequest
             $this->merge(['target_url' => WhatsAppRotator::url(WhatsAppRotator::normalize($rows[0]['number'] ?? null) ?? '')]);
         }
         $url = $this->input('target_url');
-        if ($url && is_string($url) && ! preg_match('/^https?:\/\//i', $url)) {
-            $this->merge([
-                'target_url' => LinkRouting::address($url),
-            ]);
+        if ($url && is_string($url)) {
+            $this->merge(['target_url' => LinkRouting::address($url)]);
+        }
+        if (is_string($fallback = $this->input('fallback_url'))) {
+            $this->merge(['fallback_url' => LinkRouting::written($fallback)]);
         }
         // The app store form writes the routing rules itself (and replaces any that were sent).
         $this->merge(StoreLinks::tidy($this->all()));

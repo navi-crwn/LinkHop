@@ -123,10 +123,7 @@ class LinkImport
         $out = [];
         foreach ($rows as $row) {
             $problems = isset($row['unclosed_quote']) ? [__('A quote in this row is not closed.')] : [];
-            $url = $row['destination'];
-            if ($url !== '' && ! preg_match('/^https?:\/\//i', $url)) {
-                $url = LinkRouting::address($url);
-            }
+            $url = LinkRouting::address($row['destination']);
             $slug = strtolower($row['slug']);
             $tags = array_values(array_unique(array_filter(array_map('trim', preg_split('/[,;|]/', $row['tags']) ?: []), fn ($t) => $t !== '')));
             $max = $row['max_clicks'] === '' ? null : $row['max_clicks'];

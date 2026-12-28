@@ -54,7 +54,7 @@ class DeepLinks
         $raw = is_array($input['app_links']) ? $input['app_links'] : [];
         $clean = ['mode' => strtolower(trim((string) ($raw['mode'] ?? 'off')))];
         foreach (['ios', 'android', 'ios_store', 'android_store'] as $key) {
-            $clean[$key] = self::text($raw[$key] ?? '');
+            $clean[$key] = LinkRouting::written(self::text($raw[$key] ?? ''));
         }
 
         return ['app_links' => $clean];

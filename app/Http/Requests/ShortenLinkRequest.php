@@ -38,10 +38,8 @@ class ShortenLinkRequest extends FormRequest
     protected function prepareForValidation()
     {
         $url = $this->input('target_url');
-        if ($url && is_string($url) && ! preg_match('/^https?:\/\//i', $url)) {
-            $this->merge([
-                'target_url' => LinkRouting::address($url),
-            ]);
+        if ($url && is_string($url)) {
+            $this->merge(['target_url' => LinkRouting::address($url)]);
         }
     }
 
