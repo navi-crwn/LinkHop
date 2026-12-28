@@ -37,6 +37,6 @@ check "nothing runs: no such warning, and BioHop left out on purpose stays out" 
 
 # the tables cannot be updated, and only a plain copy was possible: the steps back name the copy and its -wal file
 stub sqlite3 'exit 1'; : >"$tmp/broken"; echo wal >"$tmp/disk/hub.sqlite-wal"; (cd "$tmp/source" && echo newer >news && g commit -qam three); run
-line="$(sed -n 's/.*Restore the database:  \(.*\)   (stop.*/\1/p' "$tmp/log")"; copy="$(cd "$app" && ls -t backups/database-*.sqlite | sed -n 1p)"; db="$(printf %q "$tmp/disk/hub.sqlite")"
+line="$(sed -n 's/.*Restore the database:  \(.*\)   (stop.*/\1/p' "$tmp/log")"; copy="$(cd "$app" && ls backups/database-*.sqlite | tail -n 1)"; db="$(printf %q "$tmp/disk/hub.sqlite")"
 check "a failed update: the copy is whole, and the steps back are right" "$([ "$rc" = 1 ] && [ "$(cat "$app/$copy-wal")" = wal ] && [ "$line" = "rm -f $db-wal $db-shm && cp $copy $db && cp $copy-wal $db-wal" ] && echo 1 || { echo "$line" >>"$tmp/log"; echo 0; })"
 exit "$bad"
