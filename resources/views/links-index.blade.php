@@ -18,7 +18,7 @@
                     <a href="{{ $newLink->short_url }}" target="_blank" class="block truncate font-mono text-base font-semibold text-indigo-600 dark:text-indigo-300">{{ $newLink->short_url }}</a>
                 </div>
                 <button type="button" class="btn-primary btn-sm" @click="navigator.clipboard.writeText(@js($newLink->short_url)); copied = true; setTimeout(() => copied = false, 2000)">
-                    <span x-text="copied ? 'Copied' : 'Copy'">Copy</span>
+                    <span x-text="copied ? @js(__('Copied')) : @js(__('Copy'))">{{ __('Copy') }}</span>
                 </button>
             </div>
         @endif
@@ -134,7 +134,7 @@
                                 @endif
                                 <x-link-loop-chip :link="$link" />
                                 @if ($link->requiresPassword())
-                                    <span class="chip-blue" title="Password protected">🔒</span>
+                                    <span class="chip-blue" title="{{ __('Password protected') }}">🔒</span>
                                 @endif
                                 @foreach ($link->tags as $tag)
                                     <span class="chip-gray">{{ $tag->name }}</span>
@@ -150,10 +150,10 @@
                             <p class="text-sm font-semibold tabular-nums text-ink">{{ number_format($link->clicks) }}</p>
                             <p class="text-[11px] text-muted md:hidden">{{ __('clicks') }}</p>
                         </div>
-                        <p class="hidden w-24 text-right text-xs text-muted md:block" title="{{ $link->created_at }}">{{ $link->created_at->format('M d, Y') }}</p>
+                        <p class="hidden w-28 whitespace-nowrap text-right text-xs text-muted md:block" title="{{ $link->created_at }}">{{ $link->created_at->isoFormat('ll') }}</p>
                         {{-- Wide screens: the five buttons in a row. Phones: Copy stays visible, the rest sit in a "⋯" menu with words. --}}
                         <div class="flex w-full shrink-0 items-center justify-end md:w-40">
-                            <span class="mr-auto text-[11px] text-muted md:hidden" title="{{ $link->created_at }}">{{ $link->created_at->format('M d, Y') }}</span>
+                            <span class="mr-auto text-[11px] text-muted md:hidden" title="{{ $link->created_at }}">{{ $link->created_at->isoFormat('ll') }}</span>
                             <span class="hidden md:contents"><x-link-visit :link="$link" /></span>
                             <button type="button" class="icon-btn" title="{{ __('Copy link') }}" aria-label="{{ __('Copy link') }}" data-copied="{{ __('Copied') }}" data-failed="{{ __('Copy failed') }}" x-data @click="hopCopy(@js($link->short_url), $el)">
                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>

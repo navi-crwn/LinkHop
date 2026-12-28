@@ -1538,7 +1538,7 @@ function linkCreationModal() {
             try {
                 const { response, data: result } = await this.postJson('{{ route('folders.store') }}', { name: this.newFolderName });
                 if (!response.ok) {
-                    const errorMsg = result.message || result.error || `Server error: ${response.status}`;
+                    const errorMsg = result.message || result.error || @js(__('Something went wrong. Try again in a moment.'));
                     console.error('Folder creation failed:', result);
                     this.say(@js(__('Could not create the folder')), errorMsg);
                     return;
@@ -1571,7 +1571,7 @@ function linkCreationModal() {
             try {
                 const { response, data: result } = await this.postJson('{{ route('tags.store') }}', { name: this.newTagName });
                 if (!response.ok) {
-                    const errorMsg = result.message || result.error || `Server error: ${response.status}`;
+                    const errorMsg = result.message || result.error || @js(__('Something went wrong. Try again in a moment.'));
                     console.error('Tag creation failed:', result);
                     this.say(@js(__('Could not create the tag')), errorMsg);
                     return;

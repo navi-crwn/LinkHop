@@ -6,7 +6,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="{{ $link->short_url }}" />
     <meta property="og:title" content="{{ $link->custom_title ?? config('app.name') }}" />
-    <meta property="og:description" content="{{ $link->custom_description ?? 'Shortlink by '.config('app.name') }}" />
+    <meta property="og:description" content="{{ $link->custom_description ?? __('Short link by :app', ['app' => config('app.name')]) }}" />
     @if($link->custom_image_url)
         <meta property="og:image" content="{{ $link->custom_image_url }}" />
         <meta property="og:image:width" content="1200" />
@@ -15,7 +15,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="{{ $link->short_url }}" />
     <meta name="twitter:title" content="{{ $link->custom_title ?? config('app.name') }}" />
-    <meta name="twitter:description" content="{{ $link->custom_description ?? 'Shortlink by '.config('app.name') }}" />
+    <meta name="twitter:description" content="{{ $link->custom_description ?? __('Short link by :app', ['app' => config('app.name')]) }}" />
     @if($link->custom_image_url)
         <meta name="twitter:image" content="{{ $link->custom_image_url }}" />
     @else
@@ -32,8 +32,8 @@
 </head>
 <body>
     <div class="box">
-        <h1>{{ $link->custom_title ?? 'Redirecting...' }}</h1>
-        <p class="text-slate-400 mt-2">Redirecting you to <a href="{{ $link->target_url }}">{{ parse_url($link->target_url, PHP_URL_HOST) }}</a></p>
+        <h1>{{ $link->custom_title ?? __('Redirecting…') }}</h1>
+        <p class="text-slate-400 mt-2">{!! __('Taking you to :host', ['host' => '<a href="'.e($link->target_url).'">'.e((string) parse_url($link->target_url, PHP_URL_HOST)).'</a>']) !!}</p>
     </div>
 </body>
 </html>

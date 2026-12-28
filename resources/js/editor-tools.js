@@ -66,11 +66,11 @@ window.hopCopy = (text, el) => {
             original.title === null ? el.removeAttribute('title') : el.setAttribute('title', original.title);
         }, state === 'failed' ? 2500 : 1400));
     };
-    show('copied', el.dataset.copied || 'Copied');
+    show('copied', el.dataset.copied || '✓');
     const write = navigator.clipboard?.writeText ? navigator.clipboard.writeText(text) : Promise.reject(new Error('no clipboard'));
     write.catch(() => {
         if (!legacyCopy(text)) {
-            show('failed', el.dataset.failed || 'Copy failed');
+            show('failed', el.dataset.failed || '✕');
         }
     });
 };

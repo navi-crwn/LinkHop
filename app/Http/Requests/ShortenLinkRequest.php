@@ -48,8 +48,8 @@ class ShortenLinkRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'slug.regex' => 'Slug can only contain letters, numbers, and hyphens.',
-            'target_url.url' => 'Invalid URL format. Please check the URL format.',
+            'slug.regex' => __('Slug can only contain letters, numbers, and hyphens.'),
+            'target_url.url' => __('Invalid URL format. Please check the URL format.'),
         ];
     }
 
@@ -58,7 +58,7 @@ class ShortenLinkRequest extends FormRequest
         $validator->after(function ($validator) {
             $url = $this->input('target_url');
             if ($url && ! filter_var($url, FILTER_VALIDATE_URL)) {
-                $validator->errors()->add('target_url', 'Invalid URL format. Please check the URL format.');
+                $validator->errors()->add('target_url', __('Invalid URL format. Please check the URL format.'));
             }
             if ($url && ! $validator->errors()->has('target_url') && LinkLimits::pointsAtShortLinks($url)) {
                 $validator->errors()->add('target_url', __('This is already a short link. Paste the final page address instead.'));

@@ -8,7 +8,7 @@
         <meta name="robots" content="noindex, nofollow">
         @php $docTitle = trim((string) ($pageTitle ?? '')) ?: trim($__env->yieldContent('title')); @endphp
         <title>{{ $docTitle !== '' ? $docTitle.' · LinkHop' : config('app.name').' · '.__('Your destination is a hop away') }}</title>
-        <meta name="description" content="Manage every short link, analytics card, and quota from the LinkHop workspace.">
+        <meta name="description" content="LinkHop">
         <link rel="icon" href="{{ route('brand.favicon') }}">
         {{-- Apply the saved style and theme before first paint (no light flash in dark mode) --}}
         <script nonce="{{ Vite::cspNonce() }}">if (/(^|; )hop_ui=clean/.test(document.cookie)) document.documentElement.dataset.ui = 'clean';</script>

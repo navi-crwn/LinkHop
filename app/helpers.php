@@ -78,10 +78,10 @@ if (! function_exists('country_flag')) {
     function country_flag(?string $countryCode): string
     {
         if (! $countryCode || strlen($countryCode) !== 2) {
-            return '<span class="inline-block w-5 h-4" title="Unknown">🌍</span>';
+            return '<span class="inline-block w-5 h-4" title="'.e(__('Unknown')).'">🌍</span>';
         }
         $code = strtolower($countryCode);
-        $countryName = country_name(strtoupper($countryCode));
+        $countryName = e(country_name(strtoupper($countryCode)));
         $localPath = public_path("images/flags/{$code}.svg");
         if (file_exists($localPath)) {
             $url = asset("images/flags/{$code}.svg");
@@ -96,39 +96,29 @@ if (! function_exists('country_flag')) {
         }
 
         // No flag file for this country: the code itself, never a picture from another host.
-        return '<span class="inline-block rounded-sm bg-slate-200 px-1 text-[10px] font-semibold leading-4 text-slate-600 dark:bg-slate-700 dark:text-slate-200" title="'.e($countryName).'">'.e(strtoupper($code)).'</span>';
+        return '<span class="inline-block rounded-sm bg-slate-200 px-1 text-[10px] font-semibold leading-4 text-slate-600 dark:bg-slate-700 dark:text-slate-200" title="'.$countryName.'">'.e(strtoupper($code)).'</span>';
     }
 }
 if (! function_exists('country_name')) {
     function country_name(?string $countryCode): string
     {
-        if (! $countryCode) {
-            return 'Unknown';
+        if (! $countryCode || $countryCode === 'Unknown') {
+            return __('Unknown');
         }
-        $countries = [
-            'US' => 'United States',
-            'ID' => 'Indonesia',
-            'GB' => 'United Kingdom',
-            'CA' => 'Canada',
-            'AU' => 'Australia',
-            'DE' => 'Germany',
-            'FR' => 'France',
-            'JP' => 'Japan',
-            'CN' => 'China',
-            'IN' => 'India',
-            'BR' => 'Brazil',
-            'RU' => 'Russia',
-            'SG' => 'Singapore',
-            'MY' => 'Malaysia',
-            'TH' => 'Thailand',
-            'PH' => 'Philippines',
-            'VN' => 'Vietnam',
-            'NL' => 'Netherlands',
-            'IT' => 'Italy',
-            'ES' => 'Spain',
-        ];
+        // The names ICU has for every country, in the reader's language ("Tyskland" is not in a list of twenty).
+        $name = preg_match('/^[A-Za-z]{2}$/', $countryCode) ? \Locale::getDisplayRegion('-'.strtoupper($countryCode), app()->getLocale()) : false;
 
-        return $countries[strtoupper($countryCode)] ?? $countryCode;
+        return $name ?: $countryCode;
+    }
+}
+
+if (! function_exists('click_label')) {
+    /** A word our own click records use for a device, browser or source, in the reader's language; names stay as they are. */
+    function click_label(int|string|null $value): string
+    {
+        $words = ['Mobile', 'Desktop', 'Tablet', 'Bot', 'Unknown', 'HTTP tool', 'Link preview', 'Other app', '(direct)'];
+
+        return in_array($value, $words, true) ? __($value) : (string) $value;
     }
 }
 

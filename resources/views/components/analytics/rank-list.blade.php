@@ -1,7 +1,7 @@
 @props([
     // [['label' => string, 'value' => int, 'flag' => ?string (ISO-2), 'href' => ?string, 'sub' => ?string], ...]
     'items' => [],
-    'empty' => 'No data yet.',
+    'empty' => null,
     'limit' => 6,
     'color' => 'bg-indigo-500/70',
 ])
@@ -11,7 +11,7 @@
     $sum = max(1, (int) $items->sum('value'));
 @endphp
 @if ($items->isEmpty())
-    <p {{ $attributes->merge(['class' => 'py-6 text-center text-sm text-muted']) }}>{{ $empty }}</p>
+    <p {{ $attributes->merge(['class' => 'py-6 text-center text-sm text-muted']) }}>{{ $empty ?? __('No data yet.') }}</p>
 @else
     <ul {{ $attributes->merge(['class' => 'space-y-1.5']) }} x-data="{ all: false }">
         @foreach ($items as $i => $item)
