@@ -1785,5 +1785,15 @@
     "Visitors see a warning first. You can choose a stronger warning, not a weaker one.": "Посетители сначала видят предупреждение. Можно выбрать более строгое, но не более мягкое.",
     "Is this a mistake? Ask for a review and name the link: :slug": "Это ошибка? Попросите о проверке и укажите ссылку: :slug",
     "Ask for a review": "Попросить о проверке",
-    "Choose a date between 2000 and the end of 2037.": "Выберите дату с 2000 года до конца 2037 года."
+    "Choose a date between 2000 and the end of 2037.": "Выберите дату с 2000 года до конца 2037 года.",
+    "Showing": "Показано с",
+    "to": "по",
+    "of": "из",
+    "results": "записей",
+    "Pagination Navigation": "Навигация по страницам",
+    "Go to page :page": "Перейти на страницу :page",
+    "(and :count more error)": "(и ещё :count ошибка)",
+    "(and :count more errors)": "(и ещё :count ошибка)|(и ещё :count ошибки)|(и ещё :count ошибок)",
+    "This file is too large": "Файл слишком большой",
+    "Nothing was sent. Go back and choose a smaller file.": "Ничего не отправлено. Вернитесь назад и выберите файл поменьше."
 }

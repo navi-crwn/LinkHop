@@ -1785,5 +1785,15 @@
     "Visitors see a warning first. You can choose a stronger warning, not a weaker one.": "訪問者には先に警告が表示されます。より強い警告には変更できますが、弱めることはできません。",
     "Is this a mistake? Ask for a review and name the link: :slug": "誤りだと思われる場合は、次のリンク名を添えて再確認を依頼してください：:slug",
     "Ask for a review": "再確認を依頼",
-    "Choose a date between 2000 and the end of 2037.": "2000年から2037年末までの日付を選んでください。"
+    "Choose a date between 2000 and the end of 2037.": "2000年から2037年末までの日付を選んでください。",
+    "Showing": "表示中：",
+    "to": "〜",
+    "of": "/",
+    "results": "件",
+    "Pagination Navigation": "ページの移動",
+    "Go to page :page": ":page ページへ",
+    "(and :count more error)": "（ほか :count 件のエラー）",
+    "(and :count more errors)": "（ほか :count 件のエラー）",
+    "This file is too large": "ファイルが大きすぎます",
+    "Nothing was sent. Go back and choose a smaller file.": "まだ何も送信されていません。前のページに戻り、小さいファイルを選んでください。"
 }

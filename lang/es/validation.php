@@ -1,0 +1,75 @@
+<?php
+
+// The Laravel messages under a form field. This file is the same in HEL.ink, LinkHop and BioHop: keep the three equal.
+// The names of this app's own fields, and the messages written for one field, are in form-fields.php.
+$form = require __DIR__.'/form-fields.php';
+
+return [
+    'accepted' => 'Marca la casilla «:attribute».',
+    'after' => '«:attribute» debe ser posterior a :date.',
+    'alpha' => '«:attribute» solo puede contener letras.',
+    'array' => 'No se pudo leer «:attribute». Recarga la página e inténtalo de nuevo.',
+    'boolean' => 'Elige sí o no en «:attribute».',
+    'confirmed' => 'Los dos textos de «:attribute» no coinciden. Escríbelos otra vez.',
+    'current_password' => 'La contraseña no es correcta.',
+    'date' => 'Escribe una fecha válida en «:attribute».',
+    'date_format' => 'Escribe «:attribute» con el formato :format.',
+    'distinct' => '«:attribute» está repetido. Quita uno de los dos.',
+    'email' => 'Escribe un correo completo, por ejemplo nombre@example.com.',
+    'exists' => 'Elige una opción de la lista en «:attribute».',
+    'extensions' => 'Usa un archivo de tipo :values en «:attribute».',
+    'file' => 'Elige un archivo en «:attribute».',
+    'gt' => [
+        'array' => '«:attribute» necesita más de :value elementos.',
+        'file' => 'El archivo de «:attribute» debe pesar más de :value KB.',
+        'numeric' => '«:attribute» debe ser mayor que :value.',
+        'string' => '«:attribute» necesita más de :value caracteres.',
+    ],
+    'image' => 'Elige una imagen en «:attribute», por ejemplo JPG, PNG o WebP.',
+    'in' => 'Elige una opción de la lista en «:attribute».',
+    'integer' => 'Escribe un número entero en «:attribute».',
+    'json' => 'No se pudo leer «:attribute». Recarga la página e inténtalo de nuevo.',
+    'lowercase' => 'Escribe «:attribute» solo con minúsculas.',
+    'max' => [
+        'array' => '«:attribute» admite :max elementos como máximo.',
+        'file' => 'El archivo de «:attribute» pesa demasiado. El máximo es :max KB.',
+        'numeric' => '«:attribute» no puede ser mayor que :max.',
+        'string' => '«:attribute» es demasiado largo. El máximo es :max caracteres.',
+    ],
+    'mimes' => 'Usa un archivo de tipo :values en «:attribute».',
+    'mimetypes' => 'Este tipo de archivo no sirve para «:attribute». Elige otro.',
+    'min' => [
+        'array' => '«:attribute» necesita al menos :min elementos.',
+        'file' => 'El archivo de «:attribute» pesa muy poco. El mínimo es :min KB.',
+        'numeric' => '«:attribute» debe ser como mínimo :min.',
+        'string' => '«:attribute» es demasiado corto. El mínimo es :min caracteres.',
+    ],
+    'not_in' => 'Elige una opción de la lista en «:attribute».',
+    'numeric' => 'Escribe un número en «:attribute».',
+    'password' => [
+        'letters' => '«:attribute» necesita al menos una letra.',
+        'mixed' => '«:attribute» necesita mayúsculas y minúsculas.',
+        'numbers' => '«:attribute» necesita al menos un número.',
+        'symbols' => '«:attribute» necesita al menos un símbolo.',
+        'uncompromised' => 'Lo que escribiste en «:attribute» apareció en una filtración de datos. Usa otro valor.',
+    ],
+    'prohibited' => '«:attribute» no se puede indicar aquí.',
+    'regex' => 'El formato de «:attribute» no es correcto. Revisa cómo está escrito.',
+    'required' => 'Rellena el campo «:attribute».',
+    'required_if' => 'Rellena el campo «:attribute».',
+    'required_with' => 'Rellena el campo «:attribute».',
+    'size' => [
+        'array' => '«:attribute» debe tener exactamente :size elementos.',
+        'file' => 'El archivo de «:attribute» debe pesar exactamente :size KB.',
+        'numeric' => '«:attribute» debe ser :size.',
+        'string' => '«:attribute» debe tener exactamente :size caracteres.',
+    ],
+    'string' => 'Escribe texto en «:attribute».',
+    'timezone' => 'Elige una opción de la lista en «:attribute».',
+    'unique' => 'Lo que escribiste en «:attribute» ya está en uso. Prueba con otro valor.',
+    'uploaded' => 'El archivo de «:attribute» no llegó. Quizá pesa demasiado; prueba con uno más pequeño.',
+    'url' => 'Escribe una dirección web completa en «:attribute», por ejemplo https://example.com.',
+
+    'attributes' => $form['names'],
+    'custom' => $form['messages'],
+];

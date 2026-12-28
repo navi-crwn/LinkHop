@@ -39,8 +39,8 @@ function englishOnPurpose(): array
         'app/Bio/' => true,
         'app/Helpers/SocialUrlHelper.php' => true,
         'app/Services/LinkService.php' => ['Bio Link'],
-        // The branch with the moderation notice replaces this line with a translated one; drop this entry with it.
-        'app/Http/Requests/ManageLinkRequest.php' => ['This link was disabled by moderation. Contact support to appeal.'],
+        // For the moderation list in the control center; the owner reads LinkModeration::reason().
+        'app/Support/LinkModeration.php' => ['Disabled by an admin', 'Marked as'],
         // Names of fields, headers and columns.
         'resources/views/api-docs.blade.php' => ['POST', 'url', 'alias', 'title', 'folder', 'password', 'Idempotency-Key', '429 Too Many Requests'],
         'resources/views/links-import.blade.php' => ['destination', 'slug', 'tags', 'folder'],
@@ -58,7 +58,7 @@ function englishOnPurpose(): array
         'app/Http/Controllers/PublicLinkController.php' => ['| Used public link creation on'],
         // Sent to a server, or thrown and never shown.
         'app/Support/Webhooks.php' => ['This is a test event from LinkHop.'],
-        'app/Services/PinnedFetch.php' => ['The address is not allowed.'],
+        'app/Services/PinnedFetch.php' => ['The address is not allowed.', 'The page answered'],
         // Names of apps, people and folders in an example.
         'app/Services/UserAgentService.php' => true,
         'app/Support/LinkImport.php' => ['Campaigns'],

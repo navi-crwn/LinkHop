@@ -162,7 +162,7 @@ class ManageLinkRequest extends FormRequest
             if ($url && ! $validator->errors()->has('target_url')) {
                 $reason = app(LinkSafety::class)->rejectionReason($url, implode(' ', [$this->input('slug'), $this->input('custom_title'), $this->input('custom_description')]));
                 if ($reason) {
-                    $validator->errors()->add('target_url', $reason);
+                    $validator->errors()->add('target_url', __($reason));
                 }
             }
             if (! $validator->errors()->any()) {

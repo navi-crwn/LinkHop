@@ -37,7 +37,9 @@ class LinkLimits
             return __($problem);
         }
 
-        return app(LinkSafety::class)->rejectionReason($url);
+        $reason = app(LinkSafety::class)->rejectionReason($url);
+
+        return $reason === null ? null : __($reason);
     }
 
     /**

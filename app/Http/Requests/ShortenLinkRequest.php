@@ -69,7 +69,7 @@ class ShortenLinkRequest extends FormRequest
             if ($url && ! $validator->errors()->has('target_url')) {
                 $reason = app(LinkSafety::class)->rejectionReason($url, (string) $this->input('slug'));
                 if ($reason) {
-                    $validator->errors()->add('target_url', $reason);
+                    $validator->errors()->add('target_url', __($reason));
                 }
             }
             // The WhatsApp rotator is for accounts: a guest request that carries one is refused, never quietly dropped.
