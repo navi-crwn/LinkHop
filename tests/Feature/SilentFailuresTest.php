@@ -14,6 +14,7 @@ use App\Support\VisitorHash;
 use Hop\Safety\Models\DomainBlacklist;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 
@@ -79,7 +80,15 @@ test('links stop at once when the account is suspended or the link is switched o
 
     $links = app(LinkService::class);
     expect($links->cacheKey('MIXEDCASE'))->toBe($links->cacheKey($link->slug));
-    // Two names that differ only in case (SQLite allows it) never answer for each other.
+    if (DB::getDriverName() !== 'sqlite') {
+        // MySQL and MariaDB: both spellings open the one link, and both stop when it is switched off.
+        $this->get('/l/MIXEDCASE')->assertRedirect('https://example.com');
+        $link->update(['status' => 'inactive']);
+        $this->get('/l/MIXEDCASE')->assertNotFound();
+
+        return;
+    }
+    // SQLite can hold two names that differ only in case: they never answer for each other.
     plainLink($user, 'mixedcase', 'https://example.org/second');
     $this->get('/l/mixedcase')->assertRedirect('https://example.org/second');
     $this->get('/l/MixedCase')->assertRedirect('https://example.com');
