@@ -124,27 +124,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Screen readers.** The fields of the Create dialog, the campaign tags, routing rules and WhatsApp numbers are read with their names.
 - **Date fields.** The calendar button of a date field can be seen in the dark theme.
 - **Installer: passwords.** A database or mail password with a backslash, a quote or a dollar sign is saved as you typed it. Before, a backslash could get lost, and LinkHop could not sign in to the database.
-- **Installer: PHP extensions.** It checks everything LinkHop needs, `gd` and `zip` included, and names the packages to install. Before, Composer could stop half-way on a clean Ubuntu. It also says when the program for the nightly backup (`sqlite3` or `mysqldump`) is missing.
-- **Your own server without https.** Pages load their styles and scripts at a plain `http://` address, for example on a home network.
+- **Installer: PHP extensions.** It checks everything LinkHop needs, gd and zip included, and names the packages to install. Before, Composer could stop half-way on a clean Ubuntu. It also says when the program for the nightly backup (sqlite3 or mysqldump) is missing.
+- **Your own server without https.** Pages load their styles and scripts at a plain http:// address, for example on a home network.
 - **Your own server: the other apps.** NoteHop, FileHop, PayHop, BioHop and PixelHop show up in the app switcher once they are installed next to LinkHop, and Imperium shows up for admins.
-- **Your own server: mail.** Notices about reports, broken links and backups go to you, and visitors see your support address (`SUPPORT_EMAIL`). Without a setting they used to go to hel.ink.
-- **Self-hosting guide.** The README says in all nine languages that the scheduler has to run too, and `.env.example` lists the settings for limits, safety checks, trusted hosts and mail addresses.
+- **Your own server: mail.** Notices about reports, broken links and backups go to you, and visitors see your support address (SUPPORT_EMAIL). Without a setting they used to go to hel.ink.
+- **Self-hosting guide.** The README says in all nine languages that the scheduler has to run too, and .env.example lists the settings for limits, safety checks, trusted hosts and mail addresses.
 - **Numbers in your language.** Counts are written the way your language writes them, 1.200 in German and 1 200 in French, in lists, charts and the map. One click is "1 click", no longer "1 clicks", and the same goes for countries, visitors and rules.
 - **Import.** If the second file you choose cannot be read, the preview of the first one is gone, so you cannot create those links by mistake.
-- **API.** A problem with `alias` is reported under `alias` in `messages`. It used to come under `slug`.
+- **API.** A problem with alias is reported under alias in messages. It used to come under slug.
 - **Images and health checks.** They no longer set a session cookie, so a cache in between can keep the images, and a health check every minute leaves nothing behind in the database.
-- **Your own server: guest links without captcha keys.** The guest form and the abuse report work on a new install without Cloudflare Turnstile keys. `.env.example` used to hold made-up keys, so Cloudflare refused every guest. The new setting `TURNSTILE_ENABLED=false` goes without the check and keeps the rate limits; `install.sh` sets it when you give no keys and removes the made-up ones from older installs.
-- **Your own server on plain http.** With `APP_ENV=production` and an `http://` address, links stay on http. They used to point to https, where nothing answered.
-- **Installer: comments.** A line such as `# KEY=off goes without it` above a setting is no longer mistaken for the setting.
+- **Your own server: guest links without captcha keys.** The guest form and the abuse report work on a new install without Cloudflare Turnstile keys. .env.example used to hold made-up keys, so Cloudflare refused every guest. The new setting TURNSTILE_ENABLED=false goes without the check and keeps the rate limits; install.sh sets it when you give no keys and removes the made-up ones from older installs.
+- **Your own server on plain http.** With APP_ENV=production and an http:// address, links stay on http. They used to point to https, where nothing answered.
+- **Installer: comments.** A line such as # KEY=off goes without it above a setting is no longer mistaken for the setting.
 - **Footer and language menu.** The small grey letters are darker, and a screen reader hears "Language: EN" on the language button.
 - **Phone menu.** The menu no longer covers a page for a moment while it loads.
-- **Uninstalling with `--purge`.** It deletes only what LinkHop made itself. Your own files next to the uploads or backups stay and are listed, a linked folder or a separate disk is left alone, and a database inside `storage/` stops it before anything is deleted.
-- **Install, update and uninstall scripts.** The commands they print can be copied when the folder has a space in its name, and `start.sh` says so when an older copy still runs instead of starting a second worker.
+- **Uninstalling with --purge.** It deletes only what LinkHop made itself. Your own files next to the uploads or backups stay and are listed, a linked folder or a separate disk is left alone, and a database inside storage/ stops it before anything is deleted.
+- **Install, update and uninstall scripts.** The commands they print can be copied when the folder has a space in its name, and start.sh says so when an older copy still runs instead of starting a second worker.
 - **Cookies and shared caches.** A permanent redirect of a short link could be kept by a cache between the server and the visitor together with the session cookie of the first visitor. Such answers are now private to one browser, and the sitemap and brand images start no session.
 - **Counted sentences.** In several languages a sentence could say "1 link" for a number that is not one, and Russian used the wrong ending after 2 and 21. Every language now has the right form for every number.
-- **A missing database stops the scripts.** `install.sh` and `update.sh` no longer make an empty database when the hub's file is not there, for example because its disk is not connected. They stop before anything changes.
-- **After an update.** `update.sh` says so when the copy that ran before it still answers, because its queue worker has stopped. A port that another user's program holds, such as Docker, now counts as in use.
-- **Leaving an app out.** `BIOHOP_ENABLED=false` in `.env`, or the same line of another app, keeps that app out of the menu, also when the hub lists it. Older installers wrote that line for BioHop and PixelHop by themselves; `update.sh` and `install.sh` take it out once.
+- **A missing database stops the scripts.** install.sh and update.sh no longer make an empty database when the hub's file is not there, for example because its disk is not connected. They stop before anything changes.
+- **After an update.** update.sh says so when the copy that ran before it still answers, because its queue worker has stopped. A port that another user's program holds, such as Docker, now counts as in use.
+- **Leaving an app out.** BIOHOP_ENABLED=false in .env, or the same line of another app, keeps that app out of the menu, also when the hub lists it. Older installers wrote that line for BioHop and PixelHop by themselves; update.sh and install.sh take it out once.
 - **SQLite with several programs at once.** A click could be lost with "database is locked", and on a slow disk the server could hang for many seconds. The database now lets readers and one writer work side by side, and a program that wants to write waits for its turn.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
