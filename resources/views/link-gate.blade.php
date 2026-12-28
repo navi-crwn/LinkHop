@@ -253,7 +253,7 @@
     <main class="container" role="main">
         <div class="card">
             <div class="brand-header">
-                <a href="{{ url('/') }}" class="brand-logo" aria-label="LinkHop Homepage">
+                <a href="{{ url('/') }}" class="brand-logo" aria-label="LinkHop">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-indigo-400">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
                     </svg>
@@ -334,7 +334,7 @@
         </div>
 
         <div class="brand-credit">
-            <span>Powered by</span>
+            <span>{{ __('Powered by') }}</span>
             <a href="{{ url('/') }}">LinkHop</a>
         </div>
     </main>

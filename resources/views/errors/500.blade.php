@@ -27,7 +27,7 @@
             <p class="mt-2 text-sm text-slate-500 dark:text-white/60">{{ __('Try again in a moment. If it keeps happening, send a message to the address below.') }}</p>
             @if(config('app.debug'))
             <div class="mt-6 rounded-lg bg-slate-100 p-4 text-left dark:bg-white/10">
-                <p class="font-mono text-xs">Error Code: {{ $exception->getCode() ?: 500 }}</p>
+                <p class="font-mono text-xs">{{ __('Error code:') }} {{ $exception->getCode() ?: 500 }}</p>
                 <p class="mt-1 font-mono text-xs opacity-75">{{ $exception->getMessage() }}</p>
             </div>
             @endif

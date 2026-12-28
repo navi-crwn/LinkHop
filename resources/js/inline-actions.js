@@ -46,7 +46,7 @@ function ask(el, anchor) {
 function copyText(button, text) {
     const original = button.textContent;
     navigator.clipboard?.writeText(text).then(() => {
-        button.textContent = button.dataset.copiedText || 'Copied!';
+        button.textContent = button.dataset.copiedText || '✓';
         setTimeout(() => (button.textContent = original), 2000);
     });
 }

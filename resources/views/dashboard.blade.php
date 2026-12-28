@@ -46,12 +46,12 @@
     @if (auth()->user()->isAdmin())
         {{-- The admin pages moved to the HOP control center (Imperium). --}}
         <div class="glass flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-sm">
-            <span class="chip-blue">Admin</span>
-            <span class="min-w-0 flex-1 text-muted">Moderation and platform settings live in {{ config('hop.control_name') }}, the HOP control center.</span>
+            <span class="chip-blue">{{ __('Admin') }}</span>
+            <span class="min-w-0 flex-1 text-muted">{{ __('Moderation and platform settings live in :name, the HOP control center.', ['name' => __(config('hop.control_name', 'Control center'))]) }}</span>
             @if (config('hop.control_url'))
-                <a href="{{ config('hop.control_url') }}" class="font-medium text-indigo-600 hover:underline dark:text-indigo-300">Open {{ config('hop.control_name') }} &rarr;</a>
+                <a href="{{ config('hop.control_url') }}" class="font-medium text-indigo-600 hover:underline dark:text-indigo-300">{{ __('Open :name', ['name' => __(config('hop.control_name', 'Control center'))]) }} &rarr;</a>
             @else
-                <a href="{{ route('admin.control') }}" class="font-medium text-indigo-600 hover:underline dark:text-indigo-300">Where did the admin panel go?</a>
+                <a href="{{ route('admin.control') }}" class="font-medium text-indigo-600 hover:underline dark:text-indigo-300">{{ __('Where did the admin panel go?') }}</a>
             @endif
         </div>
     @endif
@@ -63,15 +63,15 @@
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
             </div>
             <div class="min-w-0 flex-1">
-                <p class="eyebrow">Link created</p>
+                <p class="eyebrow">{{ __('Link created') }}</p>
                 <a href="{{ $newLink->short_url }}" target="_blank" class="block truncate font-mono text-base font-semibold text-indigo-600 dark:text-indigo-300">{{ $newLink->short_url }}</a>
                 <p class="truncate text-xs text-muted">→ {{ $newLink->target_url }}</p>
             </div>
             <div class="flex gap-2">
                 <button type="button" class="btn-primary btn-sm" @click="navigator.clipboard.writeText(@js($newLink->short_url)); copied = true; setTimeout(() => copied = false, 2000)">
-                    <span x-text="copied ? 'Copied' : 'Copy'">Copy</span>
+                    <span x-text="copied ? @js(__('Copied')) : @js(__('Copy'))">{{ __('Copy') }}</span>
                 </button>
-                <a href="{{ route('links.show', $newLink) }}" class="btn-soft btn-sm">Stats</a>
+                <a href="{{ route('links.show', $newLink) }}" class="btn-soft btn-sm">{{ __('Analytics') }}</a>
             </div>
         </div>
     @endif
@@ -96,7 +96,7 @@
                         @php $d = now()->subDays(6 - $i); @endphp
                         <div class="flex min-w-0 flex-1 flex-col items-center gap-1">
                             <div class="flex w-full flex-1 items-end">
-                                <div class="w-full rounded-t-md bg-indigo-500/80" style="height: {{ max(4, round($n / $week['max'] * 100)) }}%" title="{{ $d->format('D d M') }}: {{ $n }}"></div>
+                                <div class="w-full rounded-t-md bg-indigo-500/80" style="height: {{ max(4, round($n / $week['max'] * 100)) }}%" title="{{ $d->translatedFormat('D j M') }}: {{ $n }}"></div>
                             </div>
                             <span class="text-[10px] text-muted">{{ $d->isoFormat('dd') }}</span>
                         </div>

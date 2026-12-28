@@ -266,7 +266,7 @@ class LinkController extends Controller
                     'id' => $link->id,
                     'qr_code_url' => $link->qr_code_path ? Storage::disk('public')->url($link->qr_code_path).'?t='.time() : null,
                 ],
-                'message' => 'Link created successfully!',
+                'message' => __('Link created'),
             ]);
         }
 
@@ -736,7 +736,7 @@ class LinkController extends Controller
             // The other site failed (404, timeout, TLS...): a problem with that URL, not a server error.
             return response()->json([
                 'success' => false,
-                'error' => 'Could not fetch Open Graph data',
+                'error' => __('Could not read that page.'),
             ], 422);
         }
     }

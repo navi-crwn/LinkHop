@@ -1,10 +1,10 @@
 @php use Illuminate\Support\Str; use Illuminate\Support\Facades\Storage; @endphp
 <x-app-layout>
     <x-slot name="pageTitle">{{ __('Analytics') }}: /{{ $link->slug }}</x-slot>
-    <x-page-header title="/{{ $link->slug }}" subtitle="Analytics for the last {{ $rangeInDays }} days">
+    <x-page-header title="/{{ $link->slug }}" subtitle="{{ __('Analytics for the last :days days', ['days' => $rangeInDays]) }}">
         <x-slot name="actions">
-            <a href="{{ route('links.index') }}" class="btn-ghost btn-sm">My links</a>
-            <a href="{{ route('links.edit', $link) }}" class="btn-primary btn-sm">Edit link</a>
+            <a href="{{ route('links.index') }}" class="btn-ghost btn-sm">{{ __('My links') }}</a>
+            <a href="{{ route('links.edit', $link) }}" class="btn-primary btn-sm">{{ __('Edit link') }}</a>
         </x-slot>
     </x-page-header>
 
@@ -14,7 +14,7 @@
     <div class="grid grid-cols-1 gap-3 lg:grid-cols-4">
         <section class="glass-card flex items-center gap-4 lg:col-span-3">
             <div class="min-w-0 flex-1">
-                <p class="eyebrow">Short link</p>
+                <p class="eyebrow">{{ __('Short link') }}</p>
                 <div class="mt-0.5 flex flex-wrap items-center gap-1">
                     <a href="{{ $link->short_url }}" target="_blank" rel="noopener" class="break-all text-base font-semibold text-ink hover:text-indigo-600 hover:underline dark:hover:text-indigo-300">{{ $link->short_url }}</a>
                     <button type="button" class="icon-btn" title="{{ __('Copy link') }}" aria-label="{{ __('Copy link') }}" data-copied="{{ __('Copied') }}" data-failed="{{ __('Copy failed') }}" x-data @click="hopCopy(@js($link->short_url), $el)">
@@ -58,9 +58,9 @@
             </div>
         </section>
         <div class="stat">
-            <p class="stat-label">Total clicks</p>
+            <p class="stat-label">{{ __('Total clicks') }}</p>
             <p class="stat-value">{{ number_format($link->clicks) }}</p>
-            <p class="text-xs text-muted">{{ number_format($totalClicks) }} in {{ $rangeInDays }} days</p>
+            <p class="text-xs text-muted">{{ __(':count in :days days', ['count' => number_format($totalClicks), 'days' => $rangeInDays]) }}</p>
             <p class="mt-1 text-xs text-muted">{{ __(':count unique visitors', ['count' => number_format($insights['unique'])]) }}</p>
         </div>
     </div>
@@ -124,17 +124,17 @@
 
     <div class="grid grid-cols-1 items-start gap-3 lg:grid-cols-3">
         <section class="glass-card min-w-0 lg:col-span-2">
-            <h2 class="section-title">Daily clicks</h2>
+            <h2 class="section-title">{{ __('Daily clicks') }}</h2>
             <div class="relative mt-3 h-52"><canvas id="clickChart"></canvas></div>
         </section>
         <div class="grid gap-3">
             <section class="glass-card">
-                <h2 class="section-title">Top locations</h2>
+                <h2 class="section-title">{{ __('Top locations') }}</h2>
                 <x-analytics.rank-list class="mt-3" :limit="4" :items="$countries->map(fn ($c) => ['label' => country_name($c->country), 'value' => (int) $c->total, 'flag' => $c->country])" />
             </section>
             <section class="glass-card">
-                <h2 class="section-title">Devices</h2>
-                <x-analytics.rank-list class="mt-3" :limit="4" color="bg-sky-500/70" :items="collect($devices)->map(fn ($count, $device) => ['label' => $device, 'value' => (int) $count])->values()" />
+                <h2 class="section-title">{{ __('Devices') }}</h2>
+                <x-analytics.rank-list class="mt-3" :limit="4" color="bg-sky-500/70" :items="collect($devices)->map(fn ($count, $device) => ['label' => click_label($device), 'value' => (int) $count])->values()" />
             </section>
             @php
                 $src = $insights['sources'];
@@ -156,33 +156,33 @@
     <section class="glass overflow-hidden rounded-2xl" x-data="clickLog()">
         <div class="flex flex-col gap-2 px-4 pb-2 pt-4 md:flex-row md:items-center">
             <div class="flex-1">
-                <h2 class="section-title">Click log</h2>
-                <p class="text-xs text-muted">Latest {{ $recentClicks->count() }} clicks</p>
+                <h2 class="section-title">{{ __('Click log') }}</h2>
+                <p class="text-xs text-muted">{{ __('Latest :count clicks', ['count' => $recentClicks->count()]) }}</p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <input x-model="searchQuery" @input="filterClicks" type="search" placeholder="Country, device, referrer" aria-label="Search clicks" class="input w-52!">
-                <select aria-label="Filter by device" x-model="deviceFilter" @change="filterClicks" class="input w-auto!">
-                    <option value="">All devices</option>
-                    <option value="Mobile">Mobile</option>
-                    <option value="Desktop">Desktop</option>
+                <input x-model="searchQuery" @input="filterClicks" type="search" placeholder="{{ __('Country, device, referrer') }}" aria-label="{{ __('Search clicks') }}" class="input w-52!">
+                <select aria-label="{{ __('Filter by device') }}" x-model="deviceFilter" @change="filterClicks" class="input w-auto!">
+                    <option value="">{{ __('All devices') }}</option>
+                    <option value="Mobile">{{ __('Mobile') }}</option>
+                    <option value="Desktop">{{ __('Desktop') }}</option>
                 </select>
-                <select aria-label="Filter by connection type" x-model="proxyFilter" @change="filterClicks" class="input w-auto!">
-                    <option value="">All traffic</option>
-                    <option value="clean">Clean IPs</option>
-                    <option value="proxy">Proxy / VPN</option>
+                <select aria-label="{{ __('Filter by connection type') }}" x-model="proxyFilter" @change="filterClicks" class="input w-auto!">
+                    <option value="">{{ __('All traffic') }}</option>
+                    <option value="clean">{{ __('Clean IPs') }}</option>
+                    <option value="proxy">{{ __('Proxy / VPN') }}</option>
                 </select>
-                <button type="button" @click="resetFilters" class="btn-ghost btn-sm">Reset</button>
+                <button type="button" @click="resetFilters" class="btn-ghost btn-sm">{{ __('Reset') }}</button>
             </div>
         </div>
         <div class="overflow-x-auto">
             <table class="table-glass">
                 <thead>
                     <tr>
-                        <th>Time</th>
-                        <th>Location</th>
-                        <th class="hidden sm:table-cell">Device</th>
-                        <th class="hidden md:table-cell">Referrer</th>
-                        <th class="text-right">Traffic</th>
+                        <th>{{ __('Time') }}</th>
+                        <th>{{ __('Location') }}</th>
+                        <th class="hidden sm:table-cell">{{ __('Device') }}</th>
+                        <th class="hidden md:table-cell">{{ __('Referrer') }}</th>
+                        <th class="text-right">{{ __('Traffic') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -196,43 +196,43 @@
                         </tr>
                     </template>
                     <tr x-show="filteredClicks.length === 0">
-                        <td colspan="5" class="py-8 text-center text-sm text-muted">No clicks match.</td>
+                        <td colspan="5" class="py-8 text-center text-sm text-muted">{{ __('No clicks match.') }}</td>
                     </tr>
                 </tbody>
             </table>
         </div>
         <div class="flex items-center justify-between border-t border-slate-500/10 px-4 py-2.5" x-show="filteredClicks.length > perPage">
             <p class="text-xs text-muted">
-                <span x-text="(currentPage - 1) * perPage + 1"></span>–<span x-text="Math.min(currentPage * perPage, filteredClicks.length)"></span> of <span x-text="filteredClicks.length"></span>
+                <span x-text="@js(__(':from to :to of :total')).replace(':total', filteredClicks.length).replace(':from', (currentPage - 1) * perPage + 1).replace(':to', Math.min(currentPage * perPage, filteredClicks.length))"></span>
             </p>
             <div class="flex gap-1">
-                <button type="button" @click="currentPage--" :disabled="currentPage === 1" class="btn-ghost btn-sm disabled:opacity-40">Prev</button>
-                <button type="button" @click="currentPage++" :disabled="currentPage * perPage >= filteredClicks.length" class="btn-ghost btn-sm disabled:opacity-40">Next</button>
+                <button type="button" @click="currentPage--" :disabled="currentPage === 1" class="btn-ghost btn-sm disabled:opacity-40">{{ __('Back') }}</button>
+                <button type="button" @click="currentPage++" :disabled="currentPage * perPage >= filteredClicks.length" class="btn-ghost btn-sm disabled:opacity-40">{{ __('Next') }}</button>
             </div>
         </div>
     </section>
 
     <section class="glass-card space-y-3">
         <div class="flex items-center justify-between">
-            <h2 class="section-title">Notes</h2>
+            <h2 class="section-title">{{ __('Link notes') }}</h2>
             <span class="text-xs text-muted">{{ $comments->count() }}</span>
         </div>
         @auth
             <form method="POST" action="{{ route('links.comments.store', $link) }}" class="flex flex-col gap-2 sm:flex-row sm:items-start">
                 @csrf
-                <label for="note-body" class="sr-only">Note</label>
-                <textarea id="note-body" name="body" rows="1" class="input flex-1" placeholder="Add a note" required></textarea>
-                <button class="btn-primary btn-sm shrink-0">Add note</button>
+                <label for="note-body" class="sr-only">{{ __('Note') }}</label>
+                <textarea id="note-body" name="body" rows="1" class="input flex-1" placeholder="{{ __('Add a note') }}" required></textarea>
+                <button class="btn-primary btn-sm shrink-0">{{ __('Add note') }}</button>
             </form>
         @endauth
         <ul class="max-h-56 space-y-1.5 overflow-y-auto">
             @forelse ($comments as $comment)
                 <li class="glass-inset rounded-xl px-3 py-2">
                     <p class="text-sm text-ink">{{ $comment->body }}</p>
-                    <p class="mt-0.5 text-[11px] text-muted">{{ $comment->user->name ?? 'You' }} · {{ $comment->created_at->diffForHumans() }}</p>
+                    <p class="mt-0.5 text-[11px] text-muted">{{ $comment->user->name ?? __('You') }} · {{ $comment->created_at->diffForHumans() }}</p>
                 </li>
             @empty
-                <li class="text-xs text-muted">No notes yet.</li>
+                <li class="text-xs text-muted">{{ __('No notes yet.') }}</li>
             @endforelse
         </ul>
     </section>
@@ -269,17 +269,17 @@
                     allClicks: {!! json_encode($recentClicks->map(function($click) {
                         $ua = $click->user_agent ? app(\App\Services\UserAgentService::class)->parse($click->user_agent) : null;
                         $location = $click->country ? (country_flag($click->country) . ' ' . e(country_name($click->country))) : '-';
-                        $proxyBadge = $click->is_proxy ? '<span class="chip-red">Proxy</span>' : '<span class="chip-green">Clean</span>';
+                        $proxyBadge = $click->is_proxy ? '<span class="chip-red">'.e(__('Proxy')).'</span>' : '<span class="chip-green">'.e(__('Clean')).'</span>';
                         return [
                             'id' => $click->id,
-                            'time' => $click->clicked_at ? $click->clicked_at->format('M d H:i') : $click->created_at->format('M d H:i'),
+                            'time' => ($click->clicked_at ?? $click->created_at)->translatedFormat('j M H:i'),
                             'location' => $location,
-                            'device' => $ua['device'] ?? '-',
-                            'referrer' => Str::limit($click->referer ?? '(direct)', 25),
+                            'device' => click_label($ua['device'] ?? '-'),
+                            'referrer' => Str::limit($click->referer ?? click_label('(direct)'), 25),
                             'proxy_badge' => $proxyBadge,
                             'device_raw' => $ua['device'] ?? '',
                             'is_proxy' => $click->is_proxy,
-                            'search_text' => country_name($click->country) . ' ' . ($ua['device'] ?? '') . ' ' . ($click->referer ?? ''),
+                            'search_text' => country_name($click->country) . ' ' . click_label($ua['device'] ?? '') . ' ' . ($click->referer ?? click_label('(direct)')),
                         ];
                     })) !!},
                     filteredClicks: [],

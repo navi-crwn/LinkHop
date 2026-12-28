@@ -22,7 +22,7 @@ class AutoLogout
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
-                return redirect()->route('login')->with('status', 'For security, you have been logged out after a period of inactivity.');
+                return redirect()->route('login')->with('status', __('You were signed out because you were away for a while. Sign in again.'));
             }
             session(['last_activity_time' => now()]);
         }

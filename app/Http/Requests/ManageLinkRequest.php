@@ -102,8 +102,8 @@ class ManageLinkRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'slug.regex' => 'Slug can only contain letters, numbers, and hyphens.',
-            'target_url.url' => 'Invalid URL format. Please check the URL format.',
+            'slug.regex' => __('Slug can only contain letters, numbers, and hyphens.'),
+            'target_url.url' => __('Invalid URL format. Please check the URL format.'),
         ];
     }
 
@@ -113,7 +113,7 @@ class ManageLinkRequest extends FormRequest
             $url = $this->input('target_url');
             $link = $this->route('link');
             if ($url && ! filter_var($url, FILTER_VALIDATE_URL)) {
-                $validator->errors()->add('target_url', 'Invalid URL format. Please check the URL format.');
+                $validator->errors()->add('target_url', __('Invalid URL format. Please check the URL format.'));
             }
             if (! $validator->errors()->has('fallback_url') && $problem = LinkLimits::fallbackProblem($this->input('fallback_url'), $link)) {
                 $validator->errors()->add('fallback_url', $problem);

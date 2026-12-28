@@ -69,7 +69,7 @@ class RedirectController extends Controller
                 $request->validate(['password' => ['required', 'string']]);
                 $key = 'link-password:'.$link->id.':'.$request->ip();
                 if (RateLimiter::tooManyAttempts($key, 10)) {
-                    return back()->withErrors(['password' => 'Too many attempts. Try again in '.ceil(RateLimiter::availableIn($key) / 60).' min.']);
+                    return back()->withErrors(['password' => __('Too many attempts. Try again in :count min.', ['count' => (int) ceil(RateLimiter::availableIn($key) / 60)])]);
                 }
                 if (! Hash::check($request->input('password'), $link->password_hash)) {
                     RateLimiter::hit($key, 600);

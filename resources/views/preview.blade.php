@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {{-- The family theme (cookie hop_theme), then this page's own old key `theme`, then the system; before first paint. --}}
     @include('partials.theme-boot', ['oldKey' => 'theme'])
-    <title>Link Preview - {{ config('app.name') }}</title>
+    <title>{{ __('Link Preview') }} - {{ config('app.name') }}</title>
     <link rel="icon" href="{{ route('brand.favicon') }}" type="image/png">
     <x-hop::fonts />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -29,25 +29,25 @@
             <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 md:p-12">
                 <div class="text-center mb-8">
                     <a href="{{ url('/') }}" class="inline-flex items-center justify-center mb-6">
-                        <img x-show="theme === 'dark'" src="{{ route('brand.logo') }}" alt="Logo" class="h-12">
-                        <img x-show="theme === 'light'" src="{{ route('brand.logo.dark') }}" alt="Logo" class="h-12">
+                        <img x-show="theme === 'dark'" src="{{ route('brand.logo') }}" alt="LinkHop" class="h-12">
+                        <img x-show="theme === 'light'" src="{{ route('brand.logo.dark') }}" alt="LinkHop" class="h-12">
                     </a>
                     <div class="mb-6">
                         <svg class="w-16 h-16 mx-auto text-blue-500 dark:text-blue-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
                         <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-                            Link Preview
+                            {{ __('Link Preview') }}
                         </h1>
                         <p class="text-gray-600 dark:text-gray-400">
-                            You are about to be redirected to an external website
+                            {{ __('You are about to open another website') }}
                         </p>
                     </div>
                 </div>
                 <div class="space-y-6">
                     <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
                         <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                            Destination URL:
+                            {{ __('Destination URL') }}
                         </h2>
                         <div class="flex items-start space-x-3">
                             <svg class="w-5 h-5 text-gray-400 dark:text-gray-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -66,7 +66,7 @@
                             <span class="text-5xl font-bold text-blue-600 dark:text-blue-400" x-text="countdown"></span>
                         </div>
                         <p class="text-gray-600 dark:text-gray-400 text-sm">
-                            Redirecting in <span x-text="countdown"></span> seconds...
+                            <span x-text="@js(__('Opens in :count s')).replace(':count', countdown)">{{ __('Redirecting…') }}</span>
                         </p>
                     </div>
                     <div class="flex flex-col sm:flex-row gap-3 pt-4">
@@ -75,7 +75,7 @@
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
                             </svg>
-                            Continue Now
+                            {{ __('Continue') }}
                         </a>
                         {{-- The family's home page is the hub, as everywhere else: a visitor who came for a link
                              should not land in LinkHop's dashboard or its landing page. --}}
@@ -84,7 +84,7 @@
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                             </svg>
-                            Go Back
+                            {{ __('Go back') }}
                         </a>
                     </div>
                 </div>
@@ -96,11 +96,10 @@
                             </svg>
                             <div class="flex-1">
                                 <h3 class="text-sm font-semibold text-yellow-800 dark:text-yellow-300 mb-1">
-                                    Safety Warning
+                                    {{ __('Safety warning') }}
                                 </h3>
                                 <p class="text-xs text-yellow-700 dark:text-yellow-400">
-                                    {{ config('app.name') }} is not responsible for the content of external websites. 
-                                    Please ensure you trust the destination before proceeding.
+                                    {{ __('This website does not belong to :app. Continue only if you trust it.', ['app' => config('app.name')]) }}
                                 </p>
                             </div>
                         </div>
@@ -115,13 +114,13 @@
                         <svg x-show="theme === 'light'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
                         </svg>
-                        <span>Toggle Theme</span>
+                        <span>{{ __('Switch light or dark theme') }}</span>
                     </button>
                 </div>
             </div>
             <div class="text-center mt-6">
                 <p class="text-sm text-gray-500 dark:text-gray-400">
-                    © {{ date('Y') }} {{ config('app.name') }}. All rights reserved.
+                    © {{ date('Y') }} {{ config('app.name') }}
                 </p>
             </div>
         </div>

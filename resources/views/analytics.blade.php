@@ -9,7 +9,7 @@
             $domainBreakdown[$host ?: $ref] = ($domainBreakdown[$host ?: $ref] ?? 0) + $total;
         }
         arsort($domainBreakdown);
-        $rows = fn ($data, $flagKey = null) => collect($data)->map(fn ($v, $k) => ['label' => $k, 'value' => (int) $v])->values();
+        $rows = fn ($data, $flagKey = null) => collect($data)->map(fn ($v, $k) => ['label' => click_label($k), 'value' => (int) $v])->values();
         $tabBtn = 'tab';
         $tabOn = 'bg-slate-900/5 text-ink dark:bg-white/10';
         $tabOff = 'text-muted hover:text-ink';
@@ -120,8 +120,8 @@
                         <label class="label" for="analytics-country">{{ __('Location') }}</label>
                         <select id="analytics-country" name="country" data-autosubmit class="input" aria-label="{{ __('Location') }}">
                             <option value="all" @selected($countryFilter === 'all')>{{ __('All locations') }}</option>
-                            @foreach ($availableCountries as $country)
-                                <option value="{{ $country->country ?? 'unknown' }}" @selected(($country->country ?? 'unknown') === $countryFilter)>{{ $country->label }}</option>
+                            @foreach ($availableCountries->sortBy(fn ($c) => country_name($c->country)) as $country)
+                                <option value="{{ $country->country ?? 'unknown' }}" @selected(($country->country ?? 'unknown') === $countryFilter)>{{ country_name($country->country) }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -130,7 +130,7 @@
                         <select id="analytics-device" name="device" data-autosubmit class="input" aria-label="{{ __('Device') }}">
                             <option value="all" @selected($deviceFilter === 'all')>{{ __('All devices') }}</option>
                             @foreach ($availableDevices as $device)
-                                <option value="{{ strtolower($device) }}" @selected(strtolower($device) === $deviceFilter)>{{ $device }}</option>
+                                <option value="{{ strtolower($device) }}" @selected(strtolower($device) === $deviceFilter)>{{ click_label($device) }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -171,7 +171,7 @@
             </div>
             <div class="border-l border-t border-slate-500/15 p-4 md:border-t-0 xl:border-t">
                 <p class="stat-label">{{ __('Top device') }}</p>
-                <p class="stat-value">{{ $topDevice ?? '—' }}
+                <p class="stat-value">{{ $topDevice ? click_label($topDevice) : '—' }}
                     @if ($topDevice && $totalClicks)
                         <span class="text-xs font-normal text-muted">{{ round($devices[$topDevice] / $totalClicks * 100) }}%</span>
                     @endif
@@ -437,6 +437,12 @@
                 return iso3To2[upper] || upper;
             };
             const countryLayers = {};
+            // The shapes come with English names; the browser has them in the reader's language.
+            let regionNames = null;
+            try { regionNames = new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'region' }); } catch (e) {}
+            const countryNameOf = (code, fallback) => {
+                try { return regionNames?.of(code) || fallback; } catch (e) { return fallback; }
+            };
             const clicksLabel = @js(__(':count clicks'));
             const noClicksYet = @js(__('No clicks yet'));
             window.focusCountry = (countryCode) => {
@@ -446,7 +452,7 @@
                     map.fitBounds(countryLayers[normalized].getBounds());
                     countryLayers[normalized].openPopup();
                     const clicks = mapData[normalized] || 0;
-                    const name = countryLayers[normalized].feature?.properties?.name || normalized;
+                    const name = countryNameOf(normalized, countryLayers[normalized].feature?.properties?.name || normalized);
                     setSelectedCountry(name, clicks);
                 }
             };
@@ -513,7 +519,7 @@
                             function onEachFeature(feature, layer) {
                                 const countryCode = normalizeCountryCode(feature.id || feature.properties?.iso_a2);
                                 const clicks = mapData[countryCode] || 0;
-                                const countryName = feature.properties.name;
+                                const countryName = countryNameOf(countryCode, feature.properties.name);
                                 countryLayers[countryCode] = layer;
                                 layer.bindPopup(`
                                     <div class="text-center p-1" style="width: 110px;">
