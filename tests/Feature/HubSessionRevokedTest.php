@@ -4,6 +4,7 @@ use App\Http\Middleware\VerifyHubRequest;
 use App\Models\Link;
 use App\Models\User;
 use App\Support\HopSignature;
+use Hop\Auth\SessionRevoker;
 use Hop\Auth\Ticket;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Support\Facades\Cache;
@@ -91,6 +92,21 @@ test('session.revoked deletes every session row of that person and nobody elseâ€
 
     // (the event request itself opens a session row of its own: look only at the four seeded ones)
     expect(DB::table('sessions')->pluck('id')->intersect(['a', 'b', 'c', 'd'])->sort()->values()->all())->toBe(['c', 'd']);
+});
+
+test('a late session.revoked leaves the sessions of the hub, and a sign-in that is newer than the event', function () {
+    config(['session.driver' => 'database']);
+    $user = User::factory()->create();
+    $event = revokedEvent($user->id);
+    $sent = strtotime($event['at']);
+    $rows = ['hub' => [SessionRevoker::OWNER_KEY => SessionRevoker::HUB], 'newer' => ['hop_profile' => ['iat' => $sent + 60]], 'older' => ['hop_profile' => ['iat' => $sent - 60]]];
+    foreach ($rows as $id => $data) {
+        DB::table('sessions')->insert(['id' => $id, 'user_id' => $user->id, 'ip_address' => '127.0.0.1', 'user_agent' => 't', 'payload' => base64_encode(serialize($data)), 'last_activity' => time()]);
+    }
+
+    hubEvent($event)->assertOk();
+
+    expect(DB::table('sessions')->pluck('id')->intersect(array_keys($rows))->sort()->values()->all())->toBe(['hub', 'newer']);
 });
 
 test('the revoke changes the remember token of that person only', function () {

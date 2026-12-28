@@ -97,6 +97,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Imperium, "Scan again".** The button scans the link at once and switches it off when it is harmful. It did nothing before. Imperium also shows how long guest links are kept; those two values were empty.
 - **Deleted links.** The stored QR picture goes with the link in every case, also when the clean-up job deletes it or the link gets a new name.
 - **Old bio code on your own server.** Only for a server that still has it switched on; bio pages are made in BioHop. Deleting an account or a page no longer removes a picture that another account's page still uses.
+- **Signing out.** When you change your password or e-mail address, the window you do it in stays signed in on a server where LinkHop and the hub share a database. A sign-out that reaches LinkHop late no longer ends a sign-in you made after it.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
