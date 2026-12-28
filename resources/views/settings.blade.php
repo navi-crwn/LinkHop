@@ -48,7 +48,7 @@
                         @foreach ([
                             [__('Profile'), __('Name, username, photo, email.'), hub_url('settings').'#account'],
                             [__('Security'), __('Password and two-factor authentication.'), hub_url('settings').'#2fa'],
-                            [__('API tokens'), __('Tokens with link:* scopes for ShareX, the CLI and BioHop.'), hub_url('settings').'#api'],
+                            [__('API tokens'), __('Tokens with link:* scopes for ShareX, the CLI and BioHop.'), hub_url('settings?scopes=link:create,link:read,link:write').'#api'],
                             [__('Your data'), __('Download everything the HOP apps hold about you, or delete the account.'), hub_url('settings').'#backup'],
                         ] as [$title, $text, $href])
                             <a href="{{ $href }}" class="glass-inset block rounded-xl p-4 transition hover:bg-slate-500/5">

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "245f90d882f7fb0abcc0bb10ab852be6",
+    "content-hash": "81235eced8b4b02b8b3b53f6afbf16bc",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1310,16 +1310,16 @@
         },
         {
             "name": "hop/auth",
-            "version": "v0.2.0",
+            "version": "v0.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/navi-crwn/hop-auth.git",
-                "reference": "c40263c40a05d49ff2be112468d5cf54378d9f95"
+                "reference": "41f2b6cf0899ee91b216cbe82f45ac902635309d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/navi-crwn/hop-auth/zipball/c40263c40a05d49ff2be112468d5cf54378d9f95",
-                "reference": "c40263c40a05d49ff2be112468d5cf54378d9f95",
+                "url": "https://api.github.com/repos/navi-crwn/hop-auth/zipball/41f2b6cf0899ee91b216cbe82f45ac902635309d",
+                "reference": "41f2b6cf0899ee91b216cbe82f45ac902635309d",
                 "shasum": ""
             },
             "require": {
@@ -1343,7 +1343,7 @@
                 "MIT"
             ],
             "description": "HOP shared package: auth.",
-            "time": "2026-11-11T06:24:47+00:00"
+            "time": "2026-12-28T05:55:20+00:00"
         },
         {
             "name": "hop/bio",

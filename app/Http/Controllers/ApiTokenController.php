@@ -36,6 +36,8 @@ class ApiTokenController extends Controller
                 'url' => '{input}',
             ]),
             'URL' => '{json:data.url}',
+            // What ShareX shows when the API refuses, for example "Rate limit of 30 writes per minute exceeded".
+            'ErrorMessage' => '{json:message}',
         ];
         $filename = 'helink-sharex-config.sxcu';
         $content = json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);

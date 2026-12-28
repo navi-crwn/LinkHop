@@ -11,9 +11,9 @@ it('pins hop/ui and hop/auth to tagged releases', function () {
     $locked = fn (string $name) => collect($lock['packages'])->firstWhere('name', $name);
 
     expect($json['require']['hop/ui'])->toBe('^0.5.0')
-        ->and($json['require']['hop/auth'])->toBe('^0.2.0')
+        ->and($json['require']['hop/auth'])->toBe('^0.3.0')
         ->and($locked('hop/ui')['version'])->toMatch('/^v0\.5\.\d+$/')
-        ->and($locked('hop/auth')['version'])->toMatch('/^v0\.2\.\d+$/')
+        ->and($locked('hop/auth')['version'])->toMatch('/^v0\.3\.\d+$/')
         ->and($locked('hop/ui')['source']['url'])->toStartWith('https://github.com/navi-crwn/')
         ->and($locked('hop/auth')['source']['url'])->toStartWith('https://github.com/navi-crwn/')
         ->and(array_column($lock['aliases'] ?? [], 'package'))->not->toContain('hop/ui', 'hop/auth');
