@@ -11,6 +11,19 @@
     <p>{!! __('<code>GET /api/links/{slug}</code> returns the link with its clicks (<code>link:read</code>). <code>DELETE /api/links/{slug}</code> removes it (<code>link:write</code>).') !!}</p>
     <h2 id="errors">{{ __('Errors') }}</h2>
     <p>{!! __('One shape, <code>{"success": false, "error": "…", "message": "…"}</code>: <code>401</code> unknown or expired token, <code>403</code> missing scope or suspended account, <code>422</code> validation, <code>429</code> quota or rate limit.') !!}</p>
+    <h2 id="limits">{{ __('Limits') }}</h2>
+    @php
+        $limits = \Hop\Auth\ApiLimits::account();
+        $rate = fn (int $minute, int $hour) => __(':minute a minute, :hour an hour', ['minute' => $minute, 'hour' => $hour]);
+    @endphp
+    <ul>
+        <li><strong>{{ __('All requests') }}</strong>: {{ $rate($limits['per_minute'], $limits['per_hour']) }}</li>
+        <li><strong>{{ __('Creating and deleting') }}</strong>: {{ $rate($limits['writes_per_minute'], $limits['writes_per_hour']) }}</li>
+        <li><strong>{{ __('New links') }}</strong>: {{ __(':count a day', ['count' => config('limits.user.max_links_per_day')]) }}</li>
+    </ul>
+    <p>{{ __('The limits belong to your account: all your tokens share them, so a second token gives no extra room. Give each app its own token anyway, so you can revoke one without stopping the others.') }}</p>
+    <p>{!! __('Every answer to a valid token carries <code>RateLimit-Limit</code>, <code>RateLimit-Remaining</code> and <code>RateLimit-Reset</code> (seconds) for the limit you are closest to. <code>X-RateLimit-*</code> has the same values, with Reset as a Unix time.') !!}</p>
+    <p>{!! __('A 429 for too many requests also has <code>Retry-After</code> and, in the body, <code>retry_after</code>. Wait that many seconds and send the request again.') !!}</p>
     <h2 id="sharex">{{ __('ShareX') }}</h2>
     <p>{!! __('A ready-made ShareX config is on the API page of your <a href=":url">dashboard</a>.', ['url' => route('dashboard')]) !!}</p>
 </x-info-page>

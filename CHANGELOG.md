@@ -8,6 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **API limits.** The limit now belongs to your account and is higher: 60 requests a minute and 600 an hour, of which 30 a minute and 300 an hour may create or delete links. All your tokens share it. Before, each token had 100 requests an hour, and a script found out only when it was refused.
+- **API answers.** Every answer to a valid token says how much is left (RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset). A refusal for too many requests says how many seconds to wait.
+- **ShareX.** The config you download now shows the reason when a link could not be made. Download it again to get this.
+
+### Fixed
+
+- **API page.** The whole page is in your language now, and the limits on it are the ones the server really uses. It was almost entirely English. The public API page lists the limits too.
+- **New link, address without an ending.** An address like "nope" is refused with "This is not a complete web address". It used to become a short link to https://nope, which opens nothing. The rule also covers the API, the CSV import, routing rules, A/B split and the fallback address. Links you already have keep working and can still be edited.
+- **Sidebar and top bar.** "Library" in Indonesian, and "New folder", "New tag", "New bio" and the menu and theme buttons in every language, are translated.
+- **Folders and tags with the same name.** If you still have two from before names had to be different, you can save either one without changing its name. The API and the CSV import now put links in the same one, the oldest.
+- **CSV import, default folder.** Links without a folder went to no folder when another folder had the same name as your default one.
+- **Edit link, old link loops.** A link that points at another short link could no longer be saved unless you changed its destination. Its other fields can be edited again.
+- **API, folder.** A folder name over 255 characters is refused with a message. It used to end in a server error.
+- **Home page, API example.** The example used a field name the API does not know. It works now when you copy it.
+
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
 You can now change several links in one step, pick the period you want in Analytics, and edit a link in tabs.
