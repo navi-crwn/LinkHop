@@ -88,7 +88,6 @@ class UserDeletion
             $link->comments()->delete();
             $link->clicks()->delete();
             $link->delete();
-            RetiredSlug::hold($link->slug, null);
             $this->links->forgetCache($link);
             $stats['links']++;
         });

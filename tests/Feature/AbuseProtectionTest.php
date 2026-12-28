@@ -141,11 +141,14 @@ test('abuse scan disables abusive links and suspends the owner', function () {
     $this->artisan('abuse:scan', ['--full' => true])->assertSuccessful();
 
     expect($bad->fresh()->status)->toBe('inactive')
-        ->and($other->fresh()->status)->toBe('inactive')
+        ->and($other->fresh()->status)->toBe('active')
         ->and($spammer->fresh()->status)->toBe(User::STATUS_SUSPENDED)
         ->and($fine->fresh()->status)->toBe('active')
         ->and($normal->fresh()->status)->toBe(User::STATUS_ACTIVE);
     expect(AbuseFlag::where('subject_type', 'link')->where('subject_id', $bad->id)->value('action'))->toBe('disabled');
+    // Switched on, but closed while the account is suspended.
+    $this->get('/l/def456')->assertNotFound();
+    $this->get('/l/ghi789')->assertRedirect();
 });
 
 test('abuse scan respects dismissed findings and purges old disabled items', function () {

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ActivateAtHub;
 use App\Models\AbuseFlag;
 use App\Models\AbuseReport;
 use App\Models\HopApp;
@@ -13,6 +14,7 @@ use App\Models\Link;
 use App\Models\LinkClick;
 use App\Models\User;
 use App\Services\GuestLinkPolicy;
+use App\Services\HubAccounts;
 use App\Services\LinkService;
 use App\Support\ClientNetwork;
 use App\Support\GuestDigest;
@@ -31,7 +33,6 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * HOP App Protocol, content side of HOP ID / LinkHop: links and bio pages,
@@ -245,12 +246,9 @@ class HopContentController extends Controller
                     LinkModeration::mark($l, Link::WARNING_SENSITIVE);
                     break;
                 case 'delete':
-                    if ($l->qr_code_path) {
-                        Storage::disk('public')->delete($l->qr_code_path);
-                    }
-                    $this->links->forgetCache($l);
                     $l->tags()->detach();
                     $l->delete();
+                    $this->links->forgetCache($l);
                     HopAudit::create($audit + ['params' => ['slug' => $l->slug, 'target_url' => $l->target_url]]);
 
                     return response()->json(['ok' => true, 'data' => ['deleted' => true, 'id' => (string) $id]]);
@@ -375,13 +373,15 @@ class HopContentController extends Controller
             if ($action === 'confirm') {
                 $f->update(['status' => AbuseFlag::STATUS_CONFIRMED]);
             } elseif ($action === 'restore' || $action === 'dismiss') {
+                if ($f->subject_type === 'user' && ! $this->restoreAccount($f, $audit)) {
+                    return $this->fail('suspended_by_admin', 'An admin suspended this account, not the scan. Activate it on the page of the account.', 409);
+                }
                 // A finding that only asked for a look, or a mark, never took a page or a block offline.
                 $wasOff = bio_enabled() && in_array($f->action, AbuseFlag::LOCKING, true);
                 match ($f->subject_type) {
                     'link' => $this->restoreLink($f),
                     'bio_page' => $wasOff ? BioPage::whereKey($f->subject_id)->update(['is_published' => true]) : null,
                     'bio_link' => $wasOff ? BioLink::whereKey($f->subject_id)->update(['is_active' => true]) : null,
-                    'user' => User::whereKey($f->subject_id)->update(['status' => User::STATUS_ACTIVE]),
                     default => null,
                 };
                 $f->update(['status' => AbuseFlag::STATUS_DISMISSED]);
@@ -397,6 +397,34 @@ class HopContentController extends Controller
         }
 
         return $this->fail('unknown_type', 'kind must be report or flag', 422);
+    }
+
+    /**
+     * Undo the suspension of the scan. The hub lifts it, as it was the hub that suspended: every app hears of it. When it
+     * cannot be asked, the account works here at once and the hub is asked again later. False: an admin suspended it.
+     */
+    private function restoreAccount(AbuseFlag $flag, array $audit): bool
+    {
+        $user = User::find($flag->subject_id);
+        if (! $user || $flag->status === AbuseFlag::STATUS_DISMISSED) {
+            return true;
+        }
+        $reason = $audit['reason'] ?: 'An admin restored the account: the finding was wrong';
+        $answer = app(HubAccounts::class)->activate($user, $reason, $audit['actor']);
+        if ($answer === HubAccounts::BY_ADMIN) {
+            return false;
+        }
+        if ($answer !== HubAccounts::DONE) {
+            $user->forceFill(['status' => User::STATUS_ACTIVE])->save();
+        }
+        if ($answer === HubAccounts::UNAVAILABLE) {
+            // rescue: without a queue (sync) the job runs, and fails, right here; the restore stands.
+            rescue(function () use ($user, $reason) {
+                ActivateAtHub::dispatch($user->id, $reason)->delay(now()->addMinutes(10));
+            });
+        }
+
+        return true;
     }
 
     /**

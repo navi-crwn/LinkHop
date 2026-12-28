@@ -417,10 +417,9 @@ class LinkController extends Controller
         $link->comments()->delete();
         $moderated = LinkModeration::stands($link);
         $link->delete();
-        // Taken down by an admin, the name is free again; deleted by its owner, it is held for them, or for everybody
-        // when the link was under moderation.
-        if ($link->user_id !== null && (int) $link->user_id === (int) auth()->id()) {
-            RetiredSlug::hold($slug, $moderated ? null : (int) $link->user_id);
+        // Its name is closed to everybody now. Deleted by its owner it is held for them, unless it was under moderation.
+        if (! $moderated && $link->user_id !== null && (int) $link->user_id === (int) auth()->id()) {
+            RetiredSlug::hold($slug, (int) $link->user_id);
         }
         $this->links->forgetCache($link);
         $this->logLink($link, 'deleted', "Deleted link: {$slug}", $linkId);

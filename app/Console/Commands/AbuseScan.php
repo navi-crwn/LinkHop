@@ -417,15 +417,7 @@ class AbuseScan extends Command
                     SuspendAtHub::dispatch($user->id, $reason)->delay(now()->addMinutes(10));
                 });
             }
-            // A suspended spammer's remaining links stop resolving too.
-            Link::where('user_id', $user->id)->where('status', Link::STATUS_ACTIVE)->get()
-                ->each(function (Link $link) {
-                    $link->forceFill(['status' => Link::STATUS_INACTIVE])->save();
-                    $this->links->forgetCache($link);
-                });
-            if (bio_enabled()) {
-                BioPage::where('user_id', $user->id)->update(['is_published' => false]);
-            }
+            // Their links and pages answer "not found" while the account is suspended, and work again when it is restored.
         }
     }
 
