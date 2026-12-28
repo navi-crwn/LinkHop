@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Cache;
  */
 class ClickInsights
 {
-    /** So many different user agents are told apart. Real visitors stay far below it; a script that makes them up does not. */
+    /** So many different user agents are told apart. Real visitors stay far below it; a script that makes them up does not; its clicks count as "Other". */
     private const MAX_AGENTS = 1000;
 
     /**
@@ -59,37 +59,47 @@ class ClickInsights
     }
 
     /**
-     * The browsers and systems of all the clicks, most used first. The database counts each user agent, so every one is
-     * read only once, and what it says is remembered for a week.
+     * The ten most used browsers and systems, and "Other" for the rest, so each list adds up to all the clicks. The database
+     * counts each user agent, so every one is read only once, and what it says is remembered for a week.
      *
+     * @param  int  $total  all the clicks (summarize)
      * @return array{browsers: array<string, int>, systems: array<string, int>}
      */
-    public static function agents(Builder $clicks): array
+    public static function agents(Builder $clicks, int $total): array
     {
-        $counts = (clone $clicks)->whereNotNull('user_agent')->selectRaw('user_agent, COUNT(*) as total')
-            ->groupBy('user_agent')->orderByDesc('total')->limit(self::MAX_AGENTS)->toBase()->pluck('total', 'user_agent');
+        $counts = (clone $clicks)->selectRaw("COALESCE(user_agent, '') as agent, COUNT(*) as total")
+            ->groupBy('agent')->orderByDesc('total')->limit(self::MAX_AGENTS)->toBase()->pluck('total', 'agent');
         $keys = $counts->keys()->mapWithKeys(fn ($agent) => [(string) $agent => 'user-agent:'.sha1((string) $agent)]);
         $known = $keys->isEmpty() ? [] : Cache::many($keys->values()->all());
         $new = $browsers = $systems = [];
-        foreach ($counts as $agent => $total) {
+        foreach ($counts as $agent => $count) {
             $says = $known[$keys[$agent]] ?? null;
             if ($says === null) {
                 $parsed = app(UserAgentService::class)->parse((string) $agent);
                 $new[$keys[$agent]] = $says = [$parsed['browser'], $parsed['os']];
             }
             foreach ([[&$browsers, $says[0]], [&$systems, $says[1]]] as [&$list, $name]) {
-                if ($name !== '') {
-                    $list[$name] = ($list[$name] ?? 0) + (int) $total;
-                }
+                $list[$name ?: 'Unknown'] = ($list[$name ?: 'Unknown'] ?? 0) + (int) $count;
             }
             unset($list);
         }
         if ($new !== []) {
             Cache::putMany($new, 604800);
         }
-        arsort($browsers);
-        arsort($systems);
 
-        return ['browsers' => $browsers, 'systems' => $systems];
+        return ['browsers' => self::top($browsers, $total), 'systems' => self::top($systems, $total)];
+    }
+
+    /**
+     * @param  array<string, int>  $list
+     * @return array<string, int>
+     */
+    private static function top(array $list, int $total): array
+    {
+        arsort($list);
+        $top = array_slice($list, 0, 10, true);
+        $other = $total - array_sum($top);
+
+        return $other > 0 ? $top + ['Other' => $other] : $top;
     }
 }

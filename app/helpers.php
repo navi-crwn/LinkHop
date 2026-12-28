@@ -118,7 +118,7 @@ if (! function_exists('click_label')) {
     /** A word our own click records use for a device, browser or source, in the reader's language; names stay as they are. */
     function click_label(int|string|null $value): string
     {
-        $words = ['Mobile', 'Desktop', 'Tablet', 'Bot', 'Unknown', 'HTTP tool', 'Link preview', 'Other app', '(direct)'];
+        $words = ['Mobile', 'Desktop', 'Tablet', 'Bot', 'Unknown', 'HTTP tool', 'Link preview', 'Other app', 'Other', '(direct)'];
 
         return in_array($value, $words, true) ? __($value) : (string) $value;
     }

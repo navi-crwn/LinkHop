@@ -1827,5 +1827,6 @@
     ":count click so far.|:count clicks so far.": "目前已有 :count 次点击。",
     ":path · :count link|:path · :count links": ":path · :count 个链接",
     "Also create the duplicate row|Also create the :count duplicate rows": "同时创建 :count 个重复行",
-    "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.": "此表单暂时无法提交：防机器人检查已开启，但缺少密钥。如果你是本站管理员，请在 .env 中设置 TURNSTILE_SITE_KEY 和 TURNSTILE_SECRET_KEY，或设置 TURNSTILE_ENABLED=false 以关闭该检查。"
+    "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.": "此表单暂时无法提交：防机器人检查已开启，但缺少密钥。如果你是本站管理员，请在 .env 中设置 TURNSTILE_SITE_KEY 和 TURNSTILE_SECRET_KEY，或设置 TURNSTILE_ENABLED=false 以关闭该检查。",
+    "Other": "其他"
 }
