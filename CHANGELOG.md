@@ -145,6 +145,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A missing database stops the scripts.** `install.sh` and `update.sh` no longer make an empty database when the hub's file is not there, for example because its disk is not connected. They stop before anything changes.
 - **After an update.** `update.sh` says so when the copy that ran before it still answers, because its queue worker has stopped. A port that another user's program holds, such as Docker, now counts as in use.
 - **Leaving an app out.** `BIOHOP_ENABLED=false` in `.env`, or the same line of another app, keeps that app out of the menu, also when the hub lists it. Older installers wrote that line for BioHop and PixelHop by themselves; `update.sh` and `install.sh` take it out once.
+- **SQLite with several programs at once.** A click could be lost with "database is locked", and on a slow disk the server could hang for many seconds. The database now lets readers and one writer work side by side, and a program that wants to write waits for its turn.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
