@@ -55,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **Settings, email notice.** On a server without email, admins saw a list of messages LinkHop has never sent. The notice now names the one it does send: the email about a destination that stopped answering.
+- **Feature page, button.** "Shorten a link" at the end of the page is readable again in the light theme. Its text was dark blue on blue.
 - **Imperium, details of a bio page.** Opening them ended in a server error on a server with MariaDB or MySQL. They now load, with the blocks in the order of the page.
 - **Imperium, blocking an address.** An end date that is not a date, is over already or lies after 2037 is refused with a message. The first and the last ended in a server error, and a date in the past made a block that did nothing.
 - **Start and end dates.** A date after 2037 or before 2000 is refused with a message, in the form, the API and the CSV import. It used to end in a server error.

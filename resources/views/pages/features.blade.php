@@ -84,7 +84,7 @@
     </div>
 
     <div class="not-prose mt-12 text-center">
-        <a class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 px-8 py-4 font-semibold text-white shadow-lg shadow-sky-600/20 transition hover:from-sky-500 hover:to-indigo-500" href="{{ route('home') }}">
+        <a class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 px-8 py-4 font-semibold text-white! no-underline! shadow-lg shadow-sky-600/20 transition hover:from-sky-500 hover:to-indigo-500" href="{{ route('home') }}">
             {{ __('Shorten a link') }} &rarr;
         </a>
     </div>
