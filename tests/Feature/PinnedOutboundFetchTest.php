@@ -155,3 +155,9 @@ test('an account can ask for a title or a preview 30 times a minute', function (
     }
     $this->actingAs($user)->postJson($path, ['url' => 'http://127.0.0.1/x'])->assertStatus(429);
 })->with(['/links/fetch-og', '/api/utils/fetch-title']);
+
+test('a host that answers with an address inside a private network is not fetched', function (string $ip) {
+    app()->instance(UrlGuard::class, tableGuard(['inside.example' => ['93.184.216.34', $ip]]));
+
+    expect(fn () => PinnedFetch::curl('https://inside.example/'))->toThrow(RuntimeException::class);
+})->with(['10.0.0.7', '100.64.0.7', '198.18.0.7', '192.0.0.7', '::ffff:10.0.0.7', '64:ff9b::a00:7', '64:ff9b:1::a00:7', '2002:a00:7::1']);

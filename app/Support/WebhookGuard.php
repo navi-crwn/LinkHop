@@ -65,41 +65,9 @@ class WebhookGuard extends UrlGuard
         };
     }
 
+    /** The package's check, open to the callers here. fec0::/10, private addresses from before fc00::/7, is the one range it lets through. */
     public function isPublicAddress(string $ip): bool
     {
-        if (! filter_var($ip, FILTER_VALIDATE_IP)) {
-            return false;
-        }
-        $bytes = inet_pton($ip);
-        if ($bytes !== false && strlen($bytes) === 16) {
-            // An IPv4 address carried inside an IPv6 one: IPv4-mapped, NAT64 and 6to4 take the checks of the IPv4 address.
-            $embedded = null;
-            if (str_starts_with($bytes, str_repeat("\0", 10)."\xff\xff")) {
-                $embedded = substr($bytes, 12, 4);
-            } elseif (str_starts_with($bytes, "\x00\x64\xff\x9b".str_repeat("\0", 8))) {
-                $embedded = substr($bytes, 12, 4);
-            } elseif (str_starts_with($bytes, "\x20\x02")) {
-                $embedded = substr($bytes, 2, 4);
-            }
-            if ($embedded !== null && ! $this->isPublicAddress(inet_ntop($embedded))) {
-                return false;
-            }
-            // fe80::/10 (link-local), fec0::/10 (site-local), :: and ::1
-            $first = ord($bytes[0]);
-            $second = ord($bytes[1]);
-            if ($first === 0xFE && ($second & 0xC0) >= 0x80) {
-                return false;
-            }
-            if ($bytes === str_repeat("\0", 16) || $bytes === str_repeat("\0", 15)."\x01") {
-                return false;
-            }
-        } elseif ($bytes !== false && strlen($bytes) === 4) {
-            // 100.64.0.0/10 (shared address space) is not flagged by PHP's filter
-            if (ord($bytes[0]) === 100 && (ord($bytes[1]) & 0xC0) === 64) {
-                return false;
-            }
-        }
-
-        return $this->isPublicIp($ip);
+        return ! preg_match('/^fe[c-f]/i', $ip) && $this->isPublicIp($ip);
     }
 }
