@@ -10,9 +10,9 @@
     x-transition:leave="transition ease-in duration-150"
     x-transition:leave-start="opacity-100"
     x-transition:leave-end="opacity-0"
-    class="fixed inset-0 z-[60] flex items-center justify-center p-4"
+    class="fixed inset-0 z-[60] m-0! flex items-center justify-center p-4"
     {{-- Escape closes the innermost layer only: an option sheet, then an open folder/tag list, then the modal itself. --}}
-    @keydown.escape.window="if (sheet) { closeSheet(); } else if (showFolderModal) { showFolderModal = false; } else if (showTagModal) { showTagModal = false; } else if (activeDropdown) { activeDropdown = null; tagSearch = ''; folderSearch = ''; } else if (panel) { closePanel(); }"
+    @keydown.escape.window="closeTop()"
 >
     <div @click="if (!sheet && !showFolderModal && !showTagModal) { closePanel(); }" class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
     <div
@@ -24,6 +24,8 @@
         x-transition:leave-start="opacity-100 scale-100"
         x-transition:leave-end="opacity-0 scale-95"
         class="relative z-10 w-full max-w-5xl max-h-[90vh] rounded-2xl glass-strong glass-popover no-skin flex flex-col"
+        x-modal="panel"
+        data-modal-close="closeTop()"
         role="dialog"
         aria-modal="true"
         aria-label="{{ __('Create new link') }}"
@@ -73,7 +75,7 @@
                                 <p class="text-xs text-slate-500 dark:text-slate-400">{{ __('Download your custom QR code as PNG, JPG, or SVG') }}</p>
                                 <div class="flex flex-wrap gap-2">
                                     <a 
-                                        :href="`/links/${createdLink?.id}/qr/png`" 
+                                        :href="createdLink ? `/links/${createdLink.id}/qr/png` : null" 
                                         download 
                                         class="btn-soft btn-dense"
                                     >
@@ -83,7 +85,7 @@
                                         PNG
                                     </a>
                                     <a 
-                                        :href="`/links/${createdLink?.id}/qr/jpg`" 
+                                        :href="createdLink ? `/links/${createdLink.id}/qr/jpg` : null" 
                                         download 
                                         class="btn-soft btn-dense"
                                     >
@@ -93,7 +95,7 @@
                                         JPG
                                     </a>
                                     <a 
-                                        :href="`/links/${createdLink?.id}/qr/svg`" 
+                                        :href="createdLink ? `/links/${createdLink.id}/qr/svg` : null" 
                                         download 
                                         class="btn-soft btn-dense"
                                     >
@@ -110,7 +112,7 @@
                     <div class="form-actions">
                         <button
                             type="button"
-                            @click="resetForm()"
+                            @click="resetForm(); focusSoon('modal-target-url')"
                             class="btn-outline"
                         >
                             {{ __('Create another link') }}
@@ -152,6 +154,7 @@
                                 </label>
                                 <input 
                                     id="modal-target-url"
+                                    autofocus
                                     type="url" 
                                     x-model="formData.target_url"
                                     @input="error = ''; debouncedFetchOg(); if(!formData.slug) { debouncedGenerateSlug(); }"
@@ -509,6 +512,8 @@
         <div 
             @click.stop
             data-sheet="utm"
+            x-modal="sheet === 'utm'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Campaign tags (UTM)') }}"
@@ -541,6 +546,8 @@
         <div 
             @click.stop
             data-sheet="schedule"
+            x-modal="sheet === 'schedule'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Schedule & limits') }}"
@@ -598,6 +605,8 @@
         <div 
             @click.stop
             data-sheet="protect"
+            x-modal="sheet === 'protect'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Protection') }}"
@@ -670,6 +679,8 @@
         <div 
             @click.stop
             data-sheet="app"
+            x-modal="sheet === 'app'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Open in the app') }}"
@@ -703,6 +714,8 @@
         <div 
             @click.stop
             data-sheet="routing"
+            x-modal="sheet === 'routing'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Routing and split') }}"
@@ -735,6 +748,8 @@
         <div 
             @click.stop
             data-sheet="wa"
+            x-modal="sheet === 'wa'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('WhatsApp rotator') }}"
@@ -767,6 +782,8 @@
         <div 
             @click.stop
             data-sheet="og"
+            x-modal="sheet === 'og'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Custom link preview') }}"
@@ -888,6 +905,8 @@
         <div 
             @click.stop
             data-sheet="qr"
+            x-modal="sheet === 'qr'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('QR code design') }}"
@@ -1057,6 +1076,7 @@
         <div class="absolute inset-0 bg-black/90 backdrop-blur-xs"></div>
         <div 
             @click.stop
+            x-modal="showFolderModal"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Create new folder') }}"
@@ -1100,6 +1120,7 @@
         <div class="absolute inset-0 bg-black/90 backdrop-blur-xs"></div>
         <div 
             @click.stop
+            x-modal="showTagModal"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Create new tag') }}"
@@ -1240,9 +1261,6 @@ function linkCreationModal() {
                 // Let the campaign tag builder re-read the tags already on the address.
                 window.dispatchEvent(new CustomEvent('open-utm'));
             }
-            this.$nextTick(() => {
-                document.querySelector(`[data-sheet="${name}"] input, [data-sheet="${name}"] select, [data-sheet="${name}"] textarea, [data-sheet="${name}"] button`)?.focus();
-            });
         },
         closeSheet() {
             const name = this.sheet;
@@ -1255,6 +1273,20 @@ function linkCreationModal() {
                 const target = trigger && trigger.offsetParent !== null ? trigger : document.querySelector(`[data-chip="${name}"]`);
                 target?.focus();
             });
+        },
+        // The focus on a field that is about to be shown.
+        focusSoon(id, tries = 20) {
+            const field = document.getElementById(id);
+            field?.focus();
+            if (document.activeElement !== field && tries > 0) setTimeout(() => this.focusSoon(id, tries - 1), 30);
+        },
+        // Escape: the innermost layer that is open, and only that one.
+        closeTop() {
+            if (this.sheet) this.closeSheet();
+            else if (this.showFolderModal) this.showFolderModal = false;
+            else if (this.showTagModal) this.showTagModal = false;
+            else if (this.activeDropdown) { this.activeDropdown = null; this.tagSearch = ''; this.folderSearch = ''; }
+            else if (this.panel) this.closePanel();
         },
         closePanel() {
             this.panel = false;
@@ -1436,6 +1468,8 @@ function linkCreationModal() {
                 if (response.ok && data.success) {
                     this.createdLink = data.link;
                     this.created++;
+                    // The form and its button are gone: the focus goes to the new address.
+                    this.focusSoon('flinkcr-1');
                     return;
                 }
                 const fieldErrors = data.errors ? Object.values(data.errors).flat() : [];
