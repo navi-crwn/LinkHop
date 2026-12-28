@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **FAQ.** New answers about the limits of an account, the name of a link you delete, and why Analytics shows fewer VPN and proxy visits.
 - **API docs.** The public page and the one in the dashboard now list every field you can send, and how to list, read and delete links. The example answer has the address form that links have today.
 - **Indonesian privacy page.** It says "kamu" like the rest of LinkHop.
+- **Faster links with rules.** Links with a click limit, routing rules, app links or WhatsApp numbers open about ten times faster. The list of browsers and devices was read again for every visit.
 
 ### Security
 
@@ -103,6 +104,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Running it yourself, one database for several apps.** The hub, LinkHop and BioHop took jobs from the same queue, so a click or a message could end up with an app that cannot read it and get lost or arrive minutes late. LinkHop has its own queue now ("linkhop", DB_QUEUE), and takes over what still waits in the old one. If your worker runs with --queue=default, change that to --queue=linkhop.
 - **Running install.sh again on your own server.** It keeps the hub, the database, the address, the port, the mail settings and the keys of the LinkHop that is there, unless you give a flag. Before, install.sh --yes installed a second, empty hub and pointed LinkHop at its database, so all links and accounts seemed gone. An option without its value gets a clear message, and so does a new hub with --db mysql, which became SQLite without a word. Database passwords with $, " or \ work now.
 - **uninstall.sh --purge.** It no longer says that it deletes the database, which is the hub's and always stayed. It also removes the copies of .env, which hold passwords, and leaves the files of LinkHop itself alone, so update.sh works in the same folder afterwards.
+- **Dates in the API and in a CSV file.** A time that names its time zone, like 2027-01-01T00:00+07:00, is now that moment. It was read as UTC, so the link started or stopped hours too late or too early. A time without a zone is UTC, as before; the API page and the import page say so.
+- **Click times.** A click gets the time of the visit. When the background worker was behind or had stopped, clicks got the time at which it caught up, so charts, days and visitor counts were off.
+- **Click limits and link checks.** A HEAD request, which chat apps and monitors send to look where a link goes, no longer counts as a click, uses up a click limit or takes the turn of a WhatsApp number.
+- **Very long addresses under /l/.** A name with more than about 235 letters shows the "Link not found" page. It ended in a server error and an alert to the admin.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 

@@ -16,6 +16,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
@@ -25,10 +26,13 @@ class LogLinkClick implements ShouldBeEncrypted, ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     /**
-     * What Cloudflare says about the visitor's country (VisitorCountry::header). Not promoted: a job queued by the
-     * version before has no such property, and only a default here fills the gap.
+     * What Cloudflare says about the visitor's country (VisitorCountry::header). Not promoted, like the next one: a job
+     * queued by the version before has no such property, and only a default here fills the gap.
      */
     protected ?string $countryHeader = null;
+
+    /** When the visitor came (Unix time). The worker may be hours behind; the visit still belongs to its own hour and day. */
+    protected ?int $visitedAt = null;
 
     public function __construct(
         protected int $linkId,
@@ -41,9 +45,11 @@ class LogLinkClick implements ShouldBeEncrypted, ShouldQueue
         protected ?int $variant = null,
         // direct, qr or nfc (ClickSource), taken from ?src= on the short address
         protected string $source = ClickSource::DIRECT,
-        ?string $countryHeader = null
+        ?string $countryHeader = null,
+        ?int $visitedAt = null
     ) {
         $this->countryHeader = $countryHeader;
+        $this->visitedAt = $visitedAt;
     }
 
     public function handle(GeoIpService $geoIp): void
@@ -73,17 +79,20 @@ class LogLinkClick implements ShouldBeEncrypted, ShouldQueue
         if ($this->countryHeader === VisitorCountry::TOR) {
             $proxyData = ['is_proxy' => true, 'type' => 'tor', 'confidence' => 100];
         }
+        $visitedAt = $this->visitedAt === null ? now() : Carbon::createFromTimestamp($this->visitedAt, config('app.timezone'));
         try {
             // The count comes first: it is what lasts, the row below is deleted after 30 days (clicks:purge).
             if (! $this->counted) {
                 $link->increment('clicks');
             }
-            $link->last_clicked_at = now();
-            $link->saveQuietly();
+            if ($link->last_clicked_at === null || $visitedAt->gt($link->last_clicked_at)) {
+                $link->last_clicked_at = $visitedAt;
+                $link->saveQuietly();
+            }
             LinkClick::create([
                 'link_id' => $link->id,
                 'referer' => self::fit($this->referer),
-                'visitor_hash' => VisitorHash::daily($this->ip, $this->userAgent),
+                'visitor_hash' => VisitorHash::daily($this->ip, $this->userAgent, $visitedAt),
                 'source' => in_array($this->source, ClickSource::ALLOWED, true) ? $this->source : ClickSource::DIRECT,
                 'in_app' => $agent['in_app'],
                 'country' => $geoData['country'],
@@ -96,7 +105,7 @@ class LogLinkClick implements ShouldBeEncrypted, ShouldQueue
                 'proxy_confidence' => $proxyData['confidence'],
                 'user_agent' => self::fit($this->userAgent ?? 'unknown'),
                 'variant' => $this->variant,
-                'clicked_at' => now(),
+                'clicked_at' => $visitedAt,
             ]);
             Cache::put('queue:heartbeat', now()->toDateTimeString(), now()->addMinutes(5));
         } catch (\Throwable $e) {

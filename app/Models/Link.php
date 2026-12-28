@@ -73,6 +73,9 @@ class Link extends Model
         'check_failures' => 'integer',
     ];
 
+    /** The width of the slug column. */
+    public const SLUG_LENGTH = 64;
+
     public const STATUS_ACTIVE = 'active';
 
     public const STATUS_INACTIVE = 'inactive';
@@ -229,6 +232,12 @@ class Link extends Model
     public function getLegacyUrlAttribute(): string
     {
         return str_replace('www.', '', public_url($this->slug));
+    }
+
+    /** The database holds UTC. A time that names its own zone ("+07:00", from the API or a CSV file) is turned into it first. */
+    public function fromDateTime($value)
+    {
+        return empty($value) ? $value : parent::fromDateTime($this->asDateTime($value)->setTimezone(config('app.timezone')));
     }
 
     protected static function booted(): void
