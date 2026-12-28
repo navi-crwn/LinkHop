@@ -26,7 +26,7 @@ test('a word is refused as a destination in every form', function (string $typed
     $url = str_contains($typed, '://') ? $typed : 'https://'.$typed;
 
     $this->post('/shorten', ['target_url' => $typed])->assertSessionHasErrors(['target_url' => INCOMPLETE]);
-    $this->withHeaders($token)->postJson('/api/shorten', ['url' => $url])->assertStatus(422)->assertJsonPath('messages.url.0', INCOMPLETE);
+    $this->withHeaders($token)->postJson('/api/shorten', ['url' => $url])->assertStatus(422)->assertJsonPath('messages.url.0', INCOMPLETE)->assertJsonPath('message', INCOMPLETE);
     $this->actingAs($user)->postJson('/links', ['target_url' => $typed, 'status' => 'active'])
         ->assertStatus(422)->assertJsonPath('errors.target_url.0', INCOMPLETE);
     $this->actingAs($user)->postJson('/api/shorten-web', ['url' => $typed])->assertStatus(422)->assertJsonPath('message', INCOMPLETE);

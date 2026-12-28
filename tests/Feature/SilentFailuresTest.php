@@ -36,6 +36,7 @@ function offender(): User
 }
 
 test('a click keeps only the visitor hash of the day, and the export still counts visitors', function () {
+    Http::fake(['*' => Http::response([], 500)]); // no country lookup
     $user = User::factory()->create();
     $link = plainLink($user, 'counted');
     foreach ([['203.0.113.7', 0], ['203.0.113.7', 0], ['203.0.113.8', 0]] as [$ip]) {
@@ -66,6 +67,7 @@ test('no scheduled job can be kept away for a day by a run that died', function 
 });
 
 test('links stop at once when the account is suspended or the link is switched off, however the name was typed', function () {
+    Http::fake(['*' => Http::response([], 500)]); // no country lookup
     $user = User::factory()->create();
     $link = plainLink($user, 'MixedCase');
     $this->get('/l/MixedCase')->assertRedirect();

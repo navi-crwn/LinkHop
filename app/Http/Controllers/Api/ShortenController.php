@@ -101,6 +101,22 @@ class ShortenController extends Controller
         return response()->json(['success' => true, 'message' => 'Link deleted']);
     }
 
+    /**
+     * 422: `messages` lists what is wrong per field, `message` is the first of them in one line, for clients that show
+     * a single text (BioHop, ShareX).
+     *
+     * @param  array<string, list<string>>  $messages
+     */
+    private function invalid(array $messages): JsonResponse
+    {
+        return response()->json([
+            'success' => false,
+            'error' => 'Validation Error',
+            'message' => (string) collect($messages)->flatten()->first(),
+            'messages' => $messages,
+        ], 422);
+    }
+
     private function ownLink(Request $request, string $slug): Link
     {
         $link = Link::where('slug', $slug)->where('user_id', $request->user()->id)->first();
@@ -171,11 +187,7 @@ class ShortenController extends Controller
             app(EncryptedNoteLink::class)->refuseIn($v, $request->all(), ['warning_reason', 'folder']);
         });
         if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'error' => 'Validation Error',
-                'messages' => $validator->errors(),
-            ], 422);
+            return $this->invalid($validator->errors()->toArray());
         }
         $user = $request->user();
         if (! $user->hasVerifiedEmail()) {
@@ -192,25 +204,13 @@ class ShortenController extends Controller
         }
         // A destination on this site's own /l/ path would send visitors in a circle.
         if (LinkLimits::pointsAtShortLinks($targetUrl)) {
-            return response()->json([
-                'success' => false,
-                'error' => 'Validation Error',
-                'messages' => ['url' => [__('This is already a short link. Paste the final page address instead.')]],
-            ], 422);
+            return $this->invalid(['url' => [__('This is already a short link. Paste the final page address instead.')]]);
         }
         if ($problem = LinkLimits::hostProblem($targetUrl)) {
-            return response()->json([
-                'success' => false,
-                'error' => 'Validation Error',
-                'messages' => ['url' => [__($problem)]],
-            ], 422);
+            return $this->invalid(['url' => [__($problem)]]);
         }
         if ($reason = app(LinkSafety::class)->rejectionReason($targetUrl, $this->textInput($request, 'alias'))) {
-            return response()->json([
-                'success' => false,
-                'error' => 'Validation Error',
-                'messages' => ['url' => [$reason]],
-            ], 422);
+            return $this->invalid(['url' => [$reason]]);
         }
         // Check user quota
         if (! app(QuotaService::class)->checkUserLimits($user->id)) {
@@ -281,11 +281,7 @@ class ShortenController extends Controller
                 'message' => 'Link created successfully',
             ], 201);
         } catch (ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'error' => 'Validation Error',
-                'messages' => $e->errors(),
-            ], 422);
+            return $this->invalid($e->errors());
         } catch (\Exception $e) {
             \Log::error('API link creation failed', [
                 'error' => $e->getMessage(),
