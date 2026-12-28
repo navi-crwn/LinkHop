@@ -91,13 +91,13 @@
 
 {{-- The top bar's "New {{ $kind }}" button calls window.open{{ $label }}Modal. --}}
 <div x-data x-init="window.open{{ $label }}Modal = () => $dispatch('open-modal', 'create-{{ $kind }}')"></div>
-<x-modal name="create-{{ $kind }}" :show="$errors->has('name')" maxWidth="md" focusable>
+<x-modal name="create-{{ $kind }}" :show="$errors->has('name')" maxWidth="md">
     <form method="POST" action="{{ route($plural.'.store') }}" class="space-y-4 p-5">
         @csrf
         <h2 class="section-title text-base">{{ $kind === 'folder' ? __('Create new folder') : __('Create new tag') }}</h2>
         <div>
             <label for="{{ $kind }}-name" class="label">{{ __('Name') }}</label>
-            <input type="text" id="{{ $kind }}-name" name="name" value="{{ old('name') }}" placeholder="{{ $kind === 'folder' ? __('e.g. Marketing campaign') : __('e.g. social') }}" class="input" required>
+            <input type="text" id="{{ $kind }}-name" name="name" value="{{ old('name') }}" placeholder="{{ $kind === 'folder' ? __('e.g. Marketing campaign') : __('e.g. social') }}" class="input" required autofocus>
         </div>
         <div class="flex justify-end gap-2">
             <button type="button" class="btn-ghost btn-sm" @click="$dispatch('close-modal', 'create-{{ $kind }}')">{{ __('Cancel') }}</button>

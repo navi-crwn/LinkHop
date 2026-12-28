@@ -214,3 +214,96 @@ test('the dialog and its sheets are solid surfaces in the light and the dark the
     await context.close();
   }
 });
+
+test('the dialog and its sheets hold the focus and give it back', async ({ browser }) => {
+  const { page, context } = await signIn(browser);
+  await page.goto('/links');
+  await page.waitForFunction(() => 'openLinkPanel' in window); // until then the button is a link to ?create=1
+  const opener = page.locator('.create-link-trigger').first();
+  const inside = (selector: string) => page.evaluate(s => !!document.activeElement?.closest(s), selector);
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  await expect(url(page)).toBeFocused();
+
+  // Tab goes round inside the dialog, both ways
+  const main = '[aria-label="Create new link"]';
+  await page.keyboard.press('Shift+Tab');
+  for (let i = 0; i < 45; i++) {
+    expect(await inside(main), `Tab ${i}`).toBe(true);
+    await page.keyboard.press('Tab');
+  }
+  await dialog(page).locator('button').first().focus();
+  await page.keyboard.press('Shift+Tab');
+  expect(await inside(main)).toBe(true);
+
+  for (const name of ['utm', 'schedule', 'og', 'qr', 'protect', 'app', 'routing', 'wa']) {
+    const chip = page.locator(`[data-chip="${name}"]`);
+    await chip.focus();
+    await page.keyboard.press('Enter');
+    await expect(sheet(page, name)).toBeVisible();
+    await expect.poll(() => inside(`[data-sheet="${name}"]`)).toBe(true);
+    await sheet(page, name).locator('button:visible').last().focus();
+    await page.keyboard.press('Tab');
+    expect(await inside(`[data-sheet="${name}"]`), `${name}: Tab after the last button`).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(chip).toBeFocused();
+  }
+
+  // a new folder: a dialog over the dialog
+  const add = dialog(page).getByRole('button', { name: /new folder/i }).first();
+  await add.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('input[x-model="newFolderName"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(add).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  // opened with a sheet on top, by the menu next to the button: closing both ends on the page again
+  await page.evaluate(() => (window as unknown as { openLinkPanel: (preset: string) => void }).openLinkPanel('qr'));
+  await expect.poll(() => inside('[data-sheet="qr"]')).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-chip="qr"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(opener).toBeFocused();
+
+  // no download addresses of a link that does not exist yet
+  expect(await page.locator('a[href*="undefined"]').count()).toBe(0);
+  await context.close();
+});
+
+test('after a link is made the focus is on its address', async ({ browser }) => {
+  const { page, context } = await signIn(browser);
+  const posts = capturePosts(page);
+  await page.goto('/links');
+  await page.locator('.create-link-trigger').first().click();
+  await createLink(page, 'https://example.com/focus', posts);
+  await expect(page.locator('#flinkcr-1')).toBeFocused();
+  await page.getByRole('button', { name: 'Create another link' }).click();
+  await expect(url(page)).toBeFocused();
+  await context.close();
+});
+
+test('the new folder and new tag dialogs hold the focus and give it back', async ({ browser }) => {
+  const { page, context } = await signIn(browser);
+  for (const [path, name] of [['/folders', 'folder'], ['/tags', 'tag']]) {
+    await page.goto(path);
+    const opener = page.getByRole('button', { name: new RegExp(`new ${name}`, 'i') }).first();
+    await page.waitForFunction(() => Object.keys(window).some(key => /^open(Folder|Tag)Modal$/.test(key)));
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    const field = page.locator(`#${name}-name`);
+    await expect(field).toBeFocused();
+    await expect(page.getByRole('dialog')).toHaveAccessibleName(new RegExp(name, 'i'));
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]')), `${name} Tab ${i}`).toBe(true);
+    }
+    await page.keyboard.press('Escape');
+    await expect(field).toBeHidden();
+    await expect(opener).toBeFocused();
+  }
+  await context.close();
+});

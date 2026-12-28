@@ -8,8 +8,9 @@
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), iframe, [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
 let uid = 0;
 
+const visible = (node) => !!node && node.isConnected && node.offsetParent !== null;
 const focusables = (el) => Array.from(el.querySelectorAll(FOCUSABLE))
-    .filter((node) => node.offsetParent !== null || node === document.activeElement);
+    .filter((node) => visible(node) || node === document.activeElement);
 
 export default function (Alpine) {
     Alpine.directive('modal', (el, { expression }, { evaluate, evaluateLater, effect, cleanup }) => {
@@ -28,31 +29,41 @@ export default function (Alpine) {
         let opener = null;
         let open = false;
 
-        const focusInside = () => {
+        const focusInside = (tries = 20) => {
             // Wait for x-show / x-if to make the dialog visible.
             setTimeout(() => {
-                if (!el.isConnected || el.contains(document.activeElement)) return;
-                const auto = el.querySelector('[autofocus]');
-                (auto || focusables(el)[0] || el).focus({ preventScroll: true });
+                if (!open || !el.isConnected) return;
+                // What opened it may be gone by now (the search box of the command palette): then what has the focus instead.
+                if (!visible(opener) && !el.contains(document.activeElement)) opener = document.activeElement;
+                if (el.contains(document.activeElement)) return;
+                const items = focusables(el);
+                // On a touch screen a focused field opens the keyboard over the dialog: there the dialog itself takes the focus.
+                const target = window.matchMedia('(pointer: coarse)').matches ? el
+                    : items.find((node) => node.hasAttribute('autofocus')) || items.find((node) => node.matches('input, select, textarea')) || items[0] || el;
+                target.focus({ preventScroll: true });
+                if (document.activeElement !== target && tries > 0) focusInside(tries - 1);
             }, 30);
         };
         const restoreFocus = () => {
             const target = opener;
             opener = null;
-            if (target && target.isConnected && typeof target.focus === 'function') {
-                setTimeout(() => target.focus({ preventScroll: true }), 0);
-            }
+            setTimeout(() => {
+                // Not when the page has already put the focus somewhere itself.
+                const now = document.activeElement;
+                if (visible(target) && (!visible(now) || now === document.body || el.contains(now))) target.focus({ preventScroll: true });
+            }, 0);
         };
 
         effect(() => {
             const now = !!evaluate(expression);
-            if (now && !open) {
+            const was = open;
+            open = now;
+            if (now && !was) {
                 opener = document.activeElement;
                 focusInside();
-            } else if (!now && open) {
+            } else if (!now && was) {
                 restoreFocus();
             }
-            open = now;
         });
 
         const onKeydown = (event) => {

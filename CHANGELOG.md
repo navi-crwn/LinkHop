@@ -114,6 +114,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Analytics: percentages.** A percentage is the share of all clicks in the period. It was the share of the five or ten rows in the list, so a link with a third of the clicks could show 87%. Domains and destinations are counted from all clicks as well.
 - **Addresses with letters like ä or 日本.** The home page and the link form take addresses such as https://münchen.de/ä. They refused them as invalid, while the API took them. A blocked domain is now also recognised when it is written with other letters.
 - **Abuse reports know their link.** A report is filed under the short link in the address that was reported. The link was missing from many reports, so a guest link with an open report could still be claimed and kept. "Report this link" on the check page fills in the address.
+- **Create dialog and keyboard.** The Create dialog, its option sheets and the dialogs for a new folder or tag take the keyboard when they open, keep Tab inside and give the focus back when they close. The focus stayed on the button behind the dialog and Tab went through the page under it.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
