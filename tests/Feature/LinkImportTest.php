@@ -132,7 +132,7 @@ test('the same rules as the form: retired slugs, the same slug twice, and unsafe
     [$token] = importPreview($this, $user, $csv);
     $rows = Cache::get('linkimport:'.$user->id.':'.$token);
     expect(collect($rows)->pluck('status')->all())->toBe(['ok', 'error', 'error', 'error']);
-    expect($rows[1]['problems'][0])->toContain('used twice')->and($rows[2]['problems'][0])->toBe('The slug is already taken.');
+    expect($rows[1]['problems'][0])->toContain('used twice')->and($rows[2]['problems'][0])->toBe('A link with this name was removed recently. Choose another name.');
 });
 
 test('rows beyond the daily allowance are flagged and not created', function () {

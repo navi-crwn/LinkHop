@@ -7,6 +7,7 @@ use App\Http\Controllers\HandlesSlugs;
 use App\Models\ActivityLog;
 use App\Models\Folder;
 use App\Models\Link;
+use App\Models\RetiredSlug;
 use App\Services\LinkService;
 use App\Services\QuotaService;
 use App\Support\DeepLinks;
@@ -93,6 +94,7 @@ class ShortenController extends Controller
         $link->tags()->detach();
         $link->comments()->delete();
         $link->delete();
+        RetiredSlug::hold($link->slug, (int) $link->user_id);
         $this->links->forgetCache($link);
         ActivityLog::log('deleted', 'Link', $link->id, "Deleted link via API: {$link->slug}");
 
@@ -234,7 +236,7 @@ class ShortenController extends Controller
                 }
             }
             // Prepare slug (alias)
-            $slug = $this->prepareSlug($request->input('alias'));
+            $slug = $this->prepareSlug($request->input('alias'), null, $user->id);
             // Create the link
             $link = app(QuotaService::class)->createWithinLimits($user->id, fn () => $user->links()->create([
                 'target_url' => $targetUrl,

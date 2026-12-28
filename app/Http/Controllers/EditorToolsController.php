@@ -34,7 +34,8 @@ class EditorToolsController extends Controller
             strlen($slug) < 3 => ['short', __('The slug needs at least 3 characters.')],
             strlen($slug) > 48 => ['long', __('The slug can have 48 characters at most.')],
             ReservedSlugs::isReserved($slug) => ['reserved', __('This slug is reserved.')],
-            Link::where('slug', $slug)->exists() || RetiredSlug::isBlocked($slug) => ['taken', __('This slug is already taken.')],
+            Link::where('slug', $slug)->exists() => ['taken', __('This slug is already taken.')],
+            RetiredSlug::isBlocked($slug, (int) ($current?->user_id ?? $request->user()->id)) => ['taken', RetiredSlug::message()],
             default => [null, null],
         };
         $available = $slug !== '' && $reason === null;

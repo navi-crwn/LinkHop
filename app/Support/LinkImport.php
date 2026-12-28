@@ -160,8 +160,10 @@ class LinkImport
             if ($slug !== '' && ! $validator->errors()->has('slug')) {
                 if (ReservedSlugs::isReserved($slug)) {
                     $problems[] = __('This slug is reserved.');
-                } elseif (isset($taken[$slug]) || RetiredSlug::isBlocked($slug)) {
+                } elseif (isset($taken[$slug])) {
                     $problems[] = __('The slug is already taken.');
+                } elseif (RetiredSlug::isBlocked($slug, (int) $user->id)) {
+                    $problems[] = RetiredSlug::message();
                 } elseif (isset($seenSlugs[$slug])) {
                     $problems[] = __('The slug is used twice in this file (first on row :line).', ['line' => $seenSlugs[$slug]]);
                 }

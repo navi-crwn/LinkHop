@@ -39,8 +39,8 @@ class ManageLinkRequest extends FormRequest
                 'min:3',
                 'max:48',
                 Rule::unique('links', 'slug')->ignore($linkId),
-                fn ($attribute, $value, $fail) => $value && RetiredSlug::isBlocked($value) && $value !== $this->route('link')?->slug
-                    ? $fail('The slug has already been taken.') : null,
+                fn ($attribute, $value, $fail) => $value && RetiredSlug::isBlocked($value, $ownerId === null ? null : (int) $ownerId) && $value !== $this->route('link')?->slug
+                    ? $fail(RetiredSlug::message()) : null,
                 ReservedSlugs::rule($this->route('link')?->slug),
             ],
             'status' => ['required', Rule::in([Link::STATUS_ACTIVE, Link::STATUS_INACTIVE]), function ($attribute, $value, $fail) use ($linkId) {

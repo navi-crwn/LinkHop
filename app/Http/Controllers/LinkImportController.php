@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Folder;
 use App\Models\Link;
+use App\Models\RetiredSlug;
 use App\Models\Tag;
 use App\Services\QuotaService;
 use App\Support\LinkImport;
@@ -94,6 +95,9 @@ class LinkImportController extends Controller
                 $remaining <= 0 => __('Skipped: your link allowance is used up.'),
                 default => null,
             };
+            if ($reason === null && $row['slug'] !== '' && RetiredSlug::isBlocked($row['slug'], (int) $user->id)) {
+                $reason = RetiredSlug::message();
+            }
             if ($reason === null && ($why = LinkLimits::hostProblem($row['destination']) ?? $safety->rejectionReason($row['destination'], $row['slug']))) {
                 $reason = __($why);
             }
