@@ -1314,12 +1314,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/navi-crwn/hop-auth.git",
-                "reference": "b932fc71b011a173bfabf137742da35e329b0039"
+                "reference": "b57bb4c0eb51264d9472ccc56664b54d2232b0b6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/navi-crwn/hop-auth/zipball/b932fc71b011a173bfabf137742da35e329b0039",
-                "reference": "b932fc71b011a173bfabf137742da35e329b0039",
+                "url": "https://api.github.com/repos/navi-crwn/hop-auth/zipball/b57bb4c0eb51264d9472ccc56664b54d2232b0b6",
+                "reference": "b57bb4c0eb51264d9472ccc56664b54d2232b0b6",
                 "shasum": ""
             },
             "require": {
@@ -1343,7 +1343,7 @@
                 "MIT"
             ],
             "description": "HOP shared package: auth.",
-            "time": "2026-12-28T11:59:10+00:00"
+            "time": "2026-12-28T12:41:58+00:00"
         },
         {
             "name": "hop/bio",
