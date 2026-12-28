@@ -1827,5 +1827,6 @@
     ":count click so far.|:count clicks so far.": "これまでに :count クリック。",
     ":path · :count link|:path · :count links": ":path · :count件のリンク",
     "Also create the duplicate row|Also create the :count duplicate rows": "重複している :count 行も作成する",
-    "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.": "このフォームはまだ送信できません。ボット対策のチェックは有効ですが、キーが設定されていません。このサイトの管理者は、.env に TURNSTILE_SITE_KEY と TURNSTILE_SECRET_KEY を設定するか、チェックを使わない場合は TURNSTILE_ENABLED=false を設定してください。"
+    "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.": "このフォームはまだ送信できません。ボット対策のチェックは有効ですが、キーが設定されていません。このサイトの管理者は、.env に TURNSTILE_SITE_KEY と TURNSTILE_SECRET_KEY を設定するか、チェックを使わない場合は TURNSTILE_ENABLED=false を設定してください。",
+    "Other": "その他"
 }

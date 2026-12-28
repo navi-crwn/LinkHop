@@ -80,11 +80,19 @@ class AnalyticsController extends Controller
         $topDestinations = $liveTotals
             ->groupBy(fn ($total, $id) => parse_url((string) $live[$id], PHP_URL_HOST) ?: 'Unknown', true)
             ->map->sum()->sortDesc()->take(10);
-        $byReferer = $clicksQuery->clone()->selectRaw("COALESCE(referer, '(direct)') as referer, COUNT(*) as total")
-            ->groupBy('referer')->orderByDesc('total')->limit(2000)->toBase()->pluck('total', 'referer');
-        $referers = $byReferer->take(10);
-        $domains = $byReferer->groupBy(fn ($total, $url) => ($url === '(direct)' ? null : parse_url($url, PHP_URL_HOST)) ?: $url, true)
-            ->map->sum()->sortDesc()->take(10);
+        // Every address counts for its domain, however many there are; only the first ten are kept whole.
+        $referers = $domains = [];
+        foreach ($clicksQuery->clone()->selectRaw("COALESCE(referer, '(direct)') as source_url, COUNT(*) as total")
+            ->groupBy('source_url')->orderByDesc('total')->toBase()->cursor() as $row) {
+            $url = (string) $row->source_url;
+            if (count($referers) < 10) {
+                $referers[$url] = (int) $row->total;
+            }
+            $domain = parse_url($url, PHP_URL_HOST) ?: $url;
+            $domains[$domain] = ($domains[$domain] ?? 0) + (int) $row->total;
+        }
+        arsort($domains);
+        $domains = array_slice($domains, 0, 10, true);
         // Countries, regions and cities from one pass: each place is counted once, then added up.
         $places = $clicksQuery->clone()->selectRaw('country, region, city, COUNT(*) as total')->groupBy('country', 'region', 'city')->toBase()->get();
         $sum = fn (string $part) => $places->whereNotNull($part)->groupBy(fn ($row) => $row->country."\0".$row->{$part})
@@ -97,12 +105,10 @@ class AnalyticsController extends Controller
         $mapData = $byCountry->forget('Unknown')->mapWithKeys(fn ($total, $code) => [strtoupper($code) => $total])->all();
         $isps = $clicksQuery->clone()->whereNotNull('isp')->selectRaw('isp, COUNT(*) as total')
             ->groupBy('isp')->orderByDesc('total')->limit(10)->toBase()->get();
-        ['browsers' => $browserStats, 'systems' => $osStats] = ClickInsights::agents($clicksQuery);
-        $browserStats = array_slice($browserStats, 0, 10, true);
-        $osStats = array_slice($osStats, 0, 10, true);
         // Unique visitors, QR scans against direct clicks, in-app browsers (see ClickInsights).
         $insights = ClickInsights::summarize($clicksQuery);
         $totalClicks = $insights['total'];
+        ['browsers' => $browserStats, 'systems' => $osStats] = ClickInsights::agents($clicksQuery, $totalClicks);
         $countryCount = $insights['countries'];
         $devices = collect(['Mobile' => $insights['mobile'], 'Desktop' => $totalClicks - $insights['mobile']])->filter();
         $availableCountries = LinkClick::query()->whereIn('link_id', Link::where('user_id', $user->id)->select('id'))

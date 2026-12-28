@@ -67,6 +67,28 @@ test('browsers and systems count every click', function () {
     }
 });
 
+test('the browser, system and domain lists add up, however many different visitors there are', function () {
+    $user = User::factory()->create();
+    $link = numbersLink($user);
+    $rows = [];
+    foreach (range(1, 2100) as $i) {
+        $rows[] = ['link_id' => $link->id, 'clicked_at' => now()->subHour(), 'referer' => "https://blog.example/post-{$i}",
+            'user_agent' => $i % 2 ? "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.{$i}.0 Safari/537.36" : "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/{$i} Firefox/130.0"];
+    }
+    foreach (array_chunk($rows, 500) as $chunk) {
+        LinkClick::insert($chunk);
+    }
+    clicksOn($link, 40, ['referer' => 'https://other.example/']);   // no user agent at all
+    $page = $this->actingAs($user)->get('/analytics?lang=de')->assertOk()->assertSee('title="Andere"', false);
+    foreach (['browserStats', 'osStats'] as $list) {
+        expect(array_sum($page->viewData($list)))->toBe(2140)
+            ->and($page->viewData($list)['Unknown'])->toBe(40)
+            ->and($page->viewData($list)['Other'])->toBe(1101);   // 1,000 strings are told apart, the empty one included
+    }
+    expect($page->viewData('domains'))->toBe(['blog.example' => 2100, 'other.example' => 40])
+        ->and($page->viewData('referers'))->toHaveCount(10);
+});
+
 test('percentages are shares of all clicks', function () {
     $user = User::factory()->create();
     foreach (range(1, 7) as $i) {
