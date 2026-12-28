@@ -6,6 +6,7 @@ use App\Jobs\QueueHeartbeat;
 use App\Models\HopApp;
 use App\Models\Link;
 use App\Support\HopSignature;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -40,9 +41,11 @@ test('what waits in the old shared queue is taken over, and the jobs of the othe
         foreignJob('App\\Jobs\\SendHopEvent', 'O:21:"App\\Jobs\\SendHopEvent":0:{}'),
         foreignJob(LogLinkClick::class, $other->encrypt(serialize(new LogLinkClick(1, '203.0.113.7', null, null)))),
         foreignJob('Broken', ''),
+        foreignJob(QueueHeartbeat::class, serialize(new QueueHeartbeat)),   // the hub and BioHop have a job of this name too
     ];
     $held = foreignJob(QueueHeartbeat::class, serialize(new QueueHeartbeat), time());
-    $left = foreignJob(QueueHeartbeat::class, serialize(new QueueHeartbeat), time() - 3600);
+    $left = foreignJob(ActivateAtHub::class, serialize(new ActivateAtHub(6, 'x')), time() - 3600);
+    DB::table('jobs')->where('id', $left)->update(['available_at' => time() + 600]);
 
     $this->artisan('queue:claim')->expectsOutputToContain('Moved 3 waiting jobs from the queue default to linkhop.')->assertSuccessful();
     expect(DB::table('jobs')->where('queue', 'default')->pluck('id')->all())->toBe([...$theirs, $held])
@@ -51,7 +54,12 @@ test('what waits in the old shared queue is taken over, and the jobs of the othe
     $this->artisan('queue:claim')->expectsOutputToContain('Moved 0 waiting jobs')->assertSuccessful();
 
     $this->artisan('queue:work', ['--stop-when-empty' => true, '--memory' => 2048])->assertSuccessful(); // the whole suite runs in this one process
-    expect($link->fresh()->clicks)->toBe(1)->and(DB::table('jobs')->where('queue', 'default')->count())->toBe(4)->and(DB::table('failed_jobs')->count())->toBe(0);
+    expect($link->fresh()->clicks)->toBe(1)->and(DB::table('jobs')->where('queue', 'default')->count())->toBe(5)->and(DB::table('failed_jobs')->count())->toBe(0);
+});
+
+test('the first minute after an update takes over what waits', function () {
+    $event = collect(app(Schedule::class)->events())->first(fn ($event) => str_contains((string) $event->command, 'queue:claim'));
+    expect($event->expression)->toBe('* * * * *');
 });
 
 test('with the old queue name in .env there is nothing to move', function () {
