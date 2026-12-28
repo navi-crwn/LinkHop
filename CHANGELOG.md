@@ -100,6 +100,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Signing out.** When you change your password or e-mail address, the window you do it in stays signed in on a server where LinkHop and the hub share a database. A sign-out that reaches LinkHop late no longer ends a sign-in you made after it.
 - **Imperium, restoring an account.** Restoring an account that the abuse scan had suspended now works in every HOP app. It only worked in the apps that share a database with the hub. The links of the account open again with it, except the ones that were switched off themselves.
 - **Links removed by an admin.** The name of a link that an admin or the abuse scan deletes stays closed for 90 days, like every other name. It was free at once, so somebody else could take it and catch the visitors of the old link.
+- **Running it yourself, one database for several apps.** The hub, LinkHop and BioHop took jobs from the same queue, so a click or a message could end up with an app that cannot read it and get lost or arrive minutes late. LinkHop has its own queue now ("linkhop", DB_QUEUE), and takes over what still waits in the old one. If your worker runs with --queue=default, change that to --queue=linkhop.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 

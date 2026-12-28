@@ -33,6 +33,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Queue;
 
 /**
  * HOP App Protocol, content side of HOP ID / LinkHop: links and bio pages,
@@ -552,12 +553,14 @@ class HopContentController extends Controller
         $beat = Cache::get('queue:heartbeat');
         $beatAt = $beat ? Carbon::parse(is_array($beat) ? ($beat['at'] ?? null) : $beat) : null;
         $scan = Cache::get('abuse:scan:last_run');
+        $queue = (string) config('queue.connections.'.config('queue.default').'.queue');
 
         return response()->json(['ok' => true, 'data' => [
             'worker' => $beatAt && $beatAt->gt(now()->subMinutes(10)) ? 'ok' : 'stale',
             'heartbeat_at' => $beatAt?->toIso8601String(),
-            'pending' => \DB::table('jobs')->count(),
-            'failed' => \DB::table('failed_jobs')->count(),
+            // this app's own: the tables are shared with the hub and BioHop
+            'pending' => Queue::size(),
+            'failed' => DB::table('failed_jobs')->where('queue', $queue)->count(),
             'abuse_scan_at' => is_array($scan) ? ($scan['at'] ?? null) : null,
         ]]);
     }

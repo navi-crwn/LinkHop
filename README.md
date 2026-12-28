@@ -176,6 +176,7 @@ Google sign-in, two-factor and password reset are the hub's; there is nothing to
 ```bash
 php artisan queue:work
 ```
+LinkHop's jobs are in the queue `linkhop` (`DB_QUEUE`), because the hub, LinkHop and BioHop use the same `jobs` table. Before they had a queue each, one app's worker could take another's jobs. If your service runs the worker with `--queue=default`, change that to `--queue=linkhop`. Jobs that still wait in the old queue are taken over by themselves (`php artisan queue:claim`, every ten minutes).
 
 </details>
 
