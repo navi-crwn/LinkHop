@@ -143,6 +143,11 @@ class ManageLinkRequest extends FormRequest
             }
             WhatsAppRotator::check($validator, $this->all());
             DeepLinks::check($validator, $this->all());
+            foreach (['starts_at', 'expires_at'] as $field) {
+                if (! $validator->errors()->has($field) && $problem = LinkLimits::dateProblem($this->input($field), $link?->{$field})) {
+                    $validator->errors()->add($field, $problem);
+                }
+            }
             if ($problem = LinkLimits::orderProblem($this->input('starts_at'), $this->input('expires_at'))) {
                 $validator->errors()->add('expires_at', $problem);
             }

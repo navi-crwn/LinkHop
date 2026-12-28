@@ -1629,7 +1629,7 @@
     "Email support": "Escribir a soporte",
     "Report an issue": "Informar de un problema",
     "A link with this name was removed recently. Choose another name.": "Hace poco se eliminó un enlace con este nombre. Elige otro nombre.",
-    "<strong>Abuse protection</strong>: rate limits, a domain blacklist, proxy and VPN checks, repeated scans of new and older links for phishing and scams, and a <a href=\":url\">report form</a>.": "<strong>Protección contra abusos</strong>: límites de peticiones, lista negra de dominios, filtros de proxy/VPN, análisis repetidos de enlaces nuevos y antiguos contra phishing y estafas y un <a href=\":url\">formulario de reporte</a>.",
+    "<strong>Abuse protection</strong>: rate limits, a domain blacklist, repeated scans of new and older links for phishing and scams, and a <a href=\":url\">report form</a>.": "<strong>Protección contra abusos</strong>: límites de peticiones, lista negra de dominios, análisis repetidos de enlaces nuevos y antiguos contra phishing y estafas y un <a href=\":url\">formulario de reporte</a>.",
     "Links are checked when they are made. New and changed links are scanned again within the hour, and older links are scanned again in turn. A link that breaks these rules is disabled, and an account that keeps breaking them is suspended. Report a link with the <a href=\":url\">report form</a>.": "Los enlaces se analizan al crearse. Los nuevos y los modificados se vuelven a analizar en menos de una hora, y los más antiguos se revisan por turnos. Los enlaces que infrinjan las reglas se desactivan, y las cuentas reincidentes se suspenden. Puedes reportar un enlace con el <a href=\":url\">formulario de reporte</a>.",
     "Your account has reached its limit of :max folders. Delete one you no longer use first.": "Tu cuenta ha llegado al límite de :max carpetas. Elimina primero una que ya no uses.",
     "Your account has reached its limit of :max tags. Delete one you no longer use first.": "Tu cuenta ha llegado al límite de :max etiquetas. Elimina primero una que ya no uses.",
@@ -1659,5 +1659,6 @@
     "A moderator marked this link as sensitive content.": "Un moderador marcó este enlace como contenido sensible.",
     "Visitors see a warning first. You can choose a stronger warning, not a weaker one.": "Los visitantes ven primero una advertencia. Puedes elegir una más estricta, no una más leve.",
     "Is this a mistake? Ask for a review and name the link: :slug": "¿Es un error? Pide una revisión e indica el enlace: :slug",
-    "Ask for a review": "Pedir una revisión"
+    "Ask for a review": "Pedir una revisión",
+    "Choose a date between 2000 and the end of 2037.": "Elige una fecha entre el año 2000 y finales de 2037."
 }

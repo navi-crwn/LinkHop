@@ -43,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Start and end dates.** A date after 2037 or before 2000 is refused with a message, in the form, the API and the CSV import. It used to end in a server error.
+- **Feature page.** Abuse protection no longer lists proxy and VPN checks. They are a number in your statistics, never blocked anybody and are off unless the server's owner turns them on.
 - **Short links without an account.** The limit per connection was asked once in 10 minutes, and on a server that keeps its cache in the database it never counted at all. It now counts every link a guest makes.
 - **Title and preview of a page.** LinkHop reads at most the first 512 KB of a page for its title and preview, and an account can ask for 30 a minute.
 - **QR code after a rename.** Changing the name of a link left the picture of its old QR code on the server. The old file is now deleted.

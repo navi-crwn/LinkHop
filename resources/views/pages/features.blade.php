@@ -51,7 +51,7 @@
             <x-feature-demo name="safety" label="Safety" />
             <ul class="mt-3 space-y-2 text-sm text-slate-600 dark:text-white/70">
                 <li>{!! __('<strong>Link check</strong>: see where a short link goes before you open it, at <a href=":url">Check a link</a>.', ['url' => route('link.check')]) !!}</li>
-                <li>{!! __('<strong>Abuse protection</strong>: rate limits, a domain blacklist, proxy and VPN checks, repeated scans of new and older links for phishing and scams, and a <a href=":url">report form</a>.', ['url' => route('report.create')]) !!}</li>
+                <li>{!! __('<strong>Abuse protection</strong>: rate limits, a domain blacklist, repeated scans of new and older links for phishing and scams, and a <a href=":url">report form</a>.', ['url' => route('report.create')]) !!}</li>
             </ul>
         </div>
 

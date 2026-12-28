@@ -1629,7 +1629,7 @@
     "Email support": "Support per E-Mail",
     "Report an issue": "Problem melden",
     "A link with this name was removed recently. Choose another name.": "Ein Link mit diesem Namen wurde vor Kurzem entfernt. Wähle einen anderen Namen.",
-    "<strong>Abuse protection</strong>: rate limits, a domain blacklist, proxy and VPN checks, repeated scans of new and older links for phishing and scams, and a <a href=\":url\">report form</a>.": "<strong>Missbrauchsschutz</strong>: Ratenbegrenzungen, eine Domain-Sperrliste, Proxy- und VPN-Prüfungen, wiederholte Scans neuer und älterer Links nach Phishing und Betrug und ein <a href=\":url\">Meldeformular</a>.",
+    "<strong>Abuse protection</strong>: rate limits, a domain blacklist, repeated scans of new and older links for phishing and scams, and a <a href=\":url\">report form</a>.": "<strong>Missbrauchsschutz</strong>: Ratenbegrenzungen, eine Domain-Sperrliste, wiederholte Scans neuer und älterer Links nach Phishing und Betrug und ein <a href=\":url\">Meldeformular</a>.",
     "Links are checked when they are made. New and changed links are scanned again within the hour, and older links are scanned again in turn. A link that breaks these rules is disabled, and an account that keeps breaking them is suspended. Report a link with the <a href=\":url\">report form</a>.": "Links werden beim Erstellen geprüft. Neue und geänderte Links werden innerhalb einer Stunde erneut gescannt, ältere Links der Reihe nach immer wieder. Ein Link, der gegen diese Regeln verstößt, wird deaktiviert, und ein Konto, das sie wiederholt verletzt, wird gesperrt. Melde einen Link über das <a href=\":url\">Meldeformular</a>.",
     "Your account has reached its limit of :max folders. Delete one you no longer use first.": "Dein Konto hat die Grenze von :max Ordnern erreicht. Lösche zuerst einen, den du nicht mehr brauchst.",
     "Your account has reached its limit of :max tags. Delete one you no longer use first.": "Dein Konto hat die Grenze von :max Tags erreicht. Lösche zuerst einen, den du nicht mehr brauchst.",
@@ -1659,5 +1659,6 @@
     "A moderator marked this link as sensitive content.": "Die Moderation hat diesen Link als sensiblen Inhalt markiert.",
     "Visitors see a warning first. You can choose a stronger warning, not a weaker one.": "Besucher sehen zuerst eine Warnung. Du kannst eine strengere wählen, aber keine schwächere.",
     "Is this a mistake? Ask for a review and name the link: :slug": "Ist das ein Fehler? Bitte um eine Überprüfung und nenne den Link: :slug",
-    "Ask for a review": "Um Überprüfung bitten"
+    "Ask for a review": "Um Überprüfung bitten",
+    "Choose a date between 2000 and the end of 2037.": "Wähle ein Datum zwischen 2000 und Ende 2037."
 }

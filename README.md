@@ -107,7 +107,7 @@ On your own development install, `php artisan db:seed --class=ExampleBioSeeder` 
 - **🗂️ Folders & tags.** Sort, tag and search your links, act on many at once, and leave comments on a link.
 - **🔌 API, webhooks & ShareX.** A REST API with Bearer tokens and idempotency keys (safe to retry), signed webhooks for link events (`link.created`, `link.updated`, `link.deleted`, `link.limit_reached`, `link.expired`), plus a ready-made ShareX config in Settings → API.
 - **🔐 Safe sign-in.** Email and password or Google login, two-factor codes (TOTP) and a login history.
-- **🛡️ Abuse protection.** Rate limits and quotas, a domain blacklist, proxy/VPN checks, a report form, and repeated scans of new and older links for phishing, scams and other harmful pages, with optional Google Safe Browsing and URLhaus lookups.
+- **🛡️ Abuse protection.** Rate limits and quotas, a domain blacklist, a report form, and repeated scans of new and older links for phishing, scams and other harmful pages, with optional Google Safe Browsing and URLhaus lookups.
 - **🏛️ HOP control center.** Moderation and settings (users, links, bio pages, abuse reports, IP bans, the domain blacklist, SEO, the job queue) live in Imperium, the HOP control center, through the signed admin API (`/api/hop/*`); `/admin` sends admins there (`HOP_CONTROL_URL`). Self-hosters without it can call the API directly or use the artisan commands (`abuse:scan`, `hop:bootstrap`, `queue:heartbeat`, …).
 - **🏠 Self-hostable.** Laravel 12 on your own server with MySQL, MariaDB or SQLite.
 

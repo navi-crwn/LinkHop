@@ -1629,7 +1629,7 @@
     "Email support": "Email support",
     "Report an issue": "Report an issue",
     "A link with this name was removed recently. Choose another name.": "A link with this name was removed recently. Choose another name.",
-    "<strong>Abuse protection</strong>: rate limits, a domain blacklist, proxy and VPN checks, repeated scans of new and older links for phishing and scams, and a <a href=\":url\">report form</a>.": "<strong>Abuse protection</strong>: rate limits, a domain blacklist, proxy and VPN checks, repeated scans of new and older links for phishing and scams, and a <a href=\":url\">report form</a>.",
+    "<strong>Abuse protection</strong>: rate limits, a domain blacklist, repeated scans of new and older links for phishing and scams, and a <a href=\":url\">report form</a>.": "<strong>Abuse protection</strong>: rate limits, a domain blacklist, repeated scans of new and older links for phishing and scams, and a <a href=\":url\">report form</a>.",
     "Links are checked when they are made. New and changed links are scanned again within the hour, and older links are scanned again in turn. A link that breaks these rules is disabled, and an account that keeps breaking them is suspended. Report a link with the <a href=\":url\">report form</a>.": "Links are checked when they are made. New and changed links are scanned again within the hour, and older links are scanned again in turn. A link that breaks these rules is disabled, and an account that keeps breaking them is suspended. Report a link with the <a href=\":url\">report form</a>.",
     "Your account has reached its limit of :max folders. Delete one you no longer use first.": "Your account has reached its limit of :max folders. Delete one you no longer use first.",
     "Your account has reached its limit of :max tags. Delete one you no longer use first.": "Your account has reached its limit of :max tags. Delete one you no longer use first.",
@@ -1659,5 +1659,6 @@
     "A moderator marked this link as sensitive content.": "A moderator marked this link as sensitive content.",
     "Visitors see a warning first. You can choose a stronger warning, not a weaker one.": "Visitors see a warning first. You can choose a stronger warning, not a weaker one.",
     "Is this a mistake? Ask for a review and name the link: :slug": "Is this a mistake? Ask for a review and name the link: :slug",
-    "Ask for a review": "Ask for a review"
+    "Ask for a review": "Ask for a review",
+    "Choose a date between 2000 and the end of 2037.": "Choose a date between 2000 and the end of 2037."
 }

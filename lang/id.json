@@ -1629,7 +1629,7 @@
     "Email support": "Email dukungan",
     "Report an issue": "Laporkan masalah",
     "A link with this name was removed recently. Choose another name.": "Tautan dengan nama ini baru saja dihapus. Pilih nama lain.",
-    "<strong>Abuse protection</strong>: rate limits, a domain blacklist, proxy and VPN checks, repeated scans of new and older links for phishing and scams, and a <a href=\":url\">report form</a>.": "<strong>Perlindungan penyalahgunaan</strong>: pembatasan frekuensi, daftar hitam domain, pemeriksaan proksi dan VPN, pemindaian berulang untuk phishing dan penipuan pada link baru maupun lama, dan <a href=\":url\">formulir laporan</a>.",
+    "<strong>Abuse protection</strong>: rate limits, a domain blacklist, repeated scans of new and older links for phishing and scams, and a <a href=\":url\">report form</a>.": "<strong>Perlindungan penyalahgunaan</strong>: pembatasan frekuensi, daftar hitam domain, pemindaian berulang untuk phishing dan penipuan pada link baru maupun lama, dan <a href=\":url\">formulir laporan</a>.",
     "Links are checked when they are made. New and changed links are scanned again within the hour, and older links are scanned again in turn. A link that breaks these rules is disabled, and an account that keeps breaking them is suspended. Report a link with the <a href=\":url\">report form</a>.": "Link diperiksa saat dibuat. Link baru dan yang diubah dipindai lagi dalam satu jam, dan link lama dipindai ulang secara bergiliran. Link yang melanggar aturan akan dinonaktifkan, dan akun yang terus melanggar akan ditangguhkan. Laporkan link melalui <a href=\":url\">formulir laporan</a>.",
     "Your account has reached its limit of :max folders. Delete one you no longer use first.": "Akunmu sudah mencapai batas :max folder. Hapus dulu yang sudah tidak dipakai.",
     "Your account has reached its limit of :max tags. Delete one you no longer use first.": "Akunmu sudah mencapai batas :max tag. Hapus dulu yang sudah tidak dipakai.",
@@ -1659,5 +1659,6 @@
     "A moderator marked this link as sensitive content.": "Moderator menandai link ini sebagai konten sensitif.",
     "Visitors see a warning first. You can choose a stronger warning, not a weaker one.": "Pengunjung melihat peringatan lebih dulu. Kamu bisa memilih peringatan yang lebih ketat, bukan yang lebih longgar.",
     "Is this a mistake? Ask for a review and name the link: :slug": "Menurutmu ini keliru? Minta peninjauan dan sebutkan link-nya: :slug",
-    "Ask for a review": "Minta peninjauan"
+    "Ask for a review": "Minta peninjauan",
+    "Choose a date between 2000 and the end of 2037.": "Pilih tanggal antara tahun 2000 dan akhir 2037."
 }

@@ -183,6 +183,11 @@ class ShortenController extends Controller
             if (! $v->errors()->has('fallback_url') && $problem = LinkLimits::fallbackProblem($request->input('fallback_url'))) {
                 $v->errors()->add('fallback_url', $problem);
             }
+            foreach (['starts_at', 'expires_at'] as $field) {
+                if (! $v->errors()->has($field) && $problem = LinkLimits::dateProblem($request->input($field))) {
+                    $v->errors()->add($field, $problem);
+                }
+            }
             if ($problem = LinkLimits::orderProblem($request->input('starts_at'), $request->input('expires_at'))) {
                 $v->errors()->add('expires_at', $problem);
             }

@@ -1629,7 +1629,7 @@
     "Email support": "Написать в поддержку",
     "Report an issue": "Сообщить о проблеме",
     "A link with this name was removed recently. Choose another name.": "Ссылка с таким именем была недавно удалена. Выберите другое имя.",
-    "<strong>Abuse protection</strong>: rate limits, a domain blacklist, proxy and VPN checks, repeated scans of new and older links for phishing and scams, and a <a href=\":url\">report form</a>.": "<strong>Защита от злоупотреблений</strong>: ограничения частоты запросов, чёрный список доменов, проверки прокси и VPN, повторное сканирование новых и старых ссылок на фишинг и мошенничество и <a href=\":url\">форма жалобы</a>.",
+    "<strong>Abuse protection</strong>: rate limits, a domain blacklist, repeated scans of new and older links for phishing and scams, and a <a href=\":url\">report form</a>.": "<strong>Защита от злоупотреблений</strong>: ограничения частоты запросов, чёрный список доменов, повторное сканирование новых и старых ссылок на фишинг и мошенничество и <a href=\":url\">форма жалобы</a>.",
     "Links are checked when they are made. New and changed links are scanned again within the hour, and older links are scanned again in turn. A link that breaks these rules is disabled, and an account that keeps breaking them is suspended. Report a link with the <a href=\":url\">report form</a>.": "Ссылки проверяются при создании. Новые и изменённые ссылки сканируются ещё раз в течение часа, более старые проверяются по очереди. Ссылка, нарушающая эти правила, отключается, а аккаунт, который нарушает их постоянно, блокируется. Пожаловаться на ссылку можно через <a href=\":url\">форму жалобы</a>.",
     "Your account has reached its limit of :max folders. Delete one you no longer use first.": "В вашем аккаунте достигнут лимит папок: :max. Сначала удалите ненужную.",
     "Your account has reached its limit of :max tags. Delete one you no longer use first.": "В вашем аккаунте достигнут лимит тегов: :max. Сначала удалите ненужный.",
@@ -1659,5 +1659,6 @@
     "A moderator marked this link as sensitive content.": "Модератор пометил эту ссылку как деликатный материал.",
     "Visitors see a warning first. You can choose a stronger warning, not a weaker one.": "Посетители сначала видят предупреждение. Можно выбрать более строгое, но не более мягкое.",
     "Is this a mistake? Ask for a review and name the link: :slug": "Это ошибка? Попросите о проверке и укажите ссылку: :slug",
-    "Ask for a review": "Попросить о проверке"
+    "Ask for a review": "Попросить о проверке",
+    "Choose a date between 2000 and the end of 2037.": "Выберите дату с 2000 года до конца 2037 года."
 }

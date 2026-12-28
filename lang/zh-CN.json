@@ -1629,7 +1629,7 @@
     "Email support": "邮件联系支持",
     "Report an issue": "报告问题",
     "A link with this name was removed recently. Choose another name.": "使用此名称的链接最近已被删除。请换一个名称。",
-    "<strong>Abuse protection</strong>: rate limits, a domain blacklist, proxy and VPN checks, repeated scans of new and older links for phishing and scams, and a <a href=\":url\">report form</a>.": "<strong>滥用防护</strong>：请求限流、黑名单域名过滤、代理与 VPN 识别、对新旧链接反复进行钓鱼与诈骗扫描与<a href=\":url\">举报通道</a>。",
+    "<strong>Abuse protection</strong>: rate limits, a domain blacklist, repeated scans of new and older links for phishing and scams, and a <a href=\":url\">report form</a>.": "<strong>滥用防护</strong>：请求限流、黑名单域名过滤、对新旧链接反复进行钓鱼与诈骗扫描与<a href=\":url\">举报通道</a>。",
     "Links are checked when they are made. New and changed links are scanned again within the hour, and older links are scanned again in turn. A link that breaks these rules is disabled, and an account that keeps breaking them is suspended. Report a link with the <a href=\":url\">report form</a>.": "链接在创建时均经过安全检测。新建和修改过的链接会在一小时内再次扫描，较早的链接会轮流重新扫描。违规链接将被禁用，重复违规账户将被封禁。请通过<a href=\":url\">举报表单</a>反馈违规内容。",
     "Your account has reached its limit of :max folders. Delete one you no longer use first.": "你的账号已达到 :max 个文件夹的上限。请先删除不再使用的文件夹。",
     "Your account has reached its limit of :max tags. Delete one you no longer use first.": "你的账号已达到 :max 个标签的上限。请先删除不再使用的标签。",
@@ -1659,5 +1659,6 @@
     "A moderator marked this link as sensitive content.": "管理员已将此链接标记为敏感内容。",
     "Visitors see a warning first. You can choose a stronger warning, not a weaker one.": "访客会先看到警告。你可以改为更严格的警告，但不能降低。",
     "Is this a mistake? Ask for a review and name the link: :slug": "认为这是误判？请申请复核并注明链接：:slug",
-    "Ask for a review": "申请复核"
+    "Ask for a review": "申请复核",
+    "Choose a date between 2000 and the end of 2037.": "请选择 2000 年至 2037 年底之间的日期。"
 }

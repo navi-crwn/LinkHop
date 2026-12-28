@@ -154,6 +154,9 @@ class LinkImport
                     'folder.max' => __('The folder name is too long (120 characters at most).'),
                 ],
             );
+            if (! $validator->errors()->has('expires_at') && $problem = LinkLimits::dateProblem($row['expires_at'])) {
+                $problems[] = $problem;
+            }
             foreach ($validator->errors()->all() as $message) {
                 $problems[] = $message;
             }
