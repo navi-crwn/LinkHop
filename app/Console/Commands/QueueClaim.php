@@ -2,6 +2,12 @@
 
 namespace App\Console\Commands;
 
+use App\Jobs\ActivateAtHub;
+use App\Jobs\LogLinkClick;
+use App\Jobs\SendWebhook;
+use App\Jobs\SuspendAtHub;
+use App\Mail\LinkDestinationBroken;
+use App\Mail\ShortLinkMigrationNotice;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
@@ -14,6 +20,9 @@ use Illuminate\Support\Facades\DB;
  */
 class QueueClaim extends Command
 {
+    /** Jobs only LinkHop has. Not QueueHeartbeat: the hub and BioHop have one too, and a new one comes every two minutes. */
+    private const OURS = [LogLinkClick::class, SendWebhook::class, SuspendAtHub::class, ActivateAtHub::class, LinkDestinationBroken::class, ShortLinkMigrationNotice::class];
+
     protected $signature = 'queue:claim {from=default : The queue this app used before}';
 
     protected $description = "Move this app's waiting jobs from the queue the HOP apps used to share to its own";
@@ -46,12 +55,12 @@ class QueueClaim extends Command
         return self::SUCCESS;
     }
 
-    /** A class of this app, and, when the job is encrypted, readable with this app's key. */
+    /** A job that only this app has, and, when the job is encrypted, readable with this app's key. */
     private function isOurs(string $payload): bool
     {
         $job = json_decode($payload, true);
         $command = $job['data']['command'] ?? null;
-        if (! is_string($command) || ! class_exists((string) ($job['displayName'] ?? ''))) {
+        if (! is_string($command) || ! in_array($job['displayName'] ?? '', self::OURS, true)) {
             return false;
         }
         if (str_starts_with($command, 'O:')) {

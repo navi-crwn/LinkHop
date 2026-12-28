@@ -19,8 +19,9 @@ Schedule::command('geolite:update')->hourlyAt(10)->when(fn () => ! is_file((stri
 Schedule::command('links:check-destinations')->hourly()->withoutOverlapping(120);
 Schedule::command('queue:health')->everyFifteenMinutes();
 Schedule::job(new QueueHeartbeat)->everyTwoMinutes();
-// Jobs that were waiting in the queue all HOP apps used to share, after an update from a version that still used it.
-Schedule::command('queue:claim')->everyTenMinutes()->withoutOverlapping(10);
+// Jobs that were waiting in the queue all HOP apps used to share. The update from such a version
+// runs the old update.sh, which does not know this step: so the first minute after the update does it.
+Schedule::command('queue:claim')->everyMinute()->withoutOverlapping(10);
 // Webhooks: tries that are due, and links that expired; idempotency keys are kept 24 hours.
 Schedule::command('webhooks:retry')->everyMinute()->withoutOverlapping(10);
 Schedule::command('webhooks:expired')->everyFiveMinutes()->withoutOverlapping(15);
