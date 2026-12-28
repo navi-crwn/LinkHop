@@ -11,9 +11,9 @@
 
     @if ($result)
         <section class="glass-card space-y-3" role="status">
-            <h2 class="section-title">{{ trans_choice(':count link was created.|:count links were created.', $result['created'], ['count' => $result['created']]) }}</h2>
+            <h2 class="section-title">{{ counted(':count link was created.|:count links were created.', $result['created']) }}</h2>
             @if ($result['skipped'])
-                <p class="text-sm text-muted">{{ trans_choice(':count row was skipped:|:count rows were skipped:', count($result['skipped']), ['count' => count($result['skipped'])]) }}</p>
+                <p class="text-sm text-muted">{{ counted(':count row was skipped:|:count rows were skipped:', count($result['skipped'])) }}</p>
                 <div class="overflow-x-auto">
                     <table class="table-glass">
                         <thead><tr><th>{{ __('Row') }}</th><th>{{ __('Destination') }}</th><th>{{ __('Why') }}</th></tr></thead>
@@ -60,7 +60,7 @@
         @endphp
         <section class="glass-card space-y-4" x-data="{ dupes: false, submitting: false }" x-on:pageshow.window="submitting = false">
             <div class="flex flex-wrap items-center gap-2">
-                <h2 class="section-title mr-auto">{{ __('Preview') }}: {{ trans_choice(':count row|:count rows', count($preview['rows']), ['count' => count($preview['rows'])]) }}</h2>
+                <h2 class="section-title mr-auto">{{ __('Preview') }}: {{ counted(':count row|:count rows', count($preview['rows'])) }}</h2>
                 @foreach ($chips as $status => [$class, $label])
                     @if (! empty($counts[$status]))
                         <span class="{{ $class }}">{{ $label }}: {{ $counts[$status] }}</span>

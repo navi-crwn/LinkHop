@@ -2,6 +2,8 @@
 
 use App\Models\Link;
 use App\Models\User;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Lang;
 
 /** Every language file, without the English one. */
 $languages = ['en', 'id', 'de', 'es', 'fr', 'ja', 'pt-BR', 'ru', 'zh-CN'];
@@ -31,24 +33,37 @@ test('one of something is not written as several', function () {
     }
 });
 
-test('every counted text has a form for every number, in every language', function () use ($languages) {
-    foreach ($languages as $locale) {
-        app()->setLocale($locale);
-        $texts = json_decode(file_get_contents(lang_path("$locale.json")), true);
-        foreach (array_keys($texts) as $key) {
-            if (! str_contains($key, '|') || ! str_contains($key, ':count')) {
-                continue;
-            }
-            foreach ([0, 1, 2, 5, 11, 21, 1200] as $n) {
-                $text = counted($key, $n);
-                expect($text)->not->toContain('|')->not->toContain('{')->not->toContain('[')->not->toBe('');
-                // a number that is not one must be in the text
-                if ($n > 1) {
-                    expect($text)->toContain(num($n));
-                }
+test('every counted text says the right number, in every language', function (string $locale) {
+    // the sentences the pages ask for, and those in the language file (some come from packages)
+    $keys = array_filter(array_keys(json_decode(file_get_contents(lang_path("$locale.json")), true)), fn (string $k) => str_contains($k, '|') && ! str_starts_with($k, 'Optional.'));
+    foreach ([resource_path('views'), app_path(), base_path('packages/bio')] as $folder) {
+        foreach (File::allFiles($folder) as $file) {
+            $code = $file->getContents();
+            preg_match_all("/(?<!function )\b(?:trans_choice|counted)\(\s*'((?:[^'\\\\]|\\\\.)*)'/", $code, $m);
+            $keys = [...$keys, ...array_map(stripslashes(...), $m[1])];
+            // another way of writing it would slip past this test (helpers.php defines counted() itself)
+            $calls = preg_match_all('/(?<!function )\b(?:trans_choice|counted)\(/', preg_replace('#//.*|/\*.*?\*/#', '', $code));
+            expect($file->getFilename() === 'helpers.php' ? count($m[1]) : $calls)->toBe(count($m[1]), $file->getPathname());
+        }
+    }
+    app()->setLocale($locale);
+    foreach (array_unique($keys) as $key) {
+        expect(Lang::hasForLocale($key, $locale))->toBeTrue("{$locale}: {$key}");
+        foreach ([0, 1, 2, 5, 11, 21, 1200] as $n) {
+            $text = counted($key, $n, ['folder' => 'F', 'path' => 'P']);
+            expect($text)->not->toMatch('/[|{}\[\]]|:count/')->not->toBe('');
+            // Any number but one is in the text itself. Without a form for 0 the sentence would say "1 link".
+            if ($n !== 1 && str_contains($key, ':count')) {
+                expect(str_contains($text, num($n)))->toBeTrue("{$locale}, {$n}: {$text}");
             }
         }
     }
+})->with($languages);
+
+test('Russian has its own endings for 1, 2 and 5, also for 21', function () {
+    app()->setLocale('ru');
+    $say = fn (int $n) => counted('{1} You can make 1 more link today.|[0,*] You can make :count more links today.', $n);
+    expect([$say(0), $say(1), $say(2), $say(5), $say(21)])->toBe(array_map(fn ($w) => "Сегодня можно создать ещё {$w}.", ['0 ссылок', '1 ссылку', '2 ссылки', '5 ссылок', '21 ссылку']));
 });
 
 test('no page formats a number in English for everybody', function () {
