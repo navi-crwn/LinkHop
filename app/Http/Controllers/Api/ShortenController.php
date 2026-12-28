@@ -134,6 +134,7 @@ class ShortenController extends Controller
             'url' => $link->short_url,
             'slug' => $link->slug,
             'target_url' => $link->target_url,
+            'title' => $link->custom_title,
             'status' => $link->status,
             'content_warning' => $link->content_warning ?? 'none',
             'warning_reason' => $link->warning_reason,
@@ -165,6 +166,8 @@ class ShortenController extends Controller
             // The alias rule is the link form's (ManageLinkRequest): letters, numbers and hyphens, 3 to 48.
             'alias' => "nullable|string|min:{$minSlugLength}|max:48|regex:/^[a-z0-9-]+$/i",
             'folder' => 'nullable|string|max:255',
+            // Stored as custom_title, with the limit of the link form (ManageLinkRequest). BioHop sends the title of its block.
+            'title' => 'nullable|string|max:255',
             'content_warning' => 'nullable|string|in:none,sensitive,adult',
             'warning_reason' => 'nullable|string|max:255',
             'expires_at' => 'nullable|date|after:now',
@@ -184,7 +187,7 @@ class ShortenController extends Controller
             }
             LinkRouting::check($v, $request->all());
             DeepLinks::check($v, $request->all());
-            app(EncryptedNoteLink::class)->refuseIn($v, $request->all(), ['warning_reason', 'folder']);
+            app(EncryptedNoteLink::class)->refuseIn($v, $request->all(), ['warning_reason', 'folder', 'title']);
         });
         if ($validator->fails()) {
             return $this->invalid($validator->errors()->toArray());
@@ -209,7 +212,7 @@ class ShortenController extends Controller
         if ($problem = LinkLimits::hostProblem($targetUrl)) {
             return $this->invalid(['url' => [__($problem)]]);
         }
-        if ($reason = app(LinkSafety::class)->rejectionReason($targetUrl, $this->textInput($request, 'alias'))) {
+        if ($reason = app(LinkSafety::class)->rejectionReason($targetUrl, trim($this->textInput($request, 'alias').' '.$this->textInput($request, 'title')))) {
             return $this->invalid(['url' => [$reason]]);
         }
         // Check user quota
@@ -245,6 +248,7 @@ class ShortenController extends Controller
                 'content_warning' => $request->input('content_warning', 'none') ?: 'none',
                 'warning_reason' => $request->input('warning_reason'),
                 'folder_id' => $folderId,
+                'custom_title' => $request->input('title'),
                 'redirect_type' => $request->input('redirect_type', '302') ?: '302',
                 'expires_at' => $request->input('expires_at'),
                 'max_clicks' => $request->filled('max_clicks') ? (int) $request->input('max_clicks') : null,

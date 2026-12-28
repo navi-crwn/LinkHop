@@ -45,6 +45,7 @@ Content-Type: application/json</code></pre>
                             <tbody class="text-xs">
                                 <tr><td class="font-mono text-ink">url</td><td><span class="chip-amber">{{ __('Yes') }}</span></td><td class="text-muted">{{ __('Destination URL. It needs a full host name, like example.com.') }}</td></tr>
                                 <tr><td class="font-mono text-ink">alias</td><td class="text-muted">{{ __('No') }}</td><td class="text-muted">{{ __(':min to :max characters: letters, numbers and hyphens. Leave it out for a random slug of :length characters.', ['min' => config('shortener.min_custom_slug_length', 3), 'max' => 48, 'length' => config('shortener.random_slug_length', 6)]) }}</td></tr>
+                                <tr><td class="font-mono text-ink">title</td><td class="text-muted">{{ __('No') }}</td><td class="text-muted">{{ __('Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.', ['max' => 255]) }}</td></tr>
                                 <tr><td class="font-mono text-ink">folder</td><td class="text-muted">{{ __('No') }}</td><td class="text-muted">{{ __('Folder name. The folder is made if you do not have one with this name.') }}</td></tr>
                                 <tr><td class="font-mono text-ink">expires_at</td><td class="text-muted">{{ __('No') }}</td><td class="text-muted">{{ __('Date the link stops working') }}</td></tr>
                                 <tr><td class="font-mono text-ink">password</td><td class="text-muted">{{ __('No') }}</td><td class="text-muted">{{ __(':min to :max characters. Visitors have to enter it first.', ['min' => 6, 'max' => 50]) }}</td></tr>
@@ -92,6 +93,7 @@ Content-Type: application/json</code></pre>
     "url": "https://hel.ink/abc123",
     "slug": "abc123",
     "target_url": "https://example.com/...",
+    "title": null,
     "created_at": "2025-12-01T13:30:00Z",
     "expires_at": null
   },
