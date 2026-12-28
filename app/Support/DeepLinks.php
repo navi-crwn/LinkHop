@@ -133,8 +133,8 @@ class DeepLinks
         if (in_array($scheme, self::BLOCKED_SCHEMES, true)) {
             return 'This kind of address cannot be used to open an app.';
         }
-        if ($scheme === 'intent') {
-            return $os === 'android' ? self::intentProblem($url) : 'Intent addresses work on Android only.';
+        if ($scheme === 'intent' && $problem = ($os === 'android' ? self::intentProblem($url) : 'Intent addresses work on Android only.')) {
+            return $problem;
         }
         if ($scheme === 'https') {
             if (! filter_var($url, FILTER_VALIDATE_URL)) {
@@ -144,10 +144,47 @@ class DeepLinks
                 return 'The address cannot be another short link: it could send visitors in a circle.';
             }
 
-            return app(LinkSafety::class)->rejectionReason($url);
+        }
+        // the pages it can open follow the same rule as any destination
+        foreach (self::webAddresses($url) as $page) {
+            if ($reason = app(LinkSafety::class)->rejectionReason($page)) {
+                return $reason;
+            }
         }
 
         return null;
+    }
+
+    /**
+     * The web pages an app address can open: itself when it is https, the page and the fallback inside an Android
+     * intent, a browser's own scheme (googlechromes://host/path), and an address handed over inside it. An address that
+     * only opens an app has none.
+     *
+     * @return list<string>
+     */
+    public static function webAddresses(string $url): array
+    {
+        $out = [];
+        $url = trim($url);
+        if (preg_match('#^https?://#i', $url)) {
+            return [$url];
+        }
+        if (preg_match('/^intent:\/\/([^#]*)#Intent;(.*)$/is', $url, $m)) {
+            if (preg_match('/(?:^|;)scheme=(https?);/i', $m[2], $s)) {
+                $out[] = strtolower($s[1]).'://'.$m[1];
+            }
+            if (preg_match('/(?:^|;)S\.browser_fallback_url=([^;]*)/', $m[2], $f)) {
+                $out[] = rawurldecode($f[1]);
+            }
+        } elseif (preg_match('#^(?:googlechrome(s?)|microsoft-edge-http(s?)|touch-http(s?))://([^/?]+\.[^/?]+.*)$#i', $url, $m)) {
+            $out[] = (($m[1].$m[2].$m[3]) !== '' ? 'https://' : 'http://').$m[4];
+        }
+        // open-url?url=https%3A%2F%2F... and the same written out
+        if (preg_match_all('#https?://[^\s"\'<>;]+#i', rawurldecode($url), $found)) {
+            $out = [...$out, ...$found[0]];
+        }
+
+        return array_values(array_unique($out));
     }
 
     /** An Android intent address has to name a package and may not reach into components or other intents. */

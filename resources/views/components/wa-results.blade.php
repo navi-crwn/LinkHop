@@ -13,7 +13,7 @@
     @endphp
     <section {{ $attributes->class(['glass-card' => $card]) }} data-wa-results>
         <h2 class="section-title">{{ __('WhatsApp numbers') }}</h2>
-        <p class="mt-1 text-xs text-muted">{{ $weighted ? __('Visits are shared between the numbers by weight.') : __('Visits take the numbers in turn.') }}</p>
+        <p class="mt-1 text-xs text-muted">{{ $weighted ? __('Visits are shared between the numbers by weight.') : __('Visits take the numbers in turn.') }} {{ __('Clicks of the last :days days.', ['days' => (int) config('shortener.analytics_days')]) }}</p>
         <ul class="mt-3 space-y-1.5">
             @foreach ($numbers as $i => $n)
                 @php

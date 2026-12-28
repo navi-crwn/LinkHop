@@ -243,4 +243,21 @@ return [
         'timeout' => 8,
         'max_redirects' => 3,
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Safety check of older links
+    |--------------------------------------------------------------------------
+    |
+    | abuse:scan reads new and changed links every hour. In the same run it takes
+    | up to `per_run` other links, the longest-unchecked first, and holds them
+    | against the outside lists (Safe Browsing, URLhaus, Spamhaus) again, for at
+    | most `seconds`. A link is taken once a day at most. 300 an hour is 7,200
+    | links a day; 0 switches it off.
+    |
+    */
+    'rescan' => [
+        'per_run' => max(0, (int) env('LINK_RESCAN_PER_RUN', 300)),
+        'seconds' => max(1, (int) env('LINK_RESCAN_SECONDS', 300)),
+    ],
 ];

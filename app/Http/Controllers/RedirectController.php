@@ -9,9 +9,11 @@ use App\Models\User;
 use App\Services\LinkService;
 use App\Services\UserAgentService;
 use App\Support\ClickSource;
+use App\Support\ClientNetwork;
 use App\Support\DeepLinks;
 use App\Support\EncryptedNoteLink;
 use App\Support\LinkRouting;
+use App\Support\VisitorCountry;
 use App\Support\Webhooks;
 use App\Support\WhatsAppRotator;
 use Illuminate\Http\Request;
@@ -67,7 +69,7 @@ class RedirectController extends Controller
         if ($link->requiresPassword() && session($passwordKey) !== hash('sha256', $link->password_hash)) {
             if ($request->isMethod('post')) {
                 $request->validate(['password' => ['required', 'string']]);
-                $key = 'link-password:'.$link->id.':'.$request->ip();
+                $key = 'link-password:'.$link->id.':'.ClientNetwork::key($request->ip());
                 if (RateLimiter::tooManyAttempts($key, 10)) {
                     return back()->withErrors(['password' => __('Too many attempts. Try again in :count min.', ['count' => (int) ceil(RateLimiter::availableIn($key) / 60)])]);
                 }
@@ -188,7 +190,8 @@ class RedirectController extends Controller
             $request->userAgent(),
             $counted,
             $variant,
-            ClickSource::fromRequest($request)
+            ClickSource::fromRequest($request),
+            VisitorCountry::header($request)
         );
     }
 

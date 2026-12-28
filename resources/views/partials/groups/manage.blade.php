@@ -71,6 +71,8 @@
                                 <div class="flex flex-wrap gap-1">
                                     @if ($link->isExpired())
                                         <span class="chip-red">{{ __('Expired') }}</span>
+                                    @elseif ($link->status !== 'active' && \App\Models\AbuseFlag::locks('link', $link->id))
+                                        <span class="chip-red">{{ __('Switched off by moderation') }}</span>
                                     @else
                                         <span class="{{ $link->status === 'active' ? 'chip-green' : 'chip-gray' }}">{{ __(ucfirst($link->status)) }}</span>
                                     @endif

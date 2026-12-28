@@ -5,9 +5,9 @@ namespace App\Services;
 use App\Models\AbuseFlag;
 use App\Models\GuestLinkLog;
 use App\Models\Link;
+use App\Support\ClientNetwork;
 use App\Support\GuestDestination;
 use App\Support\PhishingShape;
-use App\Support\VisitorHash;
 
 /**
  * What a guest (no account) may shorten, on top of hop/safety's rules for everyone (config/shortener.php,
@@ -30,6 +30,9 @@ class GuestLinkPolicy
 
     public const REFUSED_ROLLING_DAY_CAP = 'rolling_day_cap';
 
+    /** The signal of the finding flagBurst() writes; isHeld() looks for it. */
+    private const BURST_SIGNAL = 'guest_burst';
+
     public function __construct(private readonly DomainAge $ages) {}
 
     /**
@@ -38,7 +41,7 @@ class GuestLinkPolicy
     public function decide(string $url, ?string $ip): array
     {
         $cfg = (array) config('shortener.guest_policy', []);
-        $hash = VisitorHash::make($ip);
+        $hash = $ip === null || $ip === '' ? null : ClientNetwork::hash($ip);
         $allow = fn (?string $status, ?bool $burst = null) => [
             'allowed' => true, 'reason' => null, 'message' => null, 'safety_status' => $status,
             'creator_hash' => $hash, 'burst' => $burst ?? false,
@@ -128,7 +131,7 @@ class GuestLinkPolicy
     public function flagBurst(Link $link, string $url): void
     {
         $destination = GuestDestination::normalize($url) ?? $url;
-        $signals = ['guest_burst'];
+        $signals = [self::BURST_SIGNAL];
         $shape = PhishingShape::assess($url);
         if ($shape['hit']) {
             $signals = array_values(array_unique(array_merge($signals, ['phishing_shape'], $shape['signals'])));
@@ -144,6 +147,26 @@ class GuestLinkPolicy
                 'summary' => 'guest burst: '.((int) config('shortener.guest_policy.burst_ips', 0)).'+ connections reached '.$destination.' within '.((int) config('shortener.guest_policy.burst_window_minutes', 60)).' minutes; this link is held',
             ],
         );
+    }
+
+    /**
+     * True while a link is held after a burst: its finding was not set aside. abuse:scan leaves such a link behind the
+     * warning page; only an admin (restore the finding, or switch the link on) lets it go.
+     */
+    public static function isHeld(Link $link): bool
+    {
+        return AbuseFlag::where('subject_type', 'link')->where('subject_id', $link->id)
+            ->where('status', '!=', AbuseFlag::STATUS_DISMISSED)->get(['id', 'signals'])
+            ->contains(fn (AbuseFlag $flag) => in_array(self::BURST_SIGNAL, (array) $flag->signals, true));
+    }
+
+    /** An admin looked at a pending guest link and found it fine: the warning page goes, now and not at the next scan. */
+    public static function release(Link $link): void
+    {
+        if ($link->isPendingSafety() && ! self::isHeld($link)) {
+            $link->forceFill(['safety_status' => Link::SAFETY_SAFE])->save();
+            app(LinkService::class)->forgetCache($link);
+        }
     }
 
     /** Remember what this guest made, so the next request can count it (also across midnight). */

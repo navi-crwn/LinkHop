@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\Tag;
+use App\Services\QuotaService;
 use App\Support\EncryptedNoteLink;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class TagController extends Controller
@@ -29,7 +31,11 @@ class TagController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate($this->nameRules($request), $this->nameMessages());
-        $tag = $request->user()->tags()->create($data);
+        $quotas = app(QuotaService::class);
+        $tag = $quotas->addWithinCap($request->user()->id, 'tags', fn () => $request->user()->tags()->create($data));
+        if (! $tag) {
+            throw ValidationException::withMessages(['name' => $quotas->collectionMessage('tags')]);
+        }
         ActivityLog::log('created', 'Tag', $tag->id, "Created tag: {$tag->name}");
         if ($request->wantsJson()) {
             return response()->json([

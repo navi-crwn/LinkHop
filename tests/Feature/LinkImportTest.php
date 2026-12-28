@@ -80,8 +80,9 @@ test('confirming creates the good rows with folders, tags, limits and a generate
     expect($two->slug)->toHaveLength(6)->and((bool) $two->folder->is_default)->toBeTrue()->and($two->tags->pluck('name')->all())->toBe(['red']);
     expect(Link::where('user_id', $user->id)->count())->toBe(2)->and(Tag::where('name', 'red')->count())->toBe(1);
     $this->actingAs($user)->get(route('links.import'))->assertSee('2 links were created.')->assertSee('1 row was skipped')->assertSee('Skipped: the row has a problem.');
-    // the preview is used up
-    $this->actingAs($user)->post('/links/import/confirm', ['token' => $token])->assertSessionHasErrors('file');
+    // the preview is used up: sent again it makes nothing and shows the same result
+    $this->actingAs($user)->followingRedirects()->post('/links/import/confirm', ['token' => $token])->assertSee('2 links were created.');
+    expect(Link::where('user_id', $user->id)->count())->toBe(2);
 });
 
 test('duplicates are skipped unless the owner asks for them', function () {

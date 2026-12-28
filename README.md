@@ -107,7 +107,7 @@ On your own development install, `php artisan db:seed --class=ExampleBioSeeder` 
 - **🗂️ Folders & tags.** Sort, tag and search your links, act on many at once, and leave comments on a link.
 - **🔌 API, webhooks & ShareX.** A REST API with Bearer tokens and idempotency keys (safe to retry), signed webhooks for link events (`link.created`, `link.updated`, `link.deleted`, `link.limit_reached`, `link.expired`), plus a ready-made ShareX config in Settings → API.
 - **🔐 Safe sign-in.** Email and password or Google login, two-factor codes (TOTP) and a login history.
-- **🛡️ Abuse protection.** Rate limits and quotas, a domain blacklist, proxy/VPN checks, a report form, and an hourly scan for phishing, scams and other harmful links, with optional Google Safe Browsing and URLhaus lookups.
+- **🛡️ Abuse protection.** Rate limits and quotas, a domain blacklist, a report form, and repeated scans of new and older links for phishing, scams and other harmful pages, with optional Google Safe Browsing and URLhaus lookups.
 - **🏛️ HOP control center.** Moderation and settings (users, links, bio pages, abuse reports, IP bans, the domain blacklist, SEO, the job queue) live in Imperium, the HOP control center, through the signed admin API (`/api/hop/*`); `/admin` sends admins there (`HOP_CONTROL_URL`). Self-hosters without it can call the API directly or use the artisan commands (`abuse:scan`, `hop:bootstrap`, `queue:heartbeat`, …).
 - **🏠 Self-hostable.** Laravel 12 on your own server with MySQL, MariaDB or SQLite.
 
@@ -168,6 +168,8 @@ Google sign-in, two-factor and password reset are the hub's; there is nothing to
 **Your own domains:** `APP_URL` is the dashboard and the API (`link.hel.ink`); `PUBLIC_URL` is where short links, QR codes, the sitemap and bio pages are reached (`hel.ink`). On a single-host install set both to the same value.
 
 **Behind Cloudflare:** LinkHop sends an enforced Content Security Policy (not report-only). Scripts must carry the page's per-request nonce (`'strict-dynamic'`), and violations are reported to `/csp-report` and logged to `storage/logs/csp-*.log`. Cloudflare's **Email Address Obfuscation** (Scrape Shield) and **Rocket Loader** (Speed → Optimization) inject their own scripts from `/cdn-cgi/scripts/.../cloudflare-static/` without that nonce, so the browser blocks them and they fill the log. Turn them off in the Cloudflare dashboard; LinkHop doesn't need them. Allowing them in the policy doesn't work with a nonce policy (`'strict-dynamic'` ignores host and `'self'` allowlists); it would mean dropping the nonce, which weakens the policy for everything else. The policy still allows `'unsafe-eval'` (Alpine.js), so it controls where scripts come from, not what an injected script may run.
+
+**Visitor addresses:** where a visitor comes from is worked out on your own server: the country from Cloudflare's `CF-IPCountry` header when it is in front, the city and the network from a file that `php artisan geolite:update` downloads every week. Outside services are asked only when you switch each one on with its `SEND_VISITOR_IP_TO_…=true` line in `.env.example`; all are off, and a key alone switches nothing on. With them off, fewer visits are recognised as VPN or proxy in the statistics. Nothing is blocked on that number.
 
 **Production:** keep a queue worker running.
 ```bash
@@ -263,7 +265,7 @@ HTTP 201
 
 Errors keep one shape, `{"success": false, "error": "…", "message": "…"}`: `401` unknown or expired token, `403` missing scope, suspended or unverified account, `422` validation (`messages` lists the fields), `429` daily quota or rate limit (a rate limit also sends `Retry-After` and `retry_after`, in seconds).
 
-**List your links** (`link:read`): `GET /api/me/links?search=&limit=&cursor=` → `{data: [{id, slug, title, url, short_url, created_at}], next}`, only links that still resolve, newest first, up to 50 a page. **Read a link** (`link:read`): `GET /api/links/{slug}` → the same `data` plus `clicks`. **Delete a link** (`link:write`): `DELETE /api/links/{slug}` → `{"success": true}`. Both answer `404` for a slug that is not on the token's account.
+**List your links** (`link:read`): `GET /api/me/links?search=&limit=&cursor=` → `{data: [{id, slug, title, url, short_url, created_at}], next}`, only links that still resolve, newest first, up to 50 a page. **Read a link** (`link:read`): `GET /api/links/{slug}` → the same `data` plus `clicks`, the total since the link was made. **Delete a link** (`link:write`): `DELETE /api/links/{slug}` → `{"success": true}`. Both answer `404` for a slug that is not on the token's account.
 
 A ShareX config is ready to download on the **API docs** page of the dashboard.
 

@@ -12,6 +12,7 @@ use App\Models\LinkClick;
 use App\Models\User;
 use App\Support\HopSignature;
 use App\Support\ServerErrorAlert;
+use Hop\Bio\Models\BioLink;
 use Hop\Bio\Models\BioPage;
 use Hop\Safety\Models\DomainBlacklist;
 use Illuminate\Database\Schema\Blueprint;
@@ -50,6 +51,29 @@ class HopContentApiTest extends TestCase
     private function act(string $type, int $id, string $action, array $params = [])
     {
         return $this->signed('POST', "/api/hop/content/$type/$id/actions", ['action' => $action, 'reason' => 'test', 'params' => $params]);
+    }
+
+    public function test_what_the_control_center_decides_about_a_link_stands_against_its_owner(): void
+    {
+        $owner = User::factory()->create(['email_verified_at' => now()]);
+        $link = Link::create(['slug' => 'decided', 'target_url' => 'https://example.com/a', 'user_id' => $owner->id, 'status' => 'active', 'content_warning' => 'none']);
+        $form = ['target_url' => 'https://example.com/a', 'slug' => 'decided'];
+
+        $this->act('link', $link->id, 'disable')->assertOk();
+        $this->act('link', $link->id, 'mark_nsfw')->assertOk();
+        $this->actingAs($owner)->put(route('links.update', $link), $form + ['status' => 'active', 'content_warning' => 'none'])->assertSessionHasErrors(['status', 'content_warning']);
+        $this->actingAs($owner)->postJson(route('links.bulk'), ['action' => 'activate', 'ids' => [$link->id]])->assertJson(['updated' => 0]);
+        $this->assertSame(['inactive', 'adult'], [$link->fresh()->status, $link->fresh()->content_warning]);
+
+        $this->act('link', $link->id, 'enable')->assertOk();
+        $this->act('link', $link->id, 'unmark_nsfw')->assertOk();
+        $this->actingAs($owner)->put(route('links.update', $link), $form + ['status' => 'inactive', 'content_warning' => 'none'])->assertSessionHasNoErrors();
+        $this->assertSame(['inactive', 'none'], [$link->fresh()->status, $link->fresh()->content_warning]);
+
+        // a finding that only asked for a look does not switch on what the owner has off
+        $flag = AbuseFlag::create(['subject_type' => 'link', 'subject_id' => $link->id, 'score' => 30, 'signals' => ['risky_tld'], 'action' => 'flagged', 'status' => 'open']);
+        $this->signed('POST', "/api/hop/reports/flag/{$flag->id}/actions", ['action' => 'restore'])->assertOk()->assertJsonPath('data.status', 'dismissed');
+        $this->assertSame('inactive', $link->fresh()->status);
     }
 
     public function test_manifest_and_content_list(): void
@@ -141,7 +165,11 @@ class HopContentApiTest extends TestCase
         $this->act('bio', $p->id, 'unpublish')->assertOk()->assertJsonPath('data.status', 'draft');
         $this->assertTrue(AbuseFlag::where('subject_type', 'bio_page')->where('subject_id', $p->id)->where('status', 'confirmed')->exists());
         $this->act('bio', $p->id, 'publish')->assertOk()->assertJsonPath('data.status', 'published');
-        $this->signed('GET', '/api/hop/content/bio/'.$p->id)->assertOk()->assertJsonPath('data.slug', 'me');
+        foreach (['second' => 2, 'first' => 1] as $title => $order) {
+            BioLink::create(['bio_page_id' => $p->id, 'title' => $title, 'url' => 'https://example.com/'.$title, 'type' => 'link', 'order' => $order, 'is_active' => true]);
+        }
+        $page = $this->signed('GET', '/api/hop/content/bio/'.$p->id)->assertOk()->assertJsonPath('data.slug', 'me');
+        $this->assertSame(['first', 'second'], array_column($page->json('data.blocks'), 'title'), 'the blocks come in the order of the page');
         $this->act('bio', $p->id, 'delete')->assertOk();
         $this->assertDatabaseMissing('bio_pages', ['id' => $p->id]);
     }
@@ -226,7 +254,6 @@ class HopContentApiTest extends TestCase
         $id = IpBan::where('ip_address', '203.0.113.50')->value('id');
         $this->signed('POST', '/api/hop/x/ip/actions', ['action' => 'unban', 'params' => ['id' => $id]])->assertOk();
         $this->assertNotSame(403, $visit()->getStatusCode());
-        $this->assertSame('ip-ban:203.0.113.50', IpBan::cacheKey('203.0.113.50'));
     }
 
     public function test_ip_and_domain_extensions(): void

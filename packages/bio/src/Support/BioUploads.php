@@ -5,14 +5,19 @@ namespace Hop\Bio\Support;
 use App\Models\User;
 use Hop\Bio\Models\BioLink;
 use Hop\Bio\Models\BioPage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 /**
  * Files uploaded for bio pages (avatars, backgrounds, thumbnails, icons, QR logos).
- * Duplicated pages share files, so a file is only deleted once nothing refers to it.
+ * Duplicated pages share files, so a file is only deleted once nothing refers to it (isUsed).
  */
 class BioUploads
 {
+    /** Where a page, a block or a version (BioHop, when it shares the database) can name a file. */
+    private const TABLES = ['bio_pages', 'bio_links', 'bio_revisions'];
+
     /** The shape of a stored page favicon: a file uploadImage() put under bio-images/, never an address. */
     public const FAVICON = '#^bio-images/[A-Za-z0-9._-]+$#';
 
@@ -50,20 +55,44 @@ class BioUploads
     public static function deleteIfUnused(?string $path): void
     {
         $path = preg_replace('#^/?storage/#', '', trim((string) $path));
-        if (! preg_match('#^(avatars|bio-images|bio-thumbnails|bio-icons|qr-logos)/[A-Za-z0-9._-]+$#', $path)) {
-            return;
-        }
-        $like = '%'.$path.'%';
-        $inUse = BioPage::where(fn ($q) => $q->where('avatar_url', 'like', $like)
-            ->orWhere('qr_settings', 'like', $like)
-            ->orWhere('background_value', 'like', $like)
-            ->orWhere('background_image', 'like', $like)
-            ->orWhere('favicon', 'like', $like))->exists()
-            || BioLink::where(fn ($q) => $q->where('thumbnail_url', 'like', $like)
-                ->orWhere('custom_icon', 'like', $like)
-                ->orWhere('content', 'like', $like))->exists();
-        if (! $inUse) {
+        if (preg_match('#^(avatars|bio-images|bio-thumbnails|bio-icons|qr-logos)/[A-Za-z0-9._-]+$#D', $path) && ! self::isUsed($path)) {
             Storage::disk('public')->delete($path);
         }
+    }
+
+    /**
+     * Whether any page, block or version names this file, on whatever account and in whatever form: a path, an address
+     * with or without a query, HTML, or JSON. Every text column is read, and a doubtful case counts as used.
+     */
+    public static function isUsed(string $path): bool
+    {
+        // Without the folder: JSON writes its slash \/ (which ends in / too) and an encoded address %2F. "_" also matches
+        // any character in LIKE, which can only keep a file, never delete one.
+        $name = basename($path);
+        foreach (self::TABLES as $table) {
+            $columns = self::textColumns($table);
+            if ($columns === []) {
+                // no table to read: only the versions may be missing (BioHop has them, this package does not)
+                if ($table === 'bio_revisions') {
+                    continue;
+                }
+
+                return true;
+            }
+            if (DB::table($table)->where(fn ($q) => $q->whereAny($columns, 'like', '%/'.$name.'%')->orWhereAny($columns, 'like', '%2F'.$name.'%'))->exists()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return list<string> the columns of a table that can hold a file's name (JSON is longtext on MariaDB, text on SQLite) */
+    private static function textColumns(string $table): array
+    {
+        return array_values(array_map(fn (array $c) => $c['name'], array_filter(
+            Schema::getColumns($table),
+            fn (array $c) => (bool) preg_match('/char|text|json/i', (string) $c['type_name']),
+        )));
     }
 }

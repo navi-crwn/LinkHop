@@ -103,6 +103,8 @@
                                 <a href="{{ route('links.show', $link) }}" class="truncate text-sm font-semibold text-ink hover:text-indigo-600 dark:hover:text-indigo-300">/l/{{ $link->slug }}</a>
                                 @if ($link->isExpired())
                                     <span class="chip-red">{{ __('Expired') }}</span>
+                                @elseif ($link->status !== 'active' && isset($moderated[$link->id]))
+                                    <span class="chip-red whitespace-nowrap" title="{{ $moderated[$link->id] }}">{{ __('Switched off by moderation') }}</span>
                                 @elseif ($link->status !== 'active')
                                     <span class="chip-gray">{{ ucfirst($link->status) }}</span>
                                 @endif
@@ -287,7 +289,7 @@
                             this.busy = false;
                             return this.failed(@js(__('Could not change the selected links')));
                         }
-                        if (data.locked > 0) {
+                        if (data.message) {
                             await window.hopDialog.alert({ title: @js(__('Some links stay off')), message: data.message });
                         }
                         window.location.reload();

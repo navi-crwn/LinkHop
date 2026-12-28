@@ -73,8 +73,8 @@
             {{-- Period: a segmented control on wide screens, a compact select on a phone; "Custom" opens two date fields.
                  All of them write the same ?range= (and ?from= / ?to=) and submit at once. --}}
             @php
-                $rangeLabels = ['24h' => __('24 hours'), '7d' => __('7 days'), '30d' => __('30 days'), '90d' => __('90 days')];
-                $rangeLong = ['24h' => __('Last 24 hours'), '7d' => __('Last 7 days'), '30d' => __('Last 30 days'), '90d' => __('Last 90 days')];
+                $rangeLabels = ['24h' => __('24 hours'), '7d' => __('7 days'), '30d' => __('30 days')];
+                $rangeLong = ['24h' => __('Last 24 hours'), '7d' => __('Last 7 days'), '30d' => __('Last 30 days')];
             @endphp
             <input type="hidden" name="range" value="{{ $range }}">
             <div class="relative flex items-center gap-2" x-data="{
@@ -99,10 +99,10 @@
                 </select>
                 <div x-show="custom" x-cloak class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Custom range') }}">
                     <label class="sr-only" for="analytics-from">{{ __('From') }}</label>
-                    <input id="analytics-from" type="date" name="from" value="{{ $from }}" max="{{ now()->toDateString() }}" class="input w-auto" :disabled="!custom">
+                    <input id="analytics-from" type="date" name="from" value="{{ $from }}" min="{{ now()->subDays($keptDays)->toDateString() }}" max="{{ now()->toDateString() }}" class="input w-auto" :disabled="!custom">
                     <span class="text-sm text-muted" aria-hidden="true">–</span>
                     <label class="sr-only" for="analytics-to">{{ __('To') }}</label>
-                    <input id="analytics-to" type="date" name="to" value="{{ $to }}" max="{{ now()->toDateString() }}" class="input w-auto" :disabled="!custom">
+                    <input id="analytics-to" type="date" name="to" value="{{ $to }}" min="{{ now()->subDays($keptDays)->toDateString() }}" max="{{ now()->toDateString() }}" class="input w-auto" :disabled="!custom">
                     <button type="button" @click="apply()" class="btn-soft btn-sm">{{ __('Show') }}</button>
                 </div>
             </div>
@@ -140,6 +140,7 @@
                 <a href="{{ route('analytics') }}" class="btn-ghost">{{ __('Reset') }}</a>
             @endif
         </form>
+        <p class="px-2 text-xs text-muted">{{ __('The details of a click are kept for :days days. The total of each link is kept for good; you find it in your links.', ['days' => $keptDays]) }}</p>
 
         {{-- Key metrics and the chart: one column below 1280 px; from 1280 px they share a row (the chart takes two
              thirds, the four numbers a 2 x 2 card beside it). --}}

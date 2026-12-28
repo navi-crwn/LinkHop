@@ -3,11 +3,14 @@
 namespace App\Http\Requests;
 
 use App\Models\AbuseFlag;
+use App\Models\Comment;
 use App\Models\Link;
 use App\Models\RetiredSlug;
 use App\Support\DeepLinks;
+use App\Support\DestinationCheck;
 use App\Support\EncryptedNoteLink;
 use App\Support\LinkLimits;
+use App\Support\LinkModeration;
 use App\Support\LinkRouting;
 use App\Support\ReservedSlugs;
 use App\Support\StoreLinks;
@@ -45,8 +48,8 @@ class ManageLinkRequest extends FormRequest
             ],
             'status' => ['required', Rule::in([Link::STATUS_ACTIVE, Link::STATUS_INACTIVE]), function ($attribute, $value, $fail) use ($linkId) {
                 $link = $this->route('link');
-                if ($value === Link::STATUS_ACTIVE && $link?->status !== Link::STATUS_ACTIVE && $linkId && AbuseFlag::locks('link', $linkId)) {
-                    $fail('This link was disabled by moderation. Contact support to appeal.');
+                if ($value === Link::STATUS_ACTIVE && $link?->status !== Link::STATUS_ACTIVE && $linkId && ! $this->moderates() && AbuseFlag::locks('link', $linkId)) {
+                    $fail(__('This link was switched off by moderation, so you cannot switch it on yourself. Ask for a review if you think this is a mistake.'));
                 }
             }],
             'password' => ['nullable', 'string', 'min:6'],
@@ -58,7 +61,11 @@ class ManageLinkRequest extends FormRequest
             ...StoreLinks::rules(),
             ...WhatsAppRotator::rules(),
             ...DeepLinks::rules(),
-            'content_warning' => ['nullable', Rule::in(['none', 'sensitive', 'adult'])],
+            'content_warning' => ['nullable', Rule::in(['none', 'sensitive', 'adult']), function ($attribute, $value, $fail) use ($linkId) {
+                if ($linkId && ! $this->moderates() && LinkModeration::isLower((string) $value, LinkModeration::markLevel($linkId))) {
+                    $fail(__('A moderator set this content warning. You can choose a stronger one, not a weaker one.'));
+                }
+            }],
             'warning_reason' => ['nullable', 'string', 'max:255'],
             'custom_title' => ['nullable', 'string', 'max:255'],
             'custom_description' => ['nullable', 'string', 'max:1000'],
@@ -71,12 +78,20 @@ class ManageLinkRequest extends FormRequest
             'tags.*' => [
                 Rule::exists('tags', 'id')->where(fn ($query) => $query->where('user_id', $ownerId)),
             ],
-            'comment' => ['nullable', 'string', 'max:500'],
+            'comment' => ['nullable', 'string', 'max:500', Comment::capRule($this->route('link'))],
             'remove_password' => ['nullable', 'boolean'],
             'qr_fg_color' => ['nullable', 'string', 'max:7'],
             'qr_bg_color' => ['nullable', 'string', 'max:7'],
             'qr_logo_url' => ['nullable', 'url', 'max:500'],
         ];
+    }
+
+    /** An admin on a member's link acts as a moderator; on their own link they are its owner like anybody else. */
+    public function moderates(): bool
+    {
+        $link = $this->route('link');
+
+        return $link instanceof Link && (int) $link->user_id !== (int) $this->user()?->id && (bool) $this->user()?->isAdmin();
     }
 
     protected function prepareForValidation()
@@ -128,6 +143,11 @@ class ManageLinkRequest extends FormRequest
             }
             WhatsAppRotator::check($validator, $this->all());
             DeepLinks::check($validator, $this->all());
+            foreach (['starts_at', 'expires_at'] as $field) {
+                if (! $validator->errors()->has($field) && $problem = LinkLimits::dateProblem($this->input($field), $link?->{$field})) {
+                    $validator->errors()->add($field, $problem);
+                }
+            }
             if ($problem = LinkLimits::orderProblem($this->input('starts_at'), $this->input('expires_at'))) {
                 $validator->errors()->add('expires_at', $problem);
             }
@@ -144,6 +164,9 @@ class ManageLinkRequest extends FormRequest
                 if ($reason) {
                     $validator->errors()->add('target_url', $reason);
                 }
+            }
+            if (! $validator->errors()->any()) {
+                DestinationCheck::refuse($validator, $this->all());
             }
             app(EncryptedNoteLink::class)->refuseIn($validator, $this->all(), ['warning_reason', 'custom_title', 'custom_description', 'custom_image_url', 'qr_logo_url', 'comment']);
         });

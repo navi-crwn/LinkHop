@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
  *  - the name of an expired guest link: held for everybody, and visitors get an "expired" page instead of a 404;
  *  - a name a member freed by deleting the link or giving it another name: held for everybody else;
  *  - a name freed with a deleted account: held for everybody. Nothing of the account is kept, only the name.
+ *  - a name freed while a moderator's decision stood on the link (LinkModeration): held for everybody, its owner too.
  * A link an admin or the abuse scan removes is not held.
  */
 class RetiredSlug extends Model

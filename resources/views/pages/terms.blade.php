@@ -12,7 +12,7 @@
         <li>{{ __('Impersonating a person, brand or official body with a slug.') }}</li>
     </ul>
     <h2>{{ __('What we do') }}</h2>
-    <p>{!! __('Links are checked when they are made and scanned every hour. A link that breaks these rules is disabled, and an account that keeps breaking them is suspended. Report a link with the <a href=":url">report form</a>.', ['url' => route('report.create')]) !!}</p>
+    <p>{!! __('Links are checked when they are made. New and changed links are scanned again within the hour, and older links are scanned again in turn. A link that breaks these rules is disabled, and an account that keeps breaking them is suspended. Report a link with the <a href=":url">report form</a>.', ['url' => route('report.create')]) !!}</p>
     <h2>{{ __('Guest links') }}</h2>
     <p>{{ __('Links made without an account are deleted after :idle days without a click, and after :max days at most.', ['idle' => $idleDays, 'max' => $maxDays]) }}</p>
     <h2>{{ __('No warranty') }}</h2>

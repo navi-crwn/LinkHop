@@ -7,6 +7,7 @@ use App\Models\IpWatchlist;
 use App\Models\Link;
 use App\Services\GuestLinkPolicy;
 use App\Services\LinkService;
+use App\Services\QuotaService;
 use App\Services\TurnstileService;
 use App\Support\GuestClaim;
 use App\Support\GuestDestination;
@@ -20,6 +21,7 @@ class PublicLinkController extends Controller
         private readonly TurnstileService $turnstile,
         private readonly LinkService $links,
         private readonly GuestLinkPolicy $policy,
+        private readonly QuotaService $quotas,
     ) {}
 
     /** link.hel.ink/: LinkHop's own landing for guests, the dashboard once signed in. */
@@ -47,7 +49,7 @@ class PublicLinkController extends Controller
 
             return back()->withErrors(['target_url' => $decision['message']])->withInput();
         }
-        $watchlistEntry = IpWatchlist::where('ip_address', $request->ip())->first();
+        $watchlistEntry = IpWatchlist::covering($request->ip());
         if ($watchlistEntry) {
             $watchlistEntry->increment('attempt_count');
             $watchlistEntry->update([
@@ -66,6 +68,7 @@ class PublicLinkController extends Controller
             'content_warning' => $data['content_warning'] ?? 'none',
             'warning_reason' => $data['warning_reason'] ?? null,
         ]);
+        $this->quotas->countGuestLink((string) $request->ip());
         $this->links->generateQr($link);
         $this->links->forgetCache($link);
         // What a guest made, for the hourly and rolling-day caps and for burst detection across days.

@@ -70,6 +70,8 @@ class UserDeletion
         WebhookDelivery::whereIn('webhook_endpoint_id', $endpointIds)->delete();
         WebhookEndpoint::whereKey($endpointIds)->delete();
         DB::table('api_idempotency_keys')->where('user_id', $userId)->delete();
+        DB::table('link_import_runs')->where('user_id', $userId)->delete();
+        DB::table('link_day_counts')->where('user_id', $userId)->delete();
         Reminders::forget($userId);
         // the saved Wi-Fi, contact and text codes (their payload is encrypted at rest; the rows go with the account)
         QrCode::where('user_id', $userId)->delete();

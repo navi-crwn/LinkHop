@@ -43,6 +43,12 @@ class IspPatternDetector extends BaseProxyDetector
         return PHP_INT_MAX; // Unlimited - no API calls
     }
 
+    /** Reads the network's name from the local database, asks nobody. */
+    public function isAvailable(): bool
+    {
+        return true;
+    }
+
     public function detect(string $ip): ?array
     {
         $geoIp = app(GeoIpService::class);

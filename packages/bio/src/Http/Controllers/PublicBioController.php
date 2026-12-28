@@ -3,6 +3,7 @@
 namespace Hop\Bio\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Support\ClientNetwork;
 use App\Support\QrPng;
 use Hop\Bio\Contracts\GeoLookup;
 use Hop\Bio\Contracts\UserAgentParser;
@@ -41,7 +42,7 @@ class PublicBioController extends Controller
         if ($this->needsPassword($bioPage)) {
             $sessionKey = "bio_unlocked_{$bioPage->id}";
             if ($request->isMethod('post') && $request->has('password')) {
-                $key = 'bio-password:'.$bioPage->id.':'.$request->ip();
+                $key = 'bio-password:'.$bioPage->id.':'.ClientNetwork::key($request->ip());
                 if (RateLimiter::tooManyAttempts($key, 10)) {
                     return view('bio::password', compact('bioPage'))->withErrors(['password' => 'Too many attempts. Try again later.']);
                 }

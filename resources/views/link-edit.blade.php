@@ -12,6 +12,7 @@
     </x-page-header>
 
     <x-link-owner-banner :link="$link" />
+    <x-link-moderation-notice :link="$link" />
     <x-flash />
 
     @php
@@ -87,7 +88,7 @@
                     <div>
                         <label class="label" for="status">{{ __('Status') }}</label>
                         <select id="status" name="status" class="input">
-                            <option value="active" @selected(old('status', $link->status) === 'active')>{{ __('Active') }}</option>
+                            <option value="active" @selected(old('status', $link->status) === 'active') @disabled($link->status !== 'active' && (int) $link->user_id === (int) auth()->id() && \App\Models\AbuseFlag::locks('link', $link->id))>{{ __('Active') }}</option>
                             <option value="inactive" @selected(old('status', $link->status) === 'inactive')>{{ __('Inactive') }}</option>
                         </select>
                         <x-input-error :messages="$errors->get('status')" class="mt-1" />

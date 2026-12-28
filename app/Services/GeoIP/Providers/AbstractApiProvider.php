@@ -35,7 +35,7 @@ class AbstractApiProvider extends BaseGeoIpProvider
 
     public function isAvailable(): bool
     {
-        return ! empty($this->apiKey);
+        return parent::isAvailable() && ! empty($this->apiKey);
     }
 
     public function lookup(string $ip): ?array

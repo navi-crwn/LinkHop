@@ -18,6 +18,15 @@ class AbuseFlag extends Model
 
     public const ACTION_PURGED = 'purged';
 
+    /** Switched off by an admin (App\Support\LinkModeration, and BioHop for blocks): no purge takes it. */
+    public const ACTION_HELD = 'held';
+
+    /** Marked by an admin as adult or sensitive; signals holds which. */
+    public const ACTION_MARKED = 'marked';
+
+    /** The actions that keep an owner from switching the item back on. */
+    public const LOCKING = [self::ACTION_DISABLED, self::ACTION_HELD];
+
     public const STATUS_OPEN = 'open';
 
     public const STATUS_CONFIRMED = 'confirmed';
@@ -52,7 +61,7 @@ class AbuseFlag extends Model
     public static function locks(string $type, int $id): bool
     {
         return static::where('subject_type', $type)->where('subject_id', $id)
-            ->where('action', self::ACTION_DISABLED)->where('status', '!=', self::STATUS_DISMISSED)->exists();
+            ->whereIn('action', self::LOCKING)->where('status', '!=', self::STATUS_DISMISSED)->exists();
     }
 
     public function isCsam(): bool
