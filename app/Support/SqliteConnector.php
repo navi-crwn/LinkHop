@@ -4,6 +4,7 @@ namespace App\Support;
 
 use Illuminate\Database\Connectors\SQLiteConnector as BaseConnector;
 use PDO;
+use PDOException;
 
 /**
  * SQLite takes one writer at a time. A transaction that starts by reading (DEFERRED, the default) and then writes cannot
@@ -13,6 +14,18 @@ use PDO;
  */
 class SqliteConnector extends BaseConnector
 {
+    /**
+     * The first connection after an update changes the file to WAL, for everybody and for good. SQLite refuses that while
+     * another program is in the middle of something: then go on as it is, and a later connection does it.
+     */
+    protected function configureJournalMode($connection, array $config): void
+    {
+        try {
+            parent::configureJournalMode($connection, $config);
+        } catch (PDOException) {
+        }
+    }
+
     protected function createPdoConnection($dsn, $username, #[\SensitiveParameter] $password, $options)
     {
         if (PHP_VERSION_ID >= 80400) {
