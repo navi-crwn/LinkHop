@@ -27,7 +27,7 @@
                         <span class="chip-blue shrink-0">{{ $i + 1 }}</span>
                         <span class="min-w-0 flex-1 basis-40 truncate font-mono text-ink" dir="ltr">+{{ $n['number'] }}</span>
                         <span class="shrink-0 text-xs text-muted">{{ __('Share :share', ['share' => $planned.'%']) }}</span>
-                        <span class="shrink-0 font-semibold tabular-nums text-ink">{{ number_format($count) }} <span class="font-normal text-muted">({{ $actual }}%)</span></span>
+                        <span class="shrink-0 font-semibold tabular-nums text-ink">{{ num($count) }} <span class="font-normal text-muted">({{ $actual }}%)</span></span>
                     </div>
                 </li>
             @endforeach

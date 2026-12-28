@@ -192,7 +192,7 @@
                     <label for="max_clicks" class="label">{{ __('Stop after this many clicks') }}</label>
                     <input id="max_clicks" type="number" min="1" max="10000000" inputmode="numeric" name="max_clicks" value="{{ old('max_clicks', $link->max_clicks) }}" placeholder="{{ __('Leave empty for no limit') }}" class="input sm:w-60!">
                     <x-input-error :messages="$errors->get('max_clicks')" class="mt-1" />
-                    <p class="mt-1 text-xs text-muted">{{ __('Visits by crawlers and link-preview bots are not counted.') }} {{ __(':count clicks so far.', ['count' => number_format($link->clicks)]) }}</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('Visits by crawlers and link-preview bots are not counted.') }} {{ counted(':count click so far.|:count clicks so far.', $link->clicks) }}</p>
                 </div>
                 <div>
                     <label for="fallback_url" class="label">{{ __('When the link has ended, send visitors to') }}</label>

@@ -17,6 +17,7 @@ use Hop\Safety\LinkSafety;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 /**
@@ -66,15 +67,20 @@ class LinkImportController extends Controller
 
     public function preview(Request $request)
     {
-        $request->validate(['file' => ['required', 'file', 'max:'.(LinkImport::MAX_BYTES / 1024), 'extensions:csv,txt']], [
+        // Back to the upload form on its own: a file that was refused must not leave the preview of an earlier one standing.
+        $refused = fn (string $why) => redirect()->route('links.import')->withErrors(['file' => $why]);
+        $check = Validator::make($request->all(), ['file' => ['required', 'file', 'max:'.(LinkImport::MAX_BYTES / 1024), 'extensions:csv,txt']], [
             'file.required' => __('Choose a CSV file.'),
             'file.max' => __('The file is too large (512 KB at most).'),
             'file.extensions' => __('Choose a file that ends in .csv.'),
         ]);
+        if ($check->fails()) {
+            return $refused($check->errors()->first('file'));
+        }
         @set_time_limit(120);
         $parsed = LinkImport::parse((string) file_get_contents($request->file('file')->getRealPath()));
         if ($parsed['error']) {
-            return back()->withErrors(['file' => $parsed['error']]);
+            return $refused($parsed['error']);
         }
         $token = Str::random(32);
         Cache::put($this->cacheKey($request, $token), LinkImport::check($request->user(), $parsed['rows']), now()->addMinutes(self::KEEP_MINUTES));

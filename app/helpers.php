@@ -1,5 +1,6 @@
 <?php
 
+use Hop\Ui\Format;
 use Illuminate\Support\Facades\DB;
 
 if (! function_exists('public_url')) {
@@ -184,5 +185,19 @@ if (! function_exists('with_support_address')) {
     function with_support_address(string $html): string
     {
         return str_replace('support@hel.ink', e((string) config('mail.addresses.support')), $html);
+    }
+}
+if (! function_exists('num')) {
+    /** A whole number the way the reader's language writes it: 1,200 in English, 1.200 in German, 1 200 in French. */
+    function num(int|float|string|null $value): string
+    {
+        return Format::number($value);
+    }
+}
+if (! function_exists('counted')) {
+    /** A counted text with its number: counted(':count link|:count links', 1200) is "1.200 Links" in German. */
+    function counted(string $key, int $count, array $replace = []): string
+    {
+        return trans_choice($key, $count, ['count' => num($count), ...$replace]);
     }
 }

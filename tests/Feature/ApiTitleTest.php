@@ -48,3 +48,15 @@ test('the limits are those of the link form', function (mixed $title, int $statu
     'a list' => [['a'], 422],
     'a note key' => ['https://note.hel.ink/Ab3dEf#k='.str_repeat('Ab3dEf_x', 5).'xyz', 422],
 ]);
+
+test('a problem with the alias comes under "alias", the name the caller sent', function () {
+    $user = User::factory()->create();
+    Link::create(['user_id' => User::factory()->create()->id, 'slug' => 'taken-name', 'target_url' => 'https://example.com', 'status' => 'active']);
+    foreach (['taken-name' => 'This slug is already taken.', 'login' => 'This slug is reserved.', 'a b' => null] as $alias => $message) {
+        $answer = $this->withHeaders(titleToken($user))->postJson('/api/shorten', ['url' => 'https://example.com/menu', 'alias' => $alias])
+            ->assertStatus(422)->assertJsonStructure(['messages' => ['alias']])->assertJsonMissingPath('messages.slug');
+        if ($message) {
+            $answer->assertJsonPath('messages.alias.0', $message)->assertJsonPath('message', $message);
+        }
+    }
+});

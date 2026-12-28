@@ -143,7 +143,7 @@
         <div class="glass grid grid-cols-2 rounded-2xl md:grid-cols-4 xl:order-2 xl:grid-cols-2 xl:grid-rows-2">
             <div class="p-4">
                 <p class="stat-label">{{ __('Clicks') }}</p>
-                <p class="stat-value">{{ number_format($totalClicks) }}</p>
+                <p class="stat-value">{{ num($totalClicks) }}</p>
                 @if ($previousClicks > 0)
                     @php $delta = (int) round(($totalClicks - $previousClicks) / $previousClicks * 100); @endphp
                     <p class="mt-0.5 text-xs {{ $delta >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">{{ $delta >= 0 ? '+' : '' }}{{ $delta }}% {{ __('against the period before') }}</p>
@@ -153,7 +153,7 @@
             </div>
             <div class="border-l border-slate-500/15 p-4">
                 <p class="stat-label">{{ __('Unique visitors') }}</p>
-                <p class="stat-value">{{ number_format($insights['unique']) }}</p>
+                <p class="stat-value">{{ num($insights['unique']) }}</p>
                 <p class="mt-0.5 text-xs text-muted" title="{{ __('Counted once per day') }}">{{ __('Counted once per day') }}</p>
             </div>
             <div class="border-t border-slate-500/15 p-4 md:border-t-0 xl:border-t">
@@ -162,7 +162,7 @@
                     @if ($topCountryCode)<span class="[&_img]:rounded-xs">{!! country_flag($topCountryCode) !!}</span>@endif
                     <p class="stat-value truncate">{{ $topCountryCode ? country_name($topCountryCode) : '—' }}</p>
                 </div>
-                <p class="mt-0.5 text-xs text-muted">{{ __(':count countries', ['count' => number_format($countryCount)]) }}</p>
+                <p class="mt-0.5 text-xs text-muted">{{ counted(':count country|:count countries', $countryCount) }}</p>
             </div>
             <div class="border-l border-t border-slate-500/15 p-4 md:border-t-0 xl:border-t">
                 <p class="stat-label">{{ __('Top device') }}</p>
@@ -292,7 +292,7 @@
                 <div x-show="sub === 'browsers'" x-cloak><x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($browserStats)" color="bg-violet-500/70" :empty="__('No browser data.')" /></div>
                 <div x-show="sub === 'os'" x-cloak><x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($osStats)" color="bg-amber-500/70" :empty="__('No OS data.')" /></div>
                 <div x-show="sub === 'inapp'" x-cloak>
-                    <p class="mb-2 text-xs text-muted">{{ __('Visits opened inside another app, such as Instagram or WeChat: :count of :total.', ['count' => number_format($insights['in_app_total']), 'total' => number_format($totalClicks)]) }}</p>
+                    <p class="mb-2 text-xs text-muted">{{ __('Visits opened inside another app, such as Instagram or WeChat: :count of :total.', ['count' => num($insights['in_app_total']), 'total' => num($totalClicks)]) }}</p>
                     <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($insights['in_app'])" color="bg-fuchsia-500/70" :empty="__('No in-app browser visits.')" />
                 </div>
             </div>
@@ -340,7 +340,7 @@
                 <div class="mb-3 flex items-center justify-between gap-2">
                     <h3 class="section-title">{{ __('Internet providers') }}</h3>
                     @if ($insights['proxy'] > 0)
-                        <span class="chip-amber" title="{{ __('Clicks from VPN / proxy / hosting networks') }}">{{ __(':count via proxy/VPN', ['count' => number_format($insights['proxy'])]) }}</span>
+                        <span class="chip-amber" title="{{ __('Clicks from VPN / proxy / hosting networks') }}">{{ __(':count via proxy/VPN', ['count' => num($insights['proxy'])]) }}</span>
                     @endif
                 </div>
                 <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="collect($isps)->take(20)->map(fn ($i) => ['label' => $i->isp, 'value' => (int) $i->total])" color="bg-rose-500/60" :empty="__('No network data.')" />
@@ -385,11 +385,11 @@
             }
         </style>
         <script nonce="{{ Vite::cspNonce() }}">
+            const clicksLabel = (n) => (n === 1 ? @js(trans_choice(':count click|:count clicks', 1)) : @js(__(':count clicks'))).replace(':count', n.toLocaleString(document.documentElement.lang));
             (function () {
                 const dark = () => document.documentElement.classList.contains('dark');
                 const labels = @json($timeline->pluck('label'));
                 const dataset = @json($timeline->pluck('total'));
-                const clicksWord = @js(__('clicks'));
                 const ctx = document.getElementById('analyticsChart');
                 const grad = ctx.getContext('2d').createLinearGradient(0, 0, 0, 260);
                 grad.addColorStop(0, 'rgba(99,102,241,0.35)');
@@ -398,11 +398,11 @@
                     type: 'line',
                     data: { labels, datasets: [{ label: @js(__('Clicks')), data: dataset, borderColor: '#6366f1', backgroundColor: grad, fill: true, tension: 0.35, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, pointBackgroundColor: '#6366f1' }] },
                     options: {
-                        responsive: true, maintainAspectRatio: false,
+                        responsive: true, maintainAspectRatio: false, locale: document.documentElement.lang,
                         interaction: { mode: 'index', intersect: false },
                         plugins: {
                             legend: { display: false },
-                            tooltip: { displayColors: false, padding: 10, callbacks: { label: c => c.parsed.y + ' ' + clicksWord } },
+                            tooltip: { displayColors: false, padding: 10, callbacks: { label: c => clicksLabel(c.parsed.y) } },
                             zoom: { zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' }, pan: { enabled: true, mode: 'x' } }
                         },
                         scales: {
@@ -438,7 +438,6 @@
             const countryNameOf = (code, fallback) => {
                 try { return regionNames?.of(code) || fallback; } catch (e) { return fallback; }
             };
-            const clicksLabel = @js(__(':count clicks'));
             const noClicksYet = @js(__('No clicks yet'));
             window.focusCountry = (countryCode) => {
                 if (!map) return;
@@ -453,7 +452,7 @@
             };
             const setSelectedCountry = (name, clicks) => {
                 document.getElementById('map-country-name').textContent = name;
-                document.getElementById('map-country-clicks').textContent = clicks ? clicksLabel.replace(':count', clicks.toLocaleString()) : noClicksYet;
+                document.getElementById('map-country-clicks').textContent = clicks ? clicksLabel(clicks) : noClicksYet;
             };
             let map;
             // A request cut short because the visitor is already moving to another page is not a map error.
@@ -519,7 +518,7 @@
                                 layer.bindPopup(`
                                     <div class="text-center p-1" style="width: 110px;">
                                         <p class="font-bold text-sm">${countryName}</p>
-                                        <p class="text-xs text-slate-600">${clicksLabel.replace(':count', clicks.toLocaleString())}</p>
+                                        <p class="text-xs text-slate-600">${clicksLabel(clicks)}</p>
                                     </div>
                                 `);
                                 layer.on({

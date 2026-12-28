@@ -42,9 +42,9 @@
                         </div>
 
                         <dl class="grid grid-cols-3 gap-2 text-center">
-                            <div class="glass-inset rounded-xl py-1.5"><dt class="text-[11px] text-muted">Views</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ number_format($bioPage->view_count) }}</dd></div>
-                            <div class="glass-inset rounded-xl py-1.5"><dt class="text-[11px] text-muted">Clicks</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ number_format($bioPage->getTotalClicks()) }}</dd></div>
-                            <div class="glass-inset rounded-xl py-1.5"><dt class="text-[11px] text-muted">Links</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ number_format($bioPage->links_count) }}</dd></div>
+                            <div class="glass-inset rounded-xl py-1.5"><dt class="text-[11px] text-muted">Views</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ num($bioPage->view_count) }}</dd></div>
+                            <div class="glass-inset rounded-xl py-1.5"><dt class="text-[11px] text-muted">Clicks</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ num($bioPage->getTotalClicks()) }}</dd></div>
+                            <div class="glass-inset rounded-xl py-1.5"><dt class="text-[11px] text-muted">Links</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ num($bioPage->links_count) }}</dd></div>
                         </dl>
 
                         <div class="flex items-center gap-1.5">

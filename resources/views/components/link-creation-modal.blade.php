@@ -1408,7 +1408,7 @@ function linkCreationModal() {
                     return '';
                 case 'routing': {
                     const parts = [];
-                    if (f.routing_rules.length) parts.push(@js(__(':count rules')).replace(':count', f.routing_rules.length));
+                    if (f.routing_rules.length) parts.push(f.routing_rules.length === 1 ? @js(__('1 rule')) : @js(__(':count rules')).replace(':count', f.routing_rules.length));
                     if (f.ab_variants.length) parts.push('A/B');
                     return parts.join(' · ');
                 }

@@ -3,7 +3,7 @@
     <div x-data="linksManager()" class="space-y-4">
         <x-page-header :title="__('My links')">
             {{-- Kept current by the script after a delete, so it never says "4 short links" above 3 rows. --}}
-            <x-slot name="sub"><span class="tabular-nums" x-text="countLabel()">{{ $links->total() === 1 ? __('1 short link') : __(':count short links', ['count' => number_format($links->total())]) }}</span></x-slot>
+            <x-slot name="sub"><span class="tabular-nums" x-text="countLabel()">{{ $links->total() === 1 ? __('1 short link') : __(':count short links', ['count' => num($links->total())]) }}</span></x-slot>
         </x-page-header>
 
         @if (session('status'))
@@ -117,7 +117,7 @@
                                 @if ($link->isLimitReached())
                                     <span class="chip-red whitespace-nowrap">{{ __('Limit reached') }}</span>
                                 @elseif ($link->max_clicks)
-                                    <span class="chip-gray whitespace-nowrap">{{ number_format($link->clicks) }}/{{ number_format($link->max_clicks) }}</span>
+                                    <span class="chip-gray whitespace-nowrap">{{ num($link->clicks) }}/{{ num($link->max_clicks) }}</span>
                                 @endif
                                 @if ($link->routing_rules)
                                     <span class="chip-blue whitespace-nowrap" title="{{ __('Routing rules') }}">{{ count($link->routing_rules) === 1 ? __('1 rule') : __(':count rules', ['count' => count($link->routing_rules)]) }}</span>
@@ -149,8 +149,8 @@
                         </div>
                         <x-spark :values="$sparks[$link->id] ?? []" class="hidden lg:block" />
                         <div class="w-20 text-right">
-                            <p class="text-sm font-semibold tabular-nums text-ink">{{ number_format($link->clicks) }}</p>
-                            <p class="text-[11px] text-muted md:hidden">{{ __('clicks') }}</p>
+                            <p class="text-sm font-semibold tabular-nums text-ink">{{ num($link->clicks) }}</p>
+                            <p class="text-[11px] text-muted md:hidden">{{ trans_choice('click|clicks', $link->clicks) }}</p>
                         </div>
                         <p class="hidden w-28 whitespace-nowrap text-right text-xs text-muted md:block" title="{{ $link->created_at }}">{{ $link->created_at->isoFormat('ll') }}</p>
                         {{-- Wide screens: the five buttons in a row. Phones: Copy stays visible, the rest sit in a "⋯" menu with words. --}}
@@ -209,7 +209,7 @@
                 total: {{ (int) $links->total() }},
                 countLabel() {
                     const n = Math.max(0, this.total - this.deletedLinks.length);
-                    return n === 1 ? @js(__('1 short link')) : @js(__(':count short links')).replace(':count', n.toLocaleString());
+                    return n === 1 ? @js(__('1 short link')) : @js(__(':count short links')).replace(':count', n.toLocaleString(document.documentElement.lang));
                 },
                 toggleSelectAll() {
                     if (this.selectAll) {

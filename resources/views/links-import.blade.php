@@ -97,7 +97,7 @@
                 @if ($dupes > 0)
                     <label class="flex items-center gap-2 text-sm text-ink">
                         <input type="checkbox" name="allow_duplicates" value="1" x-model="dupes" class="border-slate-400/50 text-indigo-600 focus:ring-indigo-500">
-                        {{ __('Also create the :count duplicate rows', ['count' => $dupes]) }}
+                        {{ counted('Also create the duplicate row|Also create the :count duplicate rows', $dupes) }}
                     </label>
                 @endif
                 <button type="submit" class="btn-primary btn-sm" @disabled($ready + $dupes === 0) :disabled="submitting || {{ $ready }} + (dupes ? {{ $dupes }} : 0) === 0"><span x-text="submitting ? @js(__('Creating the links…')) : @js(__('Create the links'))">{{ __('Create the links') }}</span></button>

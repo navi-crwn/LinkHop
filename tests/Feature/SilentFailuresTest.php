@@ -13,6 +13,7 @@ use App\Support\HopSignature;
 use App\Support\VisitorHash;
 use Hop\Safety\Models\DomainBlacklist;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -159,4 +160,44 @@ describe('the abuse scan and the hub', function () {
         app()->call([$job, 'handle']);
         Http::assertSentCount(2);
     });
+});
+
+test('a refused second file does not leave the preview of the first one standing', function () {
+    $user = User::factory()->create(['email_verified_at' => now()]);
+    $upload = fn (string $name, string $text) => $this->actingAs($user)->post('/links/import', ['file' => UploadedFile::fake()->createWithContent($name, $text)]);
+    $preview = $upload('links.csv', "url\nhttps://example.com/a\n")->headers->get('Location');
+    $this->get($preview)->assertSee('links/import/confirm', false);
+
+    foreach (['photo.png' => 'x', 'links.csv' => ''] as $name => $text) {
+        $this->get($preview);   // where the person is when they choose the next file
+        $upload($name, $text)->assertRedirect(route('links.import'))->assertSessionHasErrors('file');
+        $this->get(route('links.import'))->assertOk()->assertDontSee('links/import/confirm', false);
+    }
+});
+
+test('the export asks the database the same number of questions for many links as for a few', function () {
+    $user = User::factory()->create(['email_verified_at' => now()]);
+    $export = function () use ($user) {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $csv = $this->actingAs($user)->post('/settings/export')->streamedContent();
+        DB::disableQueryLog();
+
+        return [count(DB::getQueryLog()), $csv];
+    };
+    $add = function (int $from, int $to) use ($user) {
+        foreach (range($from, $to) as $i) {
+            $id = DB::table('links')->insertGetId(['user_id' => $user->id, 'slug' => "exp$i", 'target_url' => 'https://example.com', 'clicks' => 3, 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('link_clicks')->insert(array_map(fn ($v) => ['link_id' => $id, 'visitor_hash' => $v, 'clicked_at' => now()], ['a', 'a', "b$i"]));
+        }
+    };
+    $add(1, 3);
+    [$few] = $export();
+    $add(4, 120);
+    [$many, $csv] = $export();
+
+    expect($many)->toBe($few)->and(substr_count($csv, "\n"))->toBe(121);
+    foreach (array_slice(explode("\n", trim($csv)), 1) as $line) {
+        expect(str_getcsv($line, escape: '')[8])->toBe('2');
+    }
 });

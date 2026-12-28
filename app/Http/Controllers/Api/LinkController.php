@@ -10,11 +10,9 @@ use App\Services\QuotaService;
 use App\Support\EncryptedNoteLink;
 use App\Support\LinkLimits;
 use App\Support\LinkRouting;
-use Hop\Bio\Contracts\ShortlinkCreator;
 use Hop\Safety\LinkSafety;
 use Hop\Safety\UrlGuard;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 class LinkController extends Controller
 {
@@ -85,36 +83,6 @@ class LinkController extends Controller
             'url' => $link->target_url,
             'short_url' => $link->short_url,
         ], 201);
-    }
-
-    /**
-     * Create a shortlink for a bio block (the hop/bio package's ShortlinkCreator door; kept for API clients).
-     */
-    public function shortenForBio(Request $request, ShortlinkCreator $shortlinks)
-    {
-        $user = $request->user();
-        if (! $user) {
-            return response()->json(['message' => 'Unauthorized'], 401);
-        }
-        $data = $request->validate([
-            'url' => ['required', 'string', 'max:2000'],
-            'title' => ['nullable', 'string', 'max:255'],
-        ]);
-        $url = $this->normalizeUrl($data['url']);
-        if ($reason = app(LinkSafety::class)->rejectionReason($url, (string) ($data['title'] ?? ''))) {
-            return response()->json(['message' => $reason, 'errors' => ['url' => [$reason]]], 422);
-        }
-        try {
-            $link = $shortlinks->findOrCreate($user, $url, $data['title'] ?? null);
-        } catch (ValidationException $e) {
-            throw $e; // the address was refused (ShortlinkCreatorAdapter)
-        } catch (\Exception $e) {
-            report($e);
-
-            return response()->json(['message' => 'Failed to create shortlink'], 500);
-        }
-
-        return response()->json($link, $link['reused'] ? 200 : 201);
     }
 
     /** The same reading of a typed destination as the web forms (LinkRouting::address): "example.com:8080/x" is a host and a port, not a scheme. */

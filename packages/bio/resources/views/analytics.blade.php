@@ -19,10 +19,10 @@
     </x-page-header>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div class="stat"><p class="stat-label">Views</p><p class="stat-value">{{ number_format($stats['totalViews']) }}</p></div>
-        <div class="stat"><p class="stat-label">Link clicks</p><p class="stat-value">{{ number_format($stats['totalClicks']) }}</p></div>
+        <div class="stat"><p class="stat-label">Views</p><p class="stat-value">{{ num($stats['totalViews']) }}</p></div>
+        <div class="stat"><p class="stat-label">Link clicks</p><p class="stat-value">{{ num($stats['totalClicks']) }}</p></div>
         <div class="stat"><p class="stat-label">Click rate</p><p class="stat-value">{{ $stats['ctr'] }}%</p></div>
-        <div class="stat"><p class="stat-label">Active links</p><p class="stat-value">{{ number_format($stats['activeLinks']) }}</p></div>
+        <div class="stat"><p class="stat-label">Active links</p><p class="stat-value">{{ num($stats['activeLinks']) }}</p></div>
     </div>
 
     <div class="grid grid-cols-1 gap-3 lg:grid-cols-3">

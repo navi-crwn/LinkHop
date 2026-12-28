@@ -47,7 +47,7 @@
                                 <button type="button" class="btn-ghost btn-sm" @click="renaming = false">{{ __('Cancel') }}</button>
                             </form>
                         @endunless
-                        <p class="text-xs text-muted">{{ __('Links: :links · Clicks: :clicks', ['links' => number_format($group->links_count), 'clicks' => number_format((int) $group->links_sum_clicks)]) }}</p>
+                        <p class="text-xs text-muted">{{ __('Links: :links · Clicks: :clicks', ['links' => num($group->links_count), 'clicks' => num((int) $group->links_sum_clicks)]) }}</p>
                     </div>
                     <div class="flex shrink-0 items-center gap-0.5" x-show="!renaming">
                         @unless ($isDefault)
@@ -72,7 +72,7 @@
                                 <span class="block truncate text-xs font-medium text-ink hover:underline">/{{ $link->slug }}</span>
                                 <span class="block truncate text-[11px] text-muted">{{ $link->target_url }}</span>
                             </a>
-                            <span class="shrink-0 text-[11px] tabular-nums text-muted">{{ number_format($link->clicks) }}</span>
+                            <span class="shrink-0 text-[11px] tabular-nums text-muted">{{ num($link->clicks) }}</span>
                         </li>
                     @empty
                         <li class="px-3 py-4 text-center text-xs text-muted">{{ __('No links yet.') }}</li>

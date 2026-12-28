@@ -25,7 +25,7 @@
                         <span class="chip-blue shrink-0">{{ chr(65 + $i) }}</span>
                         <span class="min-w-0 flex-1 basis-40 truncate text-ink" title="{{ $variant['url'] }}">{{ $variant['url'] }}</span>
                         <span class="shrink-0 text-xs text-muted">{{ __('Weight :share', ['share' => $planned.'%']) }}</span>
-                        <span class="shrink-0 font-semibold tabular-nums text-ink">{{ number_format($n) }} <span class="font-normal text-muted">({{ $actual }}%)</span></span>
+                        <span class="shrink-0 font-semibold tabular-nums text-ink">{{ num($n) }} <span class="font-normal text-muted">({{ $actual }}%)</span></span>
                     </div>
                 </li>
             @endforeach
