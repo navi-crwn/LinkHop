@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Hop\Bio\Support\BioEmbed;
+use Hop\Ui\Apps;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
@@ -42,7 +43,8 @@ class ContentSecurityPolicyMiddleware
             // form-action applies to every redirect after a form post, so every HOP host is allowed.
             "form-action 'self' ".self::hopOrigins(),
             $isPreviewRoute ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
-            'upgrade-insecure-requests',
+            // On plain http (a home network, localhost) it would send every style and script to https, where nothing answers.
+            ...(str_starts_with((string) config('app.url'), 'https://') ? ['upgrade-insecure-requests'] : []),
             'report-uri '.route('csp.report', [], false),
         ];
         $response->headers->set('Content-Security-Policy', implode('; ', $csp));
@@ -70,8 +72,8 @@ class ContentSecurityPolicyMiddleware
     private static function hopOrigins(): string
     {
         $urls = [hub_url(), public_url()];
-        foreach ((array) config('hop.apps', []) as $app) {
-            $urls[] = (string) ($app['url'] ?? '');
+        foreach ((array) config('hop.apps', []) as $slug => $app) {
+            $urls[] = Apps::installed((string) $slug) ? (string) ($app['url'] ?? '') : '';
         }
         $origins = [];
         foreach ($urls as $url) {

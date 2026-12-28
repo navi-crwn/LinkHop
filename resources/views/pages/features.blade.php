@@ -16,8 +16,13 @@
             <x-feature-demo name="links" label="Short links" />
             <ul class="mt-3 space-y-2 text-sm text-slate-600 dark:text-white/70">
                 <li>{!! __('<strong>Random or custom slugs</strong> at <code>hel.ink/l/your-slug</code>.') !!}</li>
-                <li>{!! __('<strong>Password and expiry date</strong> per link, when you need them.') !!}</li>
+                <li>{!! __('<strong>Password, start and expiry date, click limit</strong> and a fallback address, for each link.') !!}</li>
+                <li>{!! __('<strong>Rules and A/B split</strong>: send visitors to another address by country, language, device or browser, or split them between up to :max pages.', ['max' => \App\Support\AbSplit::MAX]) !!}</li>
+                <li>{!! __('<strong>Open in the app</strong>: on a phone a link can try the installed app first, and one link can send each system to its own app store.') !!}</li>
+                <li>{!! __('<strong>WhatsApp numbers</strong>: up to :max numbers behind one link, in turn or by weight.', ['max' => \App\Support\WhatsAppRotator::MAX_NUMBERS]) !!}</li>
+                <li>{!! __('<strong>Your own preview</strong>: a title, description and picture for chat apps and feeds.') !!}</li>
                 <li>{!! __('<strong>QR codes</strong> for every link, as PNG, SVG or JPG.') !!}</li>
+                <li>{!! __('<strong>QR maker</strong> for <a href=":url">Wi-Fi, contact cards, links and text</a>. Your account keeps up to :max of these codes.', ['url' => route('qr'), 'max' => \App\Models\QrCode::MAX_PER_USER]) !!}</li>
                 <li>{!! __('<strong>No account needed</strong> to shorten. Guest links are deleted after :idle days without a click, and after :max days at most.', ['idle' => $idleDays, 'max' => $maxDays]) !!}</li>
             </ul>
         </div>
@@ -34,12 +39,12 @@
 
         {{-- Card 3: Organize --}}
         <div data-spot class="rounded-3xl border border-slate-200/80 bg-white/80 p-6 shadow-sm transition hover:shadow-md dark:border-white/10 dark:bg-white/[0.03]">
-            <div data-scene class="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div data-scene class="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
             </div>
             <h2 id="organize" class="text-lg font-bold text-slate-900 dark:text-white">{{ __('Organize') }}</h2>
             <x-feature-demo name="organize" label="Organize" />
-            <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-white/70">{{ __('Folders and tags, search, bulk actions, and comments on a link.') }}</p>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-white/70">{{ __('Folders and tags, search, import from a CSV file (:rows links at a time), changes to several links at once, and notes on a link.', ['rows' => \App\Support\LinkImport::MAX_ROWS]) }}</p>
         </div>
 
         {{-- Card 4: Safety --}}
@@ -51,7 +56,9 @@
             <x-feature-demo name="safety" label="Safety" />
             <ul class="mt-3 space-y-2 text-sm text-slate-600 dark:text-white/70">
                 <li>{!! __('<strong>Link check</strong>: see where a short link goes before you open it, at <a href=":url">Check a link</a>.', ['url' => route('link.check')]) !!}</li>
-                <li>{!! __('<strong>Abuse protection</strong>: rate limits, a domain blacklist, proxy and VPN checks, an hourly scan for phishing and scams, and a <a href=":url">report form</a>.', ['url' => route('report.create')]) !!}</li>
+                <li>{!! __('<strong>Content warning</strong>: visitors confirm before a sensitive or adult page opens.') !!}</li>
+                <li>{!! __('<strong>Destination check</strong>: an email when the page behind your link stops answering.') !!}</li>
+                <li>{!! __('<strong>Abuse protection</strong>: rate limits, a domain blacklist, repeated scans of new and older links for phishing and scams, and a <a href=":url">report form</a>.', ['url' => route('report.create')]) !!}</li>
             </ul>
         </div>
 
@@ -62,7 +69,7 @@
             </div>
             <h2 id="api" class="text-lg font-bold text-slate-900 dark:text-white">{{ __('API and ShareX') }}</h2>
             <x-feature-demo name="api" label="API and ShareX" />
-            <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-white/70">{!! __('A REST API with scoped tokens and a ready-made ShareX config. See the <a href=":url">API docs</a>.', ['url' => route('pages.docs')]) !!}</p>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-white/70">{!! __('A REST API with scoped tokens, signed webhooks and a ready-made ShareX config. See the <a href=":url">API docs</a>.', ['url' => route('pages.docs')]) !!}</p>
         </div>
 
         {{-- Card 6: One account --}}
@@ -77,7 +84,7 @@
     </div>
 
     <div class="not-prose mt-12 text-center">
-        <a class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 px-8 py-4 font-semibold text-white shadow-lg shadow-sky-600/20 transition hover:from-sky-500 hover:to-indigo-500" href="{{ route('home') }}">
+        <a class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 px-8 py-4 font-semibold text-white! no-underline! shadow-lg shadow-sky-600/20 transition hover:from-sky-500 hover:to-indigo-500" href="{{ route('home') }}">
             {{ __('Shorten a link') }} &rarr;
         </a>
     </div>

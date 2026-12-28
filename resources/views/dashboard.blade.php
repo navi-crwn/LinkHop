@@ -13,7 +13,7 @@
         // The daily limit only matters close to it: say how many are left once a fifth (or fewer) remain.
         $left = max(0, (int) $quota['daily']['limit'] - (int) $quota['daily']['used']);
         $quotaLine = $quota['daily']['limit'] > 0 && $left <= max(1, (int) floor($quota['daily']['limit'] / 5))
-            ? ($left === 0 ? __('You have reached today\'s limit of :max new links. You can make more tomorrow.', ['max' => $quota['daily']['limit']]) : trans_choice('{1} You can make 1 more link today.|[2,*] You can make :count more links today.', $left, ['count' => $left]))
+            ? ($left === 0 ? __('You have reached today\'s limit of :max new links. You can make more tomorrow.', ['max' => $quota['daily']['limit']]) : counted('{1} You can make 1 more link today.|[0,*] You can make :count more links today.', $left))
             : null;
     @endphp
     <div x-data x-init="const h = new Date().getHours(); $el.querySelector('h1').textContent = h < 11 ? @js(__('Good morning, :name', ['name' => $firstName])) : h < 18 ? @js(__('Good afternoon, :name', ['name' => $firstName])) : @js(__('Good evening, :name', ['name' => $firstName]))">
@@ -46,12 +46,12 @@
     @if (auth()->user()->isAdmin())
         {{-- The admin pages moved to the HOP control center (Imperium). --}}
         <div class="glass flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-sm">
-            <span class="chip-blue">Admin</span>
-            <span class="min-w-0 flex-1 text-muted">Moderation and platform settings live in {{ config('hop.control_name') }}, the HOP control center.</span>
+            <span class="chip-blue">{{ __('Admin') }}</span>
+            <span class="min-w-0 flex-1 text-muted">{{ __('Moderation and platform settings live in :name, the HOP control center.', ['name' => __(config('hop.control_name', 'Control center'))]) }}</span>
             @if (config('hop.control_url'))
-                <a href="{{ config('hop.control_url') }}" class="font-medium text-indigo-600 hover:underline dark:text-indigo-300">Open {{ config('hop.control_name') }} &rarr;</a>
+                <a href="{{ config('hop.control_url') }}" class="font-medium text-indigo-600 hover:underline dark:text-indigo-300">{{ __('Open :name', ['name' => __(config('hop.control_name', 'Control center'))]) }} &rarr;</a>
             @else
-                <a href="{{ route('admin.control') }}" class="font-medium text-indigo-600 hover:underline dark:text-indigo-300">Where did the admin panel go?</a>
+                <a href="{{ route('admin.control') }}" class="font-medium text-indigo-600 hover:underline dark:text-indigo-300">{{ __('Where did the admin panel go?') }}</a>
             @endif
         </div>
     @endif
@@ -63,15 +63,15 @@
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
             </div>
             <div class="min-w-0 flex-1">
-                <p class="eyebrow">Link created</p>
+                <p class="eyebrow">{{ __('Link created') }}</p>
                 <a href="{{ $newLink->short_url }}" target="_blank" class="block truncate font-mono text-base font-semibold text-indigo-600 dark:text-indigo-300">{{ $newLink->short_url }}</a>
                 <p class="truncate text-xs text-muted">→ {{ $newLink->target_url }}</p>
             </div>
             <div class="flex gap-2">
                 <button type="button" class="btn-primary btn-sm" @click="navigator.clipboard.writeText(@js($newLink->short_url)); copied = true; setTimeout(() => copied = false, 2000)">
-                    <span x-text="copied ? 'Copied' : 'Copy'">Copy</span>
+                    <span x-text="copied ? @js(__('Copied')) : @js(__('Copy'))">{{ __('Copy') }}</span>
                 </button>
-                <a href="{{ route('links.show', $newLink) }}" class="btn-soft btn-sm">Stats</a>
+                <a href="{{ route('links.show', $newLink) }}" class="btn-soft btn-sm">{{ __('Analytics') }}</a>
             </div>
         </div>
     @endif
@@ -82,13 +82,13 @@
             <div class="flex flex-1 flex-wrap items-stretch justify-between gap-x-6 gap-y-3">
                 <div>
                     <p id="week-title" class="stat-label">{{ __('Clicks this week') }}</p>
-                    <p class="mt-1 text-3xl font-semibold tabular-nums text-ink">{{ number_format($week['total']) }}</p>
+                    <p class="mt-1 text-3xl font-semibold tabular-nums text-ink">{{ num($week['total']) }}</p>
                     @if ($week['delta'] !== null)
-                        <p class="mt-0.5 text-xs {{ $week['delta'] >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500' }}">{{ $week['delta'] >= 0 ? '+' : '' }}{{ $week['delta'] }}% {{ __('against last week') }}</p>
+                        <p class="mt-0.5 text-xs {{ $week['delta'] >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">{{ $week['delta'] >= 0 ? '+' : '' }}{{ $week['delta'] }}% {{ __('against last week') }}</p>
                     @else
                         <p class="mt-0.5 text-xs text-muted">{{ __('No clicks last week to compare with') }}</p>
                     @endif
-                    <p class="mt-0.5 text-xs text-muted">{{ __(':count unique visitors', ['count' => number_format($week['unique'])]) }}</p>
+                    <p class="mt-0.5 text-xs text-muted">{{ counted(':count unique visitor|:count unique visitors', $week['unique']) }}</p>
                 </div>
                 {{-- Its own row on a narrow screen (basis-full), so seven day labels never share 100px next to the total. --}}
                 <div class="flex min-h-24 min-w-0 basis-full items-stretch gap-1.5 sm:flex-1 sm:basis-auto sm:max-w-md" role="img" aria-label="{{ __('Clicks per day, last seven days') }}">
@@ -96,7 +96,7 @@
                         @php $d = now()->subDays(6 - $i); @endphp
                         <div class="flex min-w-0 flex-1 flex-col items-center gap-1">
                             <div class="flex w-full flex-1 items-end">
-                                <div class="w-full rounded-t-md bg-indigo-500/80" style="height: {{ max(4, round($n / $week['max'] * 100)) }}%" title="{{ $d->format('D d M') }}: {{ $n }}"></div>
+                                <div class="w-full rounded-t-md bg-indigo-500/80" style="height: {{ max(4, round($n / $week['max'] * 100)) }}%" title="{{ local_date($d, 'MMMEd') }}: {{ $n }}"></div>
                             </div>
                             <span class="text-[10px] text-muted">{{ $d->isoFormat('dd') }}</span>
                         </div>
@@ -104,9 +104,9 @@
                 </div>
             </div>
             <dl class="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
-                <div class="glass-inset rounded-xl py-2"><dt class="text-[11px] text-muted">{{ __('Total clicks') }}</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ number_format($stats['total_clicks'] ?? 0) }}</dd></div>
-                <div class="glass-inset rounded-xl py-2"><dt class="text-[11px] text-muted">{{ __('Links') }}</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ number_format($stats['total_links'] ?? 0) }}</dd></div>
-                <div class="glass-inset rounded-xl py-2 max-sm:hidden"><dt class="text-[11px] text-muted">{{ __('Active') }}</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ number_format($stats['active_links'] ?? 0) }}</dd></div>
+                <div class="glass-inset rounded-xl py-2"><dt class="text-[11px] text-muted">{{ __('Total clicks') }}</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ num($stats['total_clicks'] ?? 0) }}</dd></div>
+                <div class="glass-inset rounded-xl py-2"><dt class="text-[11px] text-muted">{{ __('Links') }}</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ num($stats['total_links'] ?? 0) }}</dd></div>
+                <div class="glass-inset rounded-xl py-2 max-sm:hidden"><dt class="text-[11px] text-muted">{{ __('Active') }}</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ num($stats['active_links'] ?? 0) }}</dd></div>
                 <div class="glass-inset rounded-xl py-2"><dt class="text-[11px] text-muted">{{ __('Top location') }}</dt>
                     <dd class="flex items-center justify-center gap-1.5 text-sm font-semibold text-ink">
                         @if ($topCountry && $flag($topCountry->country))<img src="{{ $flag($topCountry->country) }}" alt="" class="h-3.5 w-5 rounded-xs object-cover">@endif
@@ -156,16 +156,18 @@
                                 <a href="{{ route('links.show', $link) }}" class="truncate text-sm font-semibold text-ink hover:text-indigo-600 dark:hover:text-indigo-300">/l/{{ $link->slug }}</a>
                                 @if ($link->isExpired())
                                     <span class="chip-red">{{ __('Expired') }}</span>
+                                @elseif ($link->status !== 'active' && \App\Models\AbuseFlag::locks('link', $link->id))
+                                    <span class="chip-red whitespace-nowrap">{{ __('Switched off by moderation') }}</span>
                                 @elseif ($link->status !== 'active')
                                     <span class="chip-gray">{{ ucfirst($link->status) }}</span>
                                 @endif
                                 @if ($link->isNotStarted())
-                                    <span class="chip-gray whitespace-nowrap" title="{{ $link->starts_at }}">{{ __('Starts in :when', ['when' => $link->starts_at->diffForHumans(null, \Carbon\CarbonInterface::DIFF_ABSOLUTE, true)]) }}</span>
+                                    <span class="chip-gray whitespace-nowrap" title="{{ $link->starts_at }} UTC">{{ __('Starts in :when', ['when' => $link->starts_at->diffForHumans(null, \Carbon\CarbonInterface::DIFF_ABSOLUTE, true)]) }}</span>
                                 @endif
                                 @if ($link->isLimitReached())
                                     <span class="chip-red whitespace-nowrap">{{ __('Limit reached') }}</span>
                                 @elseif ($link->max_clicks)
-                                    <span class="chip-gray whitespace-nowrap">{{ number_format($link->clicks) }}/{{ number_format($link->max_clicks) }}</span>
+                                    <span class="chip-gray whitespace-nowrap">{{ num($link->clicks) }}/{{ num($link->max_clicks) }}</span>
                                 @endif
                                 @if ($link->isBroken())
                                     <span class="chip-amber whitespace-nowrap" title="{{ __('Since :date', ['date' => $link->broken_since->toDateString()]) }}{{ $link->last_status ? ' · HTTP '.$link->last_status : '' }}">{{ __('Destination not responding') }}</span>
@@ -177,8 +179,8 @@
                         </div>
                         <x-spark :values="$sparks[$link->id] ?? []" class="hidden sm:block" />
                         <div class="w-14 text-right">
-                            <p class="text-sm font-semibold tabular-nums text-ink">{{ number_format($link->clicks) }}</p>
-                            <p class="text-[11px] text-muted">{{ __('clicks') }}</p>
+                            <p class="text-sm font-semibold tabular-nums text-ink">{{ num($link->clicks) }}</p>
+                            <p class="text-[11px] text-muted">{{ trans_choice('click|clicks', $link->clicks) }}</p>
                         </div>
                         <div class="flex items-center">
                             <x-link-visit :link="$link" />
@@ -206,7 +208,7 @@
                     <a href="{{ route('links.show', $highlightTop) }}" class="mt-2 block truncate text-sm font-semibold text-indigo-600 dark:text-indigo-300">/l/{{ $highlightTop->slug }}</a>
                     <x-link-destination :link="$highlightTop" />
                     <div class="mt-2 flex items-end justify-between gap-3">
-                        <p class="min-w-0 text-2xl font-semibold tabular-nums text-ink">{{ number_format($highlightTop->clicks) }} <span class="text-xs font-normal text-muted">{{ __('clicks') }}</span></p>
+                        <p class="min-w-0 text-2xl font-semibold tabular-nums text-ink">{{ num($highlightTop->clicks) }} <span class="text-xs font-normal text-muted">{{ trans_choice('click|clicks', $highlightTop->clicks) }}</span></p>
                         <x-spark :values="$sparks[$highlightTop->id] ?? []" class="h-9 w-28 shrink-0" />
                     </div>
                 @else

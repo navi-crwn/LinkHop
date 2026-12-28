@@ -80,7 +80,7 @@ confirm() {
 }
 # proceed "Question": like confirm (default no), but --yes means yes. For steps the person asked for by name.
 proceed() { [ "$YES" = 1 ] && return 0; confirm "$1" n; }
-rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 'a-f0-9' </dev/urandom | head -c $(( $1 * 2 )); fi; }
+rand_hex() { if have openssl; then openssl rand -hex "$1"; else od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n'; fi; }
 
 # set_env FILE KEY VALUE: replace "KEY=" or "#KEY=", or append. The new content is built in a
 # temporary file next to FILE (same owner, group and mode) and moved over it, so FILE is never
@@ -88,29 +88,39 @@ rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 
 _ENV_TMP=''
 cleanup_env_tmp() { [ -n "$_ENV_TMP" ] && rm -f "$_ENV_TMP"; _ENV_TMP=''; return 0; }
 set_env() {
-  local f="$1" k="$2" v="$3"
-  case "$v" in *[[:space:]\#\"\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
+  local f="$1" k="$2" v="$3" pat
+  case "$v" in *[[:space:]\#\"\'\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
   _ENV_TMP="$(umask 077; mktemp "$f.XXXXXX")" || return 1
   # cp -p carries over mode and group (and the owner when allowed); its content is replaced next
   if [ -f "$f" ]; then cp -p "$f" "$_ENV_TMP" 2>/dev/null || chmod 600 "$_ENV_TMP"; fi
-  if grep -qE "^#?[[:space:]]*${k}=" "$f" 2>/dev/null; then
-    awk -v k="$k" -v v="$v" 'BEGIN{d=0} { if (!d && $0 ~ "^#?[ \t]*" k "=") { print k "=" v; d=1 } else print }' "$f" >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
+  # A line in use comes before one behind a #: that one can be a sentence about the setting.
+  pat="^#?[ $(printf '\t')]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
+  if grep -qE "$pat" "$f" 2>/dev/null; then
+    # through the environment: awk -v would read the backslashes in the value as escapes
+    K="$k" V="$v" P="$pat" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]; p=ENVIRON["P"]} { if (!d && $0 ~ p) { print k "=" v; d=1 } else print }' "$f" >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
   else
     { cat "$f" 2>/dev/null || true; printf '%s=%s\n' "$k" "$v"; } >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
   fi
   mv -f "$_ENV_TMP" "$f" || { cleanup_env_tmp; return 1; }
   _ENV_TMP=''
 }
-get_env() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1 | sed 's/^"//; s/"$//'; }
+# The reverse of set_env. No file yet: nothing, not an error (set -e would end the script without a word).
+get_env() {
+  [ -f "$1" ] || return 0
+  sed -n "s/^$2=//p" "$1" 2>/dev/null | sed -n 1p | sed -e '/^"/!b' -e 's/^"//; s/"$//; s/\\\(["$\\]\)/\1/g'
+}
+# A path in a line that is printed for copying: quoted, so that a space in it does not cut it in two.
+q() { printf '%q' "$1"; }
 
 port_free() {
+  # Knock first: lsof does not see a port that a program of another user (Docker) has.
+  if (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; then return 1; fi
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
-  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep -q LISTEN
-  else ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; fi
+  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep LISTEN >/dev/null; fi
 }
 free_port() { local p="$1"; while ! port_free "$p"; do p=$((p + 1)); done; echo "$p"; }
 disk_free_mb() { df -Pm "${1:-.}" 2>/dev/null | awk 'NR==2{print $4}'; }
-version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -1)" = "$2" ]; }  # version_ge HAVE NEED
+version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | sed -n 1p)" = "$2" ]; }  # version_ge HAVE NEED
 open_url() { if have open; then open "$1" >/dev/null 2>&1 || true; elif have xdg-open; then xdg-open "$1" >/dev/null 2>&1 || true; else say "   $1"; fi; }
 
 # After a good install: one question, never silent, never repeated, nothing sent anywhere.
@@ -128,7 +138,7 @@ star_prompt() {
 }
 
 # Run a step, show it, stop with a clear message when it fails.
-step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run) $*"; return 0; fi; "$@" || die "Step failed: $msg"; }
+step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run)$(printf ' %q' "$@")"; return 0; fi; "$@" || die "Step failed: $msg"; }
 
 common_usage() {
 cat <<USAGE
@@ -223,7 +233,7 @@ hub_join_backup() {
   [ "${JOINING:-0}" = 1 ] && [ "$DRY" = 0 ] && [ -n "${JOIN_DB:-}" ] && [ -f "$JOIN_DB" ] || return 0
   mkdir -p backups && chmod 700 backups
   local out; out="backups/$HOP_SLUG-before-hub-$(date +%Y%m%d-%H%M%S).db"
-  if have sqlite3; then sqlite3 "$JOIN_DB" ".backup '$out'"; else cp "$JOIN_DB" "$out"; fi && chmod 600 "$out" && ok "Database copied to $out before joining the hub"
+  if have sqlite3; then sqlite3 "$JOIN_DB" ".backup '$out'"; else cp "$JOIN_DB" "$out" && { [ ! -f "$JOIN_DB-wal" ] || cp "$JOIN_DB-wal" "$out-wal"; }; fi && chmod 600 "$out" && ok "Database copied to $out before joining the hub"
 }
 # HUB=new: install the hub (or use the one that is there), without its own app checklist.
 hub_install_new() {
@@ -244,9 +254,9 @@ hub_install_new() {
 hub_register() {
   [ -n "$HUB_DIR" ] || return 0
   local here; here="$(pwd)"
-  if [ "$DRY" = 1 ]; then say "   (dry run) cd $HUB_DIR && $PHP_BIN artisan hop:app-add $HOP_SLUG --url $URL --dir $here --port $PORT --print-secret"; return 0; fi
+  if [ "$DRY" = 1 ]; then say "   (dry run) cd $(q "$HUB_DIR") && $(q "$PHP_BIN") artisan hop:app-add $HOP_SLUG --url $URL --dir $(q "$here") --port $PORT --print-secret"; return 0; fi
   have "$PHP_BIN" || die "PHP ($PHP_BIN) is needed to add $APP to the hub in $HUB_DIR."
-  (cd "$HUB_DIR" && "$PHP_BIN" artisan list --raw 2>/dev/null | grep -q '^hop:app-add ') \
+  (cd "$HUB_DIR" && "$PHP_BIN" artisan list --raw 2>/dev/null | grep '^hop:app-add ' >/dev/null) \
     || die "The hub in $HUB_DIR is too old to add apps by itself. Update it first:  cd $HUB_DIR && ./update.sh   (then run this again)"
   local s
   s="$(cd "$HUB_DIR" && "$PHP_BIN" artisan hop:app-add "$HOP_SLUG" --url "$URL" --dir "$here" --port "$PORT" --print-secret)" \
@@ -267,6 +277,12 @@ hub_db_from_hub() {
                    DB_USER="$(get_env "$HUB_DIR/.env" DB_USERNAME)"; DB_PASS="$(get_env "$HUB_DIR/.env" DB_PASSWORD)" ;;
     *) die "The hub in $HUB_DIR uses a database $APP does not know ('$DB')." ;;
   esac
+}
+# The hub's SQLite file must be there before anything is changed: the migrations would make an empty database in its
+# place, for example while its disk is not connected.
+hub_file_there() {
+  [ "$SHARES_DB" = 1 ] && [ "$DRY" = 0 ] && [ "$DB" = sqlite ] && [ ! -f "$DB_PATH" ] || return 0
+  die "The hub's database $DB_PATH is not there, so nothing was changed. If it is on another disk, connect that disk first. If the hub was never installed completely, finish that first."
 }
 # LinkHop and BioHop: after the migrations, the hub's tables must be there, or every page would be an error.
 hub_db_check() {
@@ -299,13 +315,13 @@ hub_db_to_env() {
 }
 hub_closing() {
   if [ -n "$HUB_DIR" ]; then
-    say "  ${B}Start the hub and every app:${Z}  $HUB_DIR/start-all.sh     (sign in at $HUB_URL${ADMIN:+ with $ADMIN}, then open $APP)"
+    say "  ${B}Start the hub and every app:${Z}  $(q "$HUB_DIR/start-all.sh")     (sign in at $HUB_URL${ADMIN:+ with $ADMIN}, then open $APP)"
   else
     say "  ${B}At the hub ($HUB_URL):${Z} $APP must be added there once, if that is not done yet: the hub's Admin → Apps page, or on the hub's computer:"
     say "    php artisan hop:app-add $HOP_SLUG --url $URL"
   fi
   say "  ${B}Admin tools:${Z} $APP is managed (users, reports, settings) in Imperium, the HOP admin panel."
-  if [ -n "$HUB_DIR" ]; then say "    Install it with:  $HUB_DIR/install-family.sh --add imperium"; else say "    See https://github.com/navi-crwn/Imperium"; fi
+  if [ -n "$HUB_DIR" ]; then say "    Install it with:  $(q "$HUB_DIR/install-family.sh") --add imperium"; else say "    See https://github.com/navi-crwn/Imperium"; fi
 }
 # HUB=new (or --apps): offer the family checklist to install more HOP apps next to this one.
 hub_offer_family() {
@@ -314,12 +330,12 @@ hub_offer_family() {
   [ "$YES" = 1 ] && f+=(--yes); [ "$DRY" = 1 ] && f+=(--dry-run)
   if [ "$APPS_SET" = 1 ]; then
     hdr "More HOP apps"
-    bash "$HUB_DIR/install-family.sh" "${f[@]}" --apps "$APPS" || warn "Not every app was installed (see above): $HUB_DIR/install-family.sh --add APP"
+    bash "$HUB_DIR/install-family.sh" "${f[@]}" --apps "$APPS" || warn "Not every app was installed (see above): $(q "$HUB_DIR/install-family.sh") --add APP"
   elif [ "$HUB" = new ] && [ "$YES" = 0 ] && [ "$INTERACTIVE" = 1 ]; then
     if confirm "Install other HOP apps next to $APP now? (you get a checklist)" n; then
-      bash "$HUB_DIR/install-family.sh" "${f[@]}" || warn "Not every app was installed (see above): $HUB_DIR/install-family.sh --add APP"
+      bash "$HUB_DIR/install-family.sh" "${f[@]}" || warn "Not every app was installed (see above): $(q "$HUB_DIR/install-family.sh") --add APP"
     else
-      say "  ${D}Later: $HUB_DIR/install-family.sh --add APP${Z}"
+      say "  ${D}Later: $(q "$HUB_DIR/install-family.sh") --add APP${Z}"
     fi
   fi
 }
@@ -350,6 +366,10 @@ U
 }
 while [ $# -gt 0 ]; do
   case "$1" in
+    --dir|--name|--url|--port|--run|--hub|--hub-*|--db|--db-*|--admin|--apps|--mail-*)
+      case "${2:-}" in ''|--*) bad "$1 needs a value"; usage; exit 2 ;; esac ;;
+  esac
+  case "$1" in
     -y|--yes) YES=1 ;; --dry-run) DRY=1 ;; --star) STAR=yes ;; --no-star) STAR=no ;;
     --dir) DIR="$2"; shift ;; --name) NAME="$2"; shift ;; --url) URL="$2"; shift ;; --port) PORT="$2"; shift ;;
     --run) RUN="$2"; shift ;; --hub) HUB="$2"; shift ;; --hub-url) HUB_URL="$2"; shift ;; --hub-secret) HUB_SECRET="$2"; shift ;;
@@ -367,16 +387,18 @@ say "${D}Free and open source. Nothing is sent anywhere; this script only runs o
 # --- 1. Checks ---------------------------------------------------------------
 hdr "Checking this computer"
 PROBLEMS=0
+APT_PHP="php-cli php-mbstring php-xml php-curl php-intl php-gd php-zip php-sqlite3 php-mysql"
 need() { bad "$1"; say "     ${D}$2${Z}"; PROBLEMS=$((PROBLEMS + 1)); }
 if have "$PHP_BIN"; then
   PHPV="$("$PHP_BIN" -r 'echo PHP_VERSION;')"
-  if version_ge "$PHPV" "8.2"; then ok "PHP $PHPV ($PHP_BIN)"; else need "PHP $PHPV is too old (need 8.2 or newer)" "macOS: brew install php   ·   Debian/Ubuntu: https://deb.sury.org   ·   Windows: use WSL"; fi
+  if version_ge "$PHPV" "8.3"; then ok "PHP $PHPV ($PHP_BIN)"; else need "PHP $PHPV is too old (need 8.3 or newer)" "macOS: brew install php   ·   Debian/Ubuntu: https://deb.sury.org   ·   Windows: use WSL"; fi
   MISSING=''
   MODS="$("$PHP_BIN" -m 2>/dev/null)"
-  for e in mbstring openssl pdo tokenizer xml ctype fileinfo curl dom intl; do printf '%s\n' "$MODS" | grep -qi "^$e\$" || MISSING="$MISSING $e"; done
-  [ -n "$MISSING" ] && need "PHP extensions missing:$MISSING" "Debian/Ubuntu: sudo apt install php-mbstring php-xml php-curl php-intl php-sqlite3 php-mysql   ·   macOS (brew) has them"
+  # Everything composer.lock asks for (tests/Feature/InstallScriptsTest.php compares the two), and pdo.
+  for e in ctype curl dom fileinfo filter gd hash iconv intl json libxml mbstring openssl pcre pdo session tokenizer xml zip; do printf '%s\n' "$MODS" | grep -i "^$e\$" >/dev/null || MISSING="$MISSING $e"; done
+  [ -n "$MISSING" ] && need "PHP extensions missing:$MISSING" "Debian/Ubuntu: sudo apt install $APT_PHP   ·   macOS (brew) has them"
 else
-  need "PHP is not installed" "macOS: brew install php   ·   Debian/Ubuntu: sudo apt install php-cli php-mbstring php-xml php-curl php-intl php-sqlite3"
+  need "PHP is not installed" "macOS: brew install php   ·   Debian/Ubuntu: sudo apt install $APT_PHP"
 fi
 have composer && ok "Composer $(composer_run --version 2>/dev/null | awk '{print $3}')" || need "Composer is not installed" "https://getcomposer.org/download/"
 if have node && have npm; then
@@ -392,16 +414,54 @@ hdr "A few questions (press Enter for the suggestion)"
 if [ -f "$SELF_DIR/artisan" ] && [ -z "$DIR" ]; then DIR="$SELF_DIR"; fi
 ask DIR "Install into which folder?" "$HOME/linkhop"
 case "$DIR" in "~"*) DIR="$HOME${DIR#\~}" ;; esac
+# Run again over an install: what is there stays (hub, database, address, port, mail) unless a flag says otherwise. A new
+# hub next to the old one would leave everybody without their account and their links.
+OLD_URL=''; OLD_PORT=''
+if [ -f "$DIR/.env" ]; then
+  old() { get_env "$DIR/.env" "$1"; }
+  OLD_URL="$(old APP_URL)"; OLD_URL="${OLD_URL%/}"
+  if [ -f "$DIR/start.sh" ]; then OLD_PORT="$(sed -n 's/.* serve .*--port=\([0-9]*\).*/\1/p' "$DIR/start.sh" | sed -n 1p)"; fi
+  PORT="${PORT:-$OLD_PORT}"; NAME="${NAME:-$(old APP_NAME)}"; ADMIN="${ADMIN:-$(old SUPERADMIN_EMAIL)}"
+  if [ -z "$MAIL_HOST" ] && [ "$(old MAIL_MAILER)" = smtp ]; then
+    MAIL_HOST="$(old MAIL_HOST)"; MAIL_PORT="${MAIL_PORT:-$(old MAIL_PORT)}"; MAIL_USER="${MAIL_USER:-$(old MAIL_USERNAME)}"
+    MAIL_PASS="${MAIL_PASS:-$(old MAIL_PASSWORD)}"; MAIL_FROM="${MAIL_FROM:-$(old MAIL_FROM_ADDRESS)}"
+  fi
+  OLD_HUB="$(old HOP_HUB_URL)"; OLD_SECRET="$(old HOP_SSO_SECRET)"
+  if [ -n "$OLD_HUB" ] && [ "${#OLD_SECRET}" -ge 32 ] && [ -z "$HUB_DIR$HUB_URL" ] && { [ -z "$HUB" ] || [ "$HUB" = existing ]; }; then
+    HUB=existing; HUB_DIR="$(old HOP_HUB_DIR)"
+    if [ -z "$HUB_DIR" ] || [ ! -f "$HUB_DIR/artisan" ] || [ ! -f "$HUB_DIR/.env" ]; then
+      HUB_DIR=''; HUB_URL="$OLD_HUB"; HUB_SECRET="${HUB_SECRET:-$OLD_SECRET}"
+      # the hub's database, as this install reaches it
+      OLD_DB="$(old DB_CONNECTION)"; [ "$OLD_DB" = mariadb ] && OLD_DB=mysql
+      if [ "$OLD_DB" = "${DB:-$OLD_DB}" ]; then
+        DB="$OLD_DB"
+        if [ "$DB" = mysql ]; then
+          DB_HOST="${DB_HOST:-$(old DB_HOST)}"; DB_PORT="${DB_PORT:-$(old DB_PORT)}"; DB_NAME="${DB_NAME:-$(old DB_DATABASE)}"
+          DB_USER="${DB_USER:-$(old DB_USERNAME)}"; DB_PASS="${DB_PASS:-$(old DB_PASSWORD)}"
+        else DB_PATH="${DB_PATH:-$(old DB_DATABASE)}"; DB_PATH="${DB_PATH:-$DIR/database/database.sqlite}"; fi
+      fi
+    fi
+    say "  ${D}Keeping the hub from the existing .env: $OLD_HUB (--hub changes it)${Z}"
+  fi
+fi
 ask NAME "What do you want to call your site?" "LinkHop"
 ask PORT "Port for the built-in server?" "8001"
 case "$PORT" in ''|*[!0-9]*) die "Port must be a number" ;; esac
-if [ -z "$URL" ] && [ -f "$DIR/.env" ]; then URL="$(get_env "$DIR/.env" APP_URL)"; [ -n "$URL" ] && say "  ${D}Keeping the address from the existing .env: $URL${Z}"; fi
+if [ -z "$URL" ] && [ -n "$OLD_URL" ]; then
+  URL="$OLD_URL"
+  if [ -n "$OLD_PORT" ]; then case "$URL" in "http://localhost:$OLD_PORT"|"http://127.0.0.1:$OLD_PORT") URL="${URL%:*}:$PORT" ;; esac; fi   # it names the port
+  say "  ${D}Keeping the address from the existing .env: $URL${Z}"
+fi
 ask URL "Public address of LinkHop?" "http://localhost:$PORT"
 URL="${URL%/}"
 if [ -z "${NO_HUB_QUESTION:-}" ]; then
   hub_questions
   case "$HUB" in
-    new) DB=sqlite; DB_PATH="(the hub's database)" ;;
+    new)
+      if [ "$DB" = mysql ] && [ ! -f "$HUB_DIR/.env" ]; then
+        die "$APP uses the hub's database, and a new hub made here gets SQLite. For MySQL or MariaDB install the hub first with its own install.sh --db mysql, then run this with --hub existing --hub-dir DIR."
+      fi
+      DB=sqlite; DB_PATH="(the hub's database)" ;;
     existing) hub_db_from_hub ;;   # with the hub's folder: its database settings (shared database)
   esac
 fi
@@ -420,6 +480,18 @@ elif [ "$HUB" = existing ] && [ -z "$HUB_DIR" ]; then
   [ -n "$DB_PATH" ] || die "$APP keeps its data in the hub's database: give the hub's SQLite file (--db-path), its folder (--hub-dir), or MySQL details."
 else
   ask DB_PATH "SQLite file?" "$DIR/database/database.sqlite"
+fi
+[ "$HUB" = new ] || hub_file_there
+
+if have "$PHP_BIN"; then
+  DRIVER=pdo_sqlite; [ "$DB" = mysql ] && DRIVER=pdo_mysql
+  "$PHP_BIN" -m 2>/dev/null | grep -ix "$DRIVER" >/dev/null || die "PHP has no $DRIVER, which this database needs. Debian/Ubuntu: sudo apt install $([ "$DB" = mysql ] && echo php-mysql || echo php-sqlite3)   (then run this again)"
+fi
+# The nightly backup (artisan backup:run) copies the database with these programs. Everything else works without them.
+if [ "$DB" = mysql ]; then
+  have mysqldump || have mariadb-dump || warn "mysqldump is not installed: the nightly backup needs it. Debian/Ubuntu: sudo apt install mariadb-client"
+else
+  have sqlite3 || warn "sqlite3 is not installed: the nightly backup needs it. Debian/Ubuntu: sudo apt install sqlite3   ·   macOS has it"
 fi
 
 ask ADMIN "Your e-mail (you become the owner)?" ""
@@ -461,6 +533,7 @@ fi
 if [ "$HUB" = new ]; then
   hub_install_new
   hub_db_from_hub   # the hub's database is this app's database too
+  hub_file_there
   hdr "Back to $APP"
 fi
 hub_register   # with the hub on this computer: add this app there (php artisan hop:app-add)
@@ -474,57 +547,83 @@ step "Building the front end" npm run build --silent
 if [ -f .env ] && [ "$DRY" = 0 ]; then
   if confirm ".env already exists. Keep it and only add what is missing?" y; then KEEP_ENV=1; else (umask 077; cp .env ".env.backup-$(date +%Y%m%d%H%M%S)"); KEEP_ENV=0; ok "Old .env saved next to it"; fi
 else KEEP_ENV=0; fi
+# .env.example held made-up Turnstile keys, and older installs copied them: Cloudflare refused every guest link and report.
+no_made_up_keys() {
+  [ "$(get_env .env TURNSTILE_SECRET_KEY)" = your-turnstile-secret-key ] || return 0
+  set_env .env TURNSTILE_SITE_KEY ""; set_env .env TURNSTILE_SECRET_KEY ""; set_env .env TURNSTILE_ENABLED false
+  ok "Took the made-up Turnstile keys out of .env: the guest form works, with rate limits only"
+}
+# Older installers wrote these two for everybody, installed or not. Now an app shows up when it is installed, and "false"
+# leaves it out on purpose. Without DB_QUEUE this .env is still from an older installer.
+old_hidden_apps() {
+  [ -z "$(get_env .env DB_QUEUE)" ] && [ "$(get_env .env BIOHOP_ENABLED)" = false ] && [ "$(get_env .env PIXELHOP_ENABLED)" = false ] || return 0
+  set_env .env BIOHOP_ENABLED true; set_env .env PIXELHOP_ENABLED true
+  ok "BioHop and PixelHop are in the app menu when they are installed here (BIOHOP_ENABLED=false or PIXELHOP_ENABLED=false in .env leaves one out)"
+}
+put() { [ "$(get_env .env "$1")" = "$2" ] || set_env .env "$1" "$2"; }   # a line that is right already stays as it is written
 if [ "$KEEP_ENV" = 0 ] && [ "$DRY" = 0 ]; then
+  # Without these keys nothing that is stored encrypted could be read again.
+  OLD_KEY=''; OLD_HUB_KEY=''
+  if [ -f .env ]; then OLD_KEY="$(get_env .env APP_KEY)"; OLD_HUB_KEY="$(get_env .env HOP_HUB_APP_KEY)"; fi
   # private from the first byte: the secrets below are written into a file only the owner can read
   (umask 077; cp .env.example .env) && chmod 600 .env
-  set_env .env APP_NAME "$NAME"
-  set_env .env APP_URL "$URL"
-  # The apps force https in the "production" environment, so a plain http address (a trial on this computer) runs as "local".
-  # Production logs warnings and up; only a trial on this computer (local) keeps the debug level.
-  case "$URL" in https://*) set_env .env APP_ENV production; set_env .env LOG_LEVEL warning ;; *) set_env .env APP_ENV local; set_env .env LOG_LEVEL debug ;; esac
+  [ -n "$OLD_KEY" ] && set_env .env APP_KEY "$OLD_KEY"
+  [ -n "$OLD_HUB_KEY" ] && set_env .env HOP_HUB_APP_KEY "$OLD_HUB_KEY"
   set_env .env APP_DEBUG false
-  case "$URL" in https://*) set_env .env SESSION_SECURE_COOKIE true ;; *) set_env .env SESSION_SECURE_COOKIE false ;; esac
   # The reverse proxy (nginx or Apache) runs on this machine; trust only it for X-Forwarded-For.
   set_env .env TRUSTED_PROXIES 127.0.0.1
   set_env .env LOG_CHANNEL daily
-  [ -n "$ADMIN" ] && set_env .env SUPERADMIN_EMAIL "$ADMIN"
-  [ -n "$ADMIN" ] && set_env .env ADMIN_EMAIL "$ADMIN"
-  if [ -n "$MAIL_HOST" ]; then
-    set_env .env MAIL_MAILER smtp; set_env .env MAIL_HOST "$MAIL_HOST"; set_env .env MAIL_PORT "$MAIL_PORT"
-    set_env .env MAIL_USERNAME "$MAIL_USER"; set_env .env MAIL_PASSWORD "$MAIL_PASS"; set_env .env MAIL_FROM_ADDRESS "$MAIL_FROM"
-  else
+  if [ -z "$MAIL_HOST" ]; then
     # No mail server yet: messages go to the log (shown at the debug level, so on a local trial only).
     set_env .env MAIL_MAILER log
     case "$URL" in https://*) warn "No mail server set: in production the e-mail log is off, so confirmation and reset messages are not delivered. Set MAIL_* in .env." ;; esac
   fi
-  HOSTONLY="$(printf '%s' "$URL" | sed -E 's#^[a-z]+://##; s#[:/].*$##')"
-
-  set_env .env PUBLIC_URL "$URL"
+  set_env .env PUBLIC_URL "$URL"; set_env .env LINKHOP_URL "$URL"
   set_env .env SESSION_COOKIE linkhop_session
   [ "$DB" = sqlite ] && set_env .env DB_MIGRATIONS_TABLE migrations
   set_env .env LEGACY_SLUG_UNTIL ""
-  set_env .env BIOHOP_ENABLED false; set_env .env PIXELHOP_ENABLED false
-  set_env .env LINKHOP_URL "$URL"
   set_env .env BIO_ENABLED false   # bio pages are BioHop's now; its old copy in packages/bio stays off
-
-  if [ "$DB" = sqlite ]; then
-    [ -n "$DB_PATH" ] || DB_PATH="$DIR/database/database.sqlite"
-    mkdir -p "$(dirname "$DB_PATH")"; [ -f "$DB_PATH" ] || : >"$DB_PATH"
-    set_env .env DB_CONNECTION sqlite
-    set_env .env DB_DATABASE "$DB_PATH"
+  # The check against bots needs keys from Cloudflare. Without them it is switched off on purpose, or no guest could make a link.
+  if [ -n "${TURNSTILE_SITE_KEY:-}" ] && [ -n "${TURNSTILE_SECRET_KEY:-}" ]; then
+    set_env .env TURNSTILE_ENABLED true; set_env .env TURNSTILE_SITE_KEY "$TURNSTILE_SITE_KEY"; set_env .env TURNSTILE_SECRET_KEY "$TURNSTILE_SECRET_KEY"
   else
-    set_env .env DB_CONNECTION mysql
-    set_env .env DB_HOST "$DB_HOST"; set_env .env DB_PORT "$DB_PORT"; set_env .env DB_DATABASE "$DB_NAME"
-    set_env .env DB_USERNAME "$DB_USER"; set_env .env DB_PASSWORD "$DB_PASS"
+    set_env .env TURNSTILE_ENABLED false
+    case "$URL" in https://*) warn "No check against bots on the guest form (Cloudflare Turnstile): rate limits only. To add it, set TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY and TURNSTILE_ENABLED=true in .env." ;; esac
   fi
-  chmod 600 .env
+  OLD_URL=''
   ok "Wrote .env (private to you; never committed)"
 fi
+if [ "$DRY" = 0 ]; then   # the answers above, in a new .env and in one that is kept
+  put APP_NAME "$NAME"
+  if [ "$URL" != "$OLD_URL" ]; then
+    set_env .env APP_URL "$URL"
+    for k in PUBLIC_URL LINKHOP_URL; do case "$(get_env .env $k)" in ''|"$OLD_URL") put $k "$URL" ;; esac; done   # another domain for short links stays
+    # A plain http address (a trial on this computer, a home network) runs as "local".
+    # Production logs warnings and up; only a trial on this computer (local) keeps the debug level.
+    case "$URL" in https://*) put APP_ENV production; put LOG_LEVEL warning; put SESSION_SECURE_COOKIE true ;; *) put APP_ENV local; put LOG_LEVEL debug; put SESSION_SECURE_COOKIE false ;; esac
+  fi
+  if [ -n "$ADMIN" ]; then put SUPERADMIN_EMAIL "$ADMIN"; [ -n "$(get_env .env ADMIN_EMAIL)" ] && [ "$KEEP_ENV" = 1 ] || put ADMIN_EMAIL "$ADMIN"; fi
+  if [ -n "$MAIL_HOST" ]; then
+    put MAIL_MAILER smtp; put MAIL_HOST "$MAIL_HOST"; put MAIL_PORT "$MAIL_PORT"
+    put MAIL_USERNAME "$MAIL_USER"; put MAIL_PASSWORD "$MAIL_PASS"; put MAIL_FROM_ADDRESS "$MAIL_FROM"
+  fi
+  if [ "$DB" = sqlite ]; then
+    put DB_CONNECTION sqlite
+    put DB_DATABASE "$DB_PATH"
+  else
+    [ "$(get_env .env DB_CONNECTION)" = mariadb ] || put DB_CONNECTION mysql
+    put DB_HOST "$DB_HOST"; put DB_PORT "$DB_PORT"; put DB_DATABASE "$DB_NAME"
+    put DB_USERNAME "$DB_USER"; put DB_PASSWORD "$DB_PASS"
+  fi
+fi
 if [ "$DRY" = 0 ]; then
+  no_made_up_keys
+  old_hidden_apps
   set_env .env HOP_APP linkhop
+  [ -n "$(get_env .env DB_QUEUE)" ] || set_env .env DB_QUEUE linkhop   # its own queue: the hub and BioHop use the same jobs table
   set_env .env HOP_HUB_URL "$HUB_URL"
   set_env .env HOP_SSO_SECRET "$HUB_SECRET"
-  if [ -n "$HUB_DIR" ]; then set_env .env HOP_HUB_DIR "$HUB_DIR"; fi   # for update.sh and uninstall.sh
+  put HOP_HUB_DIR "$HUB_DIR"   # for update.sh and uninstall.sh; empty for a hub on another computer
   hub_db_to_env
 fi
 grep -qE '^APP_KEY=.+' .env 2>/dev/null || step "Creating the app key" "$PHP_BIN" artisan key:generate --force
@@ -539,10 +638,15 @@ step "Warming caches" "$PHP_BIN" artisan optimize
 [ "$DRY" = 1 ] || cat >start.sh <<START
 #!/usr/bin/env bash
 # Start LinkHop: the web server, the queue worker and the scheduler. Stop with Ctrl+C.
-cd "\$(dirname "\$0")"
-$PHP_BIN artisan serve --host=127.0.0.1 --port=$PORT &
-$PHP_BIN artisan queue:work --tries=3 --sleep=3 &
-$PHP_BIN artisan schedule:work &
+cd "\$(dirname "\$0")" || exit 1
+# An older copy that still runs would keep answering at the address, next to a second worker and scheduler.
+if (exec 3<>/dev/tcp/127.0.0.1/$PORT) 2>/dev/null; then
+  echo "Something already answers on port $PORT, probably LinkHop started earlier. Stop that first (Ctrl+C in its window), then run this again." >&2
+  exit 1
+fi
+$(q "$PHP_BIN") artisan serve --host=127.0.0.1 --port=$PORT &
+$(q "$PHP_BIN") artisan queue:work --tries=3 --sleep=3 &
+$(q "$PHP_BIN") artisan schedule:work &
 trap 'kill 0' INT TERM
 wait
 START
@@ -551,14 +655,20 @@ START
 hdr "Done"
 if [ "$DRY" = 1 ]; then ok "Dry run finished: nothing was installed"; else ok "LinkHop is installed in $DIR"; fi
 say ""
-say "  ${B}Start it:${Z}   cd $DIR && ./start.sh"
+if [ "$DRY" = 0 ]; then
+  for p in "$PORT" ${OLD_PORT:+"$OLD_PORT"}; do
+    port_free "$p" || { warn "Port $p is in use. If that is LinkHop from before, stop it first (Ctrl+C in its window, or stop its service), then start it as below: until then the old copy answers."; break; }
+  done
+fi
+say "  ${B}Start it:${Z}   cd $(q "$DIR") && ./start.sh"
 say "  ${B}Open it:${Z}    $URL"
 hub_closing
 say ""
 say "  ${B}Behind nginx (your own domain):${Z} point the web root at $DIR/public, use PHP-FPM, and run these two"
 say "  in the background (a systemd service or supervisor):"
-say "    $PHP_BIN artisan queue:work --tries=3        and        $PHP_BIN artisan schedule:work"
-say "  or the single cron line:  * * * * * cd $DIR && $PHP_BIN artisan schedule:run >> /dev/null 2>&1"
+say "    $(q "$PHP_BIN") artisan queue:work --tries=3        and        $(q "$PHP_BIN") artisan schedule:work"
+CRON="cd $(q "$DIR") && $(q "$PHP_BIN") artisan schedule:run"   # cron reads a % as the end of the line
+say "  or the single cron line:  * * * * * ${CRON//%/\\%} >> /dev/null 2>&1"
 say "  Update later with ./update.sh · remove with ./uninstall.sh"
 say ""
 hub_offer_family

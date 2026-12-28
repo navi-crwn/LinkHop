@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LinkHop · Pemendek tautan, kode QR & analitik klik</title>
-  <meta name="description" content="Pemendek tautan cepat dan menjaga privasi dengan slug kustom, kode QR, analitik mendalam, dan pemindaian ancaman. Bagian dari keluarga HOP.">
+  <meta name="description" content="Pemendek tautan dengan slug kustom, kode QR, analitik klik, dan pemeriksaan tautan. Alamat IP pengunjung tidak disimpan bersama klik. Bagian dari keluarga HOP.">
   <link rel="canonical" href="https://navi-crwn.github.io/LinkHop/id/">
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css">
@@ -23,7 +23,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkHop">
   <meta property="og:title" content="LinkHop · Pemendek Tautan HOP">
-  <meta property="og:description" content="Pemendek tautan cepat dan menjaga privasi dengan slug kustom, kode QR, analitik mendalam, dan pemindaian ancaman. Bagian dari keluarga HOP.">
+  <meta property="og:description" content="Pemendek tautan dengan slug kustom, kode QR, analitik klik, dan pemeriksaan tautan. Alamat IP pengunjung tidak disimpan bersama klik. Bagian dari keluarga HOP.">
   <meta property="og:url" content="https://navi-crwn.github.io/LinkHop/id/">
   <meta property="og:image" content="https://navi-crwn.github.io/LinkHop/og.png">
   <meta property="og:image:width" content="1200">
@@ -80,14 +80,14 @@
     <section id="features" aria-labelledby="features-h">
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Fitur Utama</h2>
       <ul class="features">
-        <li><strong>Pemendekan Secepat Kilat</strong><p>Slug kustom atau ID acak disajikan seketika di hel.ink/l/{slug} dengan latensi rendah.</p></li>
-        <li><strong>Kode QR Dinamis</strong><p>Buat kode QR SVG/PNG resolusi tinggi untuk cetak, kemasan, maupun berbagi digital.</p></li>
-        <li><strong>Analitik Klik Mendalam</strong><p>Lihat dari mana klik datang: negara (GeoIP), perangkat, peramban, sistem operasi, dan perujuk. Pilih 24 jam, 7, 30, atau 90 hari, atau tanggal sendiri hingga satu tahun.</p></li>
-        <li><strong>Keamanan Ancaman Otomatis</strong><p>Tujuan tautan diperiksa dengan hop/safety dan daftar domain terblokir bersama, dan tautan yang mengarah ke tautan pendek lain ditolak.</p></li>
-        <li><strong>Kontrol Tautan Granular</strong><p>Atur tanggal kedaluwarsa, batas jumlah klik, dan proteksi kata sandi untuk tujuan sensitif.</p></li>
-        <li><strong>Pengelompokan & Tag</strong><p>Simpan tautan dalam folder dan beri tag. Pilih beberapa tautan sekaligus untuk memindahkannya ke folder, menambahkan tag, atau menyalakan dan mematikannya dalam satu langkah.</p></li>
-        <li><strong>Single Sign-On HOP ID</strong><p>Masuk sekali dengan HOP ID terpusat; tanpa akun ganda atau sesi terpisah.</p></li>
-        <li><strong>API REST Pengembang</strong><p>API lengkap dengan autentikasi token berlingkup untuk pembuatan dan pemantauan tautan terprogram.</p></li>
+        <li><strong>Tautan pendek</strong><p>Slug pilihanmu atau acak, di hel.ink/l/{slug}. Tanpa akun pun bisa: tautan tamu bertahan paling lama 30 hari.</p></li>
+        <li><strong>Kode QR</strong><p>Kode QR untuk setiap tautan, dalam PNG, SVG, atau JPG. Tujuannya bisa kamu ganti nanti, kode yang sudah dicetak tetap berfungsi.</p></li>
+        <li><strong>Analitik klik</strong><p>Lihat dari mana klik datang: negara (GeoIP), perangkat, peramban, sistem operasi, dan perujuk. Pilih 24 jam, 7 atau 30 hari, atau tanggal sendiri dalam 30 hari terakhir.</p></li>
+        <li><strong>Pemeriksaan ancaman otomatis</strong><p>Tujuan tautan diperiksa dengan hop/safety dan daftar domain terblokir bersama, dan tautan yang mengarah ke tautan pendek lain ditolak.</p></li>
+        <li><strong>Pengaturan tautan</strong><p>Tanggal mulai dan berakhir, batas klik, kata sandi, dan alamat cadangan. Aturan mengirim pengunjung ke alamat lain menurut negara, bahasa, perangkat, atau peramban, atau membagi mereka ke beberapa halaman.</p></li>
+        <li><strong>Folder dan tag</strong><p>Simpan tautan dalam folder dan beri tag. Pilih beberapa tautan sekaligus untuk memindahkannya ke folder, menambahkan tag, atau menyalakan dan mematikannya dalam satu langkah.</p></li>
+        <li><strong>Sekali masuk dengan HOP ID</strong><p>Masuk sekali dengan HOP ID. Akun yang sama berlaku di semua aplikasi HOP.</p></li>
+        <li><strong>REST API untuk pengembang</strong><p>Buat, lihat, dan hapus tautan dengan token berlingkup. Webhook bertanda tangan memberi tahu servermu saat tautan berubah.</p></li>
       </ul>
     </section>
 
@@ -105,15 +105,15 @@
       <h2 id="faq-h">Pertanyaan yang sering diajukan</h2>
       <details>
         <summary>Apa yang terjadi pada halaman link-in-bio?</summary>
-        <p>Halaman bio telah dipisahkan menjadi BioHop (bio.hel.ink) sebagai aplikasi khusus yang kaya fitur. Tautan bio lama otomatis dialihkan.</p>
+        <p>Halaman bio dibuat di BioHop (bio.hel.ink), aplikasi terpisah dengan akun yang sama. Alamatnya, hel.ink/b/ dan sebuah nama, tetap sama.</p>
       </details>
       <details>
         <summary>Bisakah saya memakai slug kustom?</summary>
-        <p>Ya, pengguna yang masuk dapat memilih slug kustom untuk tautan apa pun selama masih tersedia.</p>
+        <p>Bisa, dengan atau tanpa akun, selama slug itu masih kosong dan diperbolehkan. Kalau kamu menghapus tautan, namanya ditahan untukmu selama 90 hari.</p>
       </details>
       <details>
         <summary>Bagaimana pelacakan klik menjaga privasi?</summary>
-        <p>Klik diagregasi tanpa menyimpan data pribadi mentah atau menjual profil pengguna, dan log dibersihkan secara rutin.</p>
+        <p>Klik disimpan tanpa alamat IP, dan rinciannya dihapus setelah 30 hari. Alamat itu tidak dikirim ke layanan pencarian luar kecuali pemilik server menyalakannya. Tanpa layanan itu, lebih sedikit kunjungan yang dikenali sebagai VPN atau proxy.</p>
       </details>
       <details>
         <summary>Apakah LinkHop gratis dan open source?</summary>

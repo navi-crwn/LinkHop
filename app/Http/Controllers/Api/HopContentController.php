@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ActivateAtHub;
 use App\Models\AbuseFlag;
 use App\Models\AbuseReport;
 use App\Models\HopApp;
@@ -12,20 +13,28 @@ use App\Models\IpWatchlist;
 use App\Models\Link;
 use App\Models\LinkClick;
 use App\Models\User;
+use App\Services\GuestLinkPolicy;
+use App\Services\HubAccounts;
 use App\Services\LinkService;
+use App\Services\TurnstileService;
+use App\Support\ClientNetwork;
 use App\Support\GuestDigest;
+use App\Support\LinkLimits;
+use App\Support\LinkModeration;
 use App\Support\ServerErrorAlert;
 use Carbon\Carbon;
 use Hop\Bio\Models\BioLink;
 use Hop\Bio\Models\BioPage;
 use Hop\Bio\Support\BioUploads;
 use Hop\Safety\Models\DomainBlacklist;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Queue;
 
 /**
  * HOP App Protocol, content side of HOP ID / LinkHop: links and bio pages,
@@ -194,7 +203,7 @@ class HopContentController extends Controller
                 return $this->fail('not_found', 'no such bio page', 404);
             }
             $row = $this->bioRow($p) + [
-                'blocks' => BioLink::where('bio_page_id', $p->id)->orderBy('position')->limit(100)->get(['id', 'title', 'url', 'type', 'is_active'])->all(),
+                'blocks' => BioLink::where('bio_page_id', $p->id)->orderBy('order')->orderBy('id')->limit(100)->get(['id', 'title', 'url', 'type', 'is_active'])->all(),
                 'findings' => $this->flagsFor('bio_page', $p->id),
                 'theme' => $p->theme,
                 'adult' => (bool) $p->is_adult_content,
@@ -219,38 +228,29 @@ class HopContentController extends Controller
             if (! $l) {
                 return $this->fail('not_found', 'no such link', 404);
             }
-            if ($l->user && $l->user->isOwner() && in_array($action, ['disable', 'delete'], true)) {
+            if ($l->user && $l->user->isOwner() && in_array($action, ['disable', 'delete', 'rescan'], true)) {
                 return $this->fail('owner_protected', "The owner's links are not moderated through the API.", 403);
             }
             switch ($action) {
                 case 'disable':
-                    $l->forceFill(['status' => Link::STATUS_INACTIVE])->save();
-                    $this->links->forgetCache($l);
+                    LinkModeration::hold($l);
                     break;
                 case 'enable':
-                    $l->forceFill(['status' => Link::STATUS_ACTIVE])->save();
-                    $this->links->forgetCache($l);
-                    AbuseFlag::where('subject_type', 'link')->where('subject_id', $l->id)->update(['status' => AbuseFlag::STATUS_DISMISSED]);
+                    LinkModeration::lift($l);
                     break;
                 case 'mark_nsfw':
-                    $l->forceFill(['content_warning' => 'adult'])->save();
-                    $this->links->forgetCache($l);
+                    LinkModeration::mark($l, Link::WARNING_ADULT);
                     break;
                 case 'unmark_nsfw':
-                    $l->forceFill(['content_warning' => 'none'])->save();
-                    $this->links->forgetCache($l);
+                    LinkModeration::unmark($l, Link::WARNING_NONE);
                     break;
                 case 'mark_sensitive':
-                    $l->forceFill(['content_warning' => 'sensitive'])->save();
-                    $this->links->forgetCache($l);
+                    LinkModeration::mark($l, Link::WARNING_SENSITIVE);
                     break;
                 case 'delete':
-                    if ($l->qr_code_path) {
-                        Storage::disk('public')->delete($l->qr_code_path);
-                    }
-                    $this->links->forgetCache($l);
                     $l->tags()->detach();
                     $l->delete();
+                    $this->links->forgetCache($l);
                     HopAudit::create($audit + ['params' => ['slug' => $l->slug, 'target_url' => $l->target_url]]);
 
                     return response()->json(['ok' => true, 'data' => ['deleted' => true, 'id' => (string) $id]]);
@@ -263,7 +263,18 @@ class HopContentController extends Controller
                     $result = ['to' => (string) $to->id];
                     break;
                 case 'rescan':
-                    $l->forceFill(['last_safety_scan_at' => null])->save();
+                    if ($l->status !== Link::STATUS_ACTIVE) {
+                        return $this->fail('not_active', 'The link is switched off; only a link that is on is scanned.', 422);
+                    }
+                    $findings = AbuseFlag::where('subject_type', 'link')->where('subject_id', $l->id)->count();
+                    if (Artisan::call('abuse:scan', ['--link' => $l->id]) !== 0) {
+                        return $this->fail('scan_failed', 'the link could not be scanned', 422);
+                    }
+                    $l->refresh();
+                    $result = [
+                        'found' => AbuseFlag::where('subject_type', 'link')->where('subject_id', $l->id)->count() > $findings,
+                        'status' => $l->status,
+                    ];
                     break;
                 default:
                     return $this->fail('unknown_action', 'disable, enable, delete, transfer or rescan', 422);
@@ -364,19 +375,21 @@ class HopContentController extends Controller
             if ($action === 'confirm') {
                 $f->update(['status' => AbuseFlag::STATUS_CONFIRMED]);
             } elseif ($action === 'restore' || $action === 'dismiss') {
+                if ($f->subject_type === 'user' && ! $this->restoreAccount($f, $audit)) {
+                    return $this->fail('suspended_by_admin', 'An admin suspended this account, not the scan. Activate it on the page of the account.', 409);
+                }
+                // A finding that only asked for a look, or a mark, never took a page or a block offline.
+                $wasOff = bio_enabled() && in_array($f->action, AbuseFlag::LOCKING, true);
                 match ($f->subject_type) {
-                    'link' => tap(Link::find($f->subject_id), function (?Link $link) {
-                        if ($link) {
-                            $link->forceFill(['status' => Link::STATUS_ACTIVE])->save();
-                            $this->links->forgetCache($link);
-                        }
-                    }),
-                    'bio_page' => bio_enabled() ? BioPage::whereKey($f->subject_id)->update(['is_published' => true]) : null,
-                    'bio_link' => bio_enabled() ? BioLink::whereKey($f->subject_id)->update(['is_active' => true]) : null,
-                    'user' => User::whereKey($f->subject_id)->update(['status' => User::STATUS_ACTIVE]),
+                    'link' => $this->restoreLink($f),
+                    'bio_page' => $wasOff ? BioPage::whereKey($f->subject_id)->update(['is_published' => true]) : null,
+                    'bio_link' => $wasOff ? BioLink::whereKey($f->subject_id)->update(['is_active' => true]) : null,
                     default => null,
                 };
                 $f->update(['status' => AbuseFlag::STATUS_DISMISSED]);
+                if ($f->subject_type === 'link' && $link = Link::find($f->subject_id)) {
+                    GuestLinkPolicy::release($link);
+                }
             } else {
                 return $this->fail('unknown_action', 'confirm or restore', 422);
             }
@@ -386,6 +399,50 @@ class HopContentController extends Controller
         }
 
         return $this->fail('unknown_type', 'kind must be report or flag', 422);
+    }
+
+    /**
+     * Undo the suspension of the scan. The hub lifts it, as it was the hub that suspended: every app hears of it. When it
+     * cannot be asked, the account works here at once and the hub is asked again later. False: an admin suspended it.
+     */
+    private function restoreAccount(AbuseFlag $flag, array $audit): bool
+    {
+        $user = User::find($flag->subject_id);
+        if (! $user || $flag->status === AbuseFlag::STATUS_DISMISSED) {
+            return true;
+        }
+        $reason = $audit['reason'] ?: 'An admin restored the account: the finding was wrong';
+        $answer = app(HubAccounts::class)->activate($user, $reason, $audit['actor']);
+        if ($answer === HubAccounts::BY_ADMIN) {
+            return false;
+        }
+        if ($answer !== HubAccounts::DONE) {
+            $user->forceFill(['status' => User::STATUS_ACTIVE])->save();
+        }
+        if ($answer === HubAccounts::UNAVAILABLE) {
+            // rescue: without a queue (sync) the job runs, and fails, right here; the restore stands.
+            rescue(function () use ($user, $reason) {
+                ActivateAtHub::dispatch($user->id, $reason)->delay(now()->addMinutes(10));
+            });
+        }
+
+        return true;
+    }
+
+    /**
+     * Undo a finding about a link: a mark comes off, a link that was switched off goes back on. A finding that only
+     * asked for a look never switched anything, so a link its owner has off stays off.
+     */
+    private function restoreLink(AbuseFlag $flag): void
+    {
+        $link = Link::find($flag->subject_id);
+        if ($link && $flag->status !== AbuseFlag::STATUS_DISMISSED) {
+            match (true) {
+                $flag->action === AbuseFlag::ACTION_MARKED => LinkModeration::unmark($link),
+                in_array($flag->action, AbuseFlag::LOCKING, true) => LinkModeration::lift($link, asItIs: false),
+                default => null,
+            };
+        }
     }
 
     // ---- extensions: ip, domains, queue -----------------------------------------
@@ -413,13 +470,28 @@ class HopContentController extends Controller
                 if (! filter_var($ip, FILTER_VALIDATE_IP)) {
                     return $this->fail('bad_params', 'params.ip must be an IP address', 422);
                 }
-                $ban = IpBan::updateOrCreate(['ip_address' => $ip], ['reason' => (string) ($p['reason'] ?? $request->input('reason') ?? ''), 'expires_at' => ! empty($p['expires_at']) ? $p['expires_at'] : null]);
+                $until = null;
+                if (! blank($p['expires_at'] ?? null)) {
+                    if (validator($p, ['expires_at' => 'string|date'])->fails()) {
+                        return $this->fail('bad_params', 'params.expires_at must be a date, for example 2027-01-31 or 2027-01-31T18:00:00Z', 422);
+                    }
+                    // In the zone the column is kept in; the offset of an ISO date would otherwise be dropped.
+                    $until = Carbon::parse($p['expires_at'])->setTimezone(config('app.timezone'));
+                    if ($until->isPast() || $until->gt(LinkLimits::DATES[1])) {
+                        return $this->fail('bad_params', 'params.expires_at must be in the future and before 2038', 422);
+                    }
+                }
+                // The full address is kept, one spelling each: the hub and older apps compare it as it stands. Here it holds for its whole network.
+                $ip = ClientNetwork::address($ip);
+                $ban = IpBan::updateOrCreate(['ip_address' => $ip], ['reason' => (string) ($p['reason'] ?? $request->input('reason') ?? ''), 'expires_at' => $until]);
                 IpBan::forgetCache($ip);
                 HopAudit::create($audit + ['params' => $p]);
 
                 return response()->json(['ok' => true, 'data' => ['id' => $ban->id, 'ip' => $ip]]);
             case 'unban':
-                $n = IpBan::where('ip_address', (string) ($p['ip'] ?? ''))->orWhere('id', (int) ($p['id'] ?? 0))->get()->each(function (IpBan $b) {
+                // Any ban inside the same network keeps the person out, so lifting one lifts them all.
+                $ip = (string) (($p['ip'] ?? '') ?: IpBan::find((int) ($p['id'] ?? 0))?->ip_address);
+                $n = ($ip === '' ? new Collection : ClientNetwork::rows(IpBan::query(), $ip))->each(function (IpBan $b) {
                     IpBan::forgetCache($b->ip_address);
                     $b->delete();
                 })->count();
@@ -427,7 +499,8 @@ class HopContentController extends Controller
 
                 return response()->json(['ok' => true, 'data' => ['deleted' => $n]]);
             case 'unwatch':
-                $n = IpWatchlist::where('ip_address', (string) ($p['ip'] ?? ''))->orWhere('id', (int) ($p['id'] ?? 0))->delete();
+                $ip = (string) (($p['ip'] ?? '') ?: IpWatchlist::find((int) ($p['id'] ?? 0))?->ip_address);
+                $n = $ip === '' ? 0 : ClientNetwork::rows(IpWatchlist::query(), $ip)->each->delete()->count();
                 HopAudit::create($audit + ['params' => $p]);
 
                 return response()->json(['ok' => true, 'data' => ['deleted' => $n]]);
@@ -481,12 +554,14 @@ class HopContentController extends Controller
         $beat = Cache::get('queue:heartbeat');
         $beatAt = $beat ? Carbon::parse(is_array($beat) ? ($beat['at'] ?? null) : $beat) : null;
         $scan = Cache::get('abuse:scan:last_run');
+        $queue = (string) config('queue.connections.'.config('queue.default').'.queue');
 
         return response()->json(['ok' => true, 'data' => [
             'worker' => $beatAt && $beatAt->gt(now()->subMinutes(10)) ? 'ok' : 'stale',
             'heartbeat_at' => $beatAt?->toIso8601String(),
-            'pending' => \DB::table('jobs')->count(),
-            'failed' => \DB::table('failed_jobs')->count(),
+            // this app's own: the tables are shared with the hub and BioHop
+            'pending' => Queue::size(),
+            'failed' => DB::table('failed_jobs')->where('queue', $queue)->count(),
             'abuse_scan_at' => is_array($scan) ? ($scan['at'] ?? null) : null,
         ]]);
     }
@@ -499,8 +574,9 @@ class HopContentController extends Controller
         $topCountries = LinkClick::query()
             ->where('clicked_at', '>=', $thirtyDaysAgo)
             ->whereNotNull('country')
-            ->selectRaw('country, country_name, COUNT(*) as clicks')
-            ->groupBy('country', 'country_name')
+            // A country has one row, also when two address databases write its name differently.
+            ->selectRaw('country, MAX(country_name) as country_name, COUNT(*) as clicks')
+            ->groupBy('country')
             ->orderByDesc('clicks')
             ->limit(10)
             ->get();
@@ -549,11 +625,11 @@ class HopContentController extends Controller
         $rows = [];
         $rows[] = ['key' => ServerErrorAlert::SETTING, 'type' => 'string', 'value' => ServerErrorAlert::recipient(), 'default' => null, 'description' => 'Email for server errors (500), at most one per kind of error per hour. Empty on an own install: no mail', 'restart_required' => false, 'readonly' => false];
         $env = [
-            'guest_link_max_days' => config('shortener.guest_link_max_days'), 'guest_link_idle_days' => config('shortener.guest_link_idle_days'),
+            'guest_link_max_days' => config('shortener.guest_max_days'), 'guest_link_idle_days' => config('shortener.guest_idle_days'),
             'retired_slug_days' => config('shortener.retired_slug_days'), 'bio_slug_min_length' => config('bio.slug_min_length'),
             'abuse.threshold_disable' => config('safety.thresholds.disable'), 'abuse.threshold_suspend_user' => config('safety.thresholds.suspend_user'),
             'abuse.register_per_ip_per_hour' => config('safety.register_per_ip_per_hour'),
-            'turnstile' => (bool) config('services.turnstile.site_key'), 'safe_browsing' => (bool) config('safety.providers.safe_browsing_key'),
+            'turnstile' => TurnstileService::siteKey() !== null && ! TurnstileService::missing(), 'safe_browsing' => (bool) config('safety.providers.safe_browsing_key'),
             'urlhaus' => (bool) config('safety.providers.urlhaus_auth_key'), 'google_login' => (bool) config('services.google.client_id'),
             'session_lifetime_min' => config('session.lifetime'),
         ];

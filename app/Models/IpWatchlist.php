@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ClientNetwork;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -27,9 +28,15 @@ class IpWatchlist extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** The entry for this connection: the same IPv4 address, or one inside the same IPv6 /64. */
+    public static function covering(?string $ip): ?self
+    {
+        return ClientNetwork::rows(static::query(), $ip)->first();
+    }
+
     public static function addOrUpdate(string $ip, ?int $userId = null, string $reason = 'Suspicious activity'): self
     {
-        $watchlist = static::where('ip_address', $ip)->first();
+        $watchlist = static::covering($ip);
         if ($watchlist) {
             $watchlist->increment('attempt_count');
             $watchlist->update(['last_attempt_at' => now()]);

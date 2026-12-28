@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "245f90d882f7fb0abcc0bb10ab852be6",
+    "content-hash": "f2880a4378e599fbbcb076bcebfdbcb8",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -628,16 +628,16 @@
         },
         {
             "name": "egulias/email-validator",
-            "version": "4.0.5",
+            "version": "4.0.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/egulias/EmailValidator.git",
-                "reference": "9bef884e12278a7b89b64adbfb9379c021d3c102"
+                "reference": "e5e9c9f956ab8539002cc7c5569f119cd7b599b5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/9bef884e12278a7b89b64adbfb9379c021d3c102",
-                "reference": "9bef884e12278a7b89b64adbfb9379c021d3c102",
+                "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/e5e9c9f956ab8539002cc7c5569f119cd7b599b5",
+                "reference": "e5e9c9f956ab8539002cc7c5569f119cd7b599b5",
                 "shasum": ""
             },
             "require": {
@@ -683,7 +683,7 @@
             ],
             "support": {
                 "issues": "https://github.com/egulias/EmailValidator/issues",
-                "source": "https://github.com/egulias/EmailValidator/tree/4.0.5"
+                "source": "https://github.com/egulias/EmailValidator/tree/4.0.7"
             },
             "funding": [
                 {
@@ -691,8 +691,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-22T16:52:20+00:00",
-            "published-time": "2026-11-22T22:05:57+00:00"
+            "time": "2026-12-28T15:37:14+00:00",
+            "published-time": "2026-12-28T15:38:22+00:00"
         },
         {
             "name": "fruitcake/php-cors",
@@ -1310,16 +1310,16 @@
         },
         {
             "name": "hop/auth",
-            "version": "v0.2.0",
+            "version": "v0.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/navi-crwn/hop-auth.git",
-                "reference": "c40263c40a05d49ff2be112468d5cf54378d9f95"
+                "reference": "b57bb4c0eb51264d9472ccc56664b54d2232b0b6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/navi-crwn/hop-auth/zipball/c40263c40a05d49ff2be112468d5cf54378d9f95",
-                "reference": "c40263c40a05d49ff2be112468d5cf54378d9f95",
+                "url": "https://api.github.com/repos/navi-crwn/hop-auth/zipball/b57bb4c0eb51264d9472ccc56664b54d2232b0b6",
+                "reference": "b57bb4c0eb51264d9472ccc56664b54d2232b0b6",
                 "shasum": ""
             },
             "require": {
@@ -1343,7 +1343,7 @@
                 "MIT"
             ],
             "description": "HOP shared package: auth.",
-            "time": "2026-11-11T06:24:47+00:00"
+            "time": "2026-12-28T12:41:58+00:00"
         },
         {
             "name": "hop/bio",
@@ -1381,16 +1381,16 @@
         },
         {
             "name": "hop/safety",
-            "version": "v0.2.0",
+            "version": "v0.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/navi-crwn/hop-safety.git",
-                "reference": "b9fb85cefa4672c94e43800e5cf244ce9ad1f446"
+                "reference": "016498121b86f1769a1d697569c1f4d37310a56e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/navi-crwn/hop-safety/zipball/b9fb85cefa4672c94e43800e5cf244ce9ad1f446",
-                "reference": "b9fb85cefa4672c94e43800e5cf244ce9ad1f446",
+                "url": "https://api.github.com/repos/navi-crwn/hop-safety/zipball/016498121b86f1769a1d697569c1f4d37310a56e",
+                "reference": "016498121b86f1769a1d697569c1f4d37310a56e",
                 "shasum": ""
             },
             "require": {
@@ -1416,20 +1416,20 @@
                 "MIT"
             ],
             "description": "HOP shared package: safety.",
-            "time": "2026-11-11T18:47:44+00:00"
+            "time": "2026-12-28T11:54:17+00:00"
         },
         {
             "name": "hop/ui",
-            "version": "v0.5.1",
+            "version": "v0.5.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/navi-crwn/hop-ui.git",
-                "reference": "d7b59892d5f8b88ac4830ffa85384f342c5e4196"
+                "reference": "93ef63d6fca13871714ac8005acc123854b3836b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/navi-crwn/hop-ui/zipball/d7b59892d5f8b88ac4830ffa85384f342c5e4196",
-                "reference": "d7b59892d5f8b88ac4830ffa85384f342c5e4196",
+                "url": "https://api.github.com/repos/navi-crwn/hop-ui/zipball/93ef63d6fca13871714ac8005acc123854b3836b",
+                "reference": "93ef63d6fca13871714ac8005acc123854b3836b",
                 "shasum": ""
             },
             "require": {
@@ -1454,10 +1454,10 @@
             ],
             "description": "HOP shared package: ui.",
             "support": {
-                "source": "https://github.com/navi-crwn/hop-ui/tree/v0.5.1",
+                "source": "https://github.com/navi-crwn/hop-ui/tree/v0.5.2",
                 "issues": "https://github.com/navi-crwn/hop-ui/issues"
             },
-            "time": "2026-12-26T23:38:41+00:00"
+            "time": "2026-12-28T16:19:04+00:00"
         },
         {
             "name": "jean85/pretty-package-versions",
@@ -1931,16 +1931,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.11.1",
+            "version": "2.12.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "8e4f42619bc20a38add5d6b901420d5fea19b98d"
+                "reference": "10aa7e58cf977bd51c3207d9b2535681b1d3d0c6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/8e4f42619bc20a38add5d6b901420d5fea19b98d",
-                "reference": "8e4f42619bc20a38add5d6b901420d5fea19b98d",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/10aa7e58cf977bd51c3207d9b2535681b1d3d0c6",
+                "reference": "10aa7e58cf977bd51c3207d9b2535681b1d3d0c6",
                 "shasum": ""
             },
             "require": {
@@ -1977,7 +1977,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "2.12-dev"
+                    "dev-main": "2.13-dev"
                 }
             },
             "autoload": {
@@ -2030,8 +2030,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-22T01:44:06+00:00",
-            "published-time": "2026-12-22T01:50:10+00:00"
+            "time": "2026-12-28T10:47:56+00:00",
+            "published-time": "2026-12-28T11:09:07+00:00"
         },
         {
             "name": "league/config",
@@ -2494,16 +2494,16 @@
         },
         {
             "name": "masterminds/html5",
-            "version": "2.13.0",
+            "version": "2.14.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Masterminds/html5-php.git",
-                "reference": "a0d4fa584963d60c6abef6606e1f11ad91df07fd"
+                "reference": "c5f3b76a93ceee2344b916078e0eda8e2f1118ff"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Masterminds/html5-php/zipball/a0d4fa584963d60c6abef6606e1f11ad91df07fd",
-                "reference": "a0d4fa584963d60c6abef6606e1f11ad91df07fd",
+                "url": "https://api.github.com/repos/Masterminds/html5-php/zipball/c5f3b76a93ceee2344b916078e0eda8e2f1118ff",
+                "reference": "c5f3b76a93ceee2344b916078e0eda8e2f1118ff",
                 "shasum": ""
             },
             "require": {
@@ -2556,10 +2556,10 @@
             ],
             "support": {
                 "issues": "https://github.com/Masterminds/html5-php/issues",
-                "source": "https://github.com/Masterminds/html5-php/tree/2.13.0"
+                "source": "https://github.com/Masterminds/html5-php/tree/2.14.0"
             },
-            "time": "2026-12-08T21:56:46+00:00",
-            "published-time": "2026-12-08T21:57:45+00:00"
+            "time": "2026-12-28T16:04:39+00:00",
+            "published-time": "2026-12-28T16:06:13+00:00"
         },
         {
             "name": "matomo/device-detector",
@@ -3079,16 +3079,16 @@
         },
         {
             "name": "nette/utils",
-            "version": "v4.1.6",
+            "version": "v4.1.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nette/utils.git",
-                "reference": "6bf24518accf32cf845bca305e0b92078700fd01"
+                "reference": "08d394957db169a7295fcd455f63af200721610d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nette/utils/zipball/6bf24518accf32cf845bca305e0b92078700fd01",
-                "reference": "6bf24518accf32cf845bca305e0b92078700fd01",
+                "url": "https://api.github.com/repos/nette/utils/zipball/08d394957db169a7295fcd455f63af200721610d",
+                "reference": "08d394957db169a7295fcd455f63af200721610d",
                 "shasum": ""
             },
             "require": {
@@ -3138,36 +3138,29 @@
                 {
                     "name": "David Grudl",
                     "homepage": "https://davidgrudl.com"
-                },
-                {
-                    "name": "Nette Community",
-                    "homepage": "https://nette.org/contributors"
                 }
             ],
-            "description": "🛠  Nette Utils: lightweight utilities for string & array manipulation, image handling, safe JSON encoding/decoding, validation, slug or strong password generating etc.",
-            "homepage": "https://nette.org",
+            "description": "🛠 Nette Utils: small, well-tested helpers you would otherwise write yourself. Strings and arrays with UTF-8 in mind, safe JSON, images, validators, the file system and more.",
+            "homepage": "https://doc.nette.org/utils",
             "keywords": [
-                "array",
-                "core",
-                "datetime",
+                "arrays",
+                "filesystem",
+                "helpers",
                 "images",
                 "json",
                 "nette",
-                "paginator",
-                "password",
-                "slugify",
-                "string",
-                "unicode",
+                "slug",
+                "strings",
                 "utf-8",
-                "utility",
+                "utilities",
                 "validation"
             ],
             "support": {
                 "issues": "https://github.com/nette/utils/issues",
-                "source": "https://github.com/nette/utils/tree/v4.1.6"
+                "source": "https://github.com/nette/utils/tree/v4.1.7"
             },
-            "time": "2026-10-20T17:07:56+00:00",
-            "published-time": "2026-10-20T17:48:30+00:00"
+            "time": "2026-12-26T19:58:23+00:00",
+            "published-time": "2026-12-26T20:01:47+00:00"
         },
         {
             "name": "nikic/php-parser",
@@ -11356,7 +11349,7 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.2",
+        "php": "^8.3",
         "ext-intl": "*"
     },
     "platform-dev": {},

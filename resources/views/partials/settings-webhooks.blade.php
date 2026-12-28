@@ -79,7 +79,7 @@
                             <tbody class="text-xs">
                                 @foreach ($hook->deliveries as $delivery)
                                     <tr>
-                                        <td class="whitespace-nowrap text-muted">{{ $delivery->created_at->format('M d, H:i:s') }}</td>
+                                        <td class="whitespace-nowrap text-muted">{{ local_date($delivery->created_at, 'MMMdHms') }}</td>
                                         <td class="font-mono text-ink">{{ $delivery->event }}</td>
                                         <td>
                                             <span class="{{ ['sent' => 'chip-green', 'failed' => 'chip-red'][$delivery->status] ?? 'chip-amber' }}">{{ ['sent' => __('Delivered'), 'failed' => __('Failed')][$delivery->status] ?? __('Waiting') }}</span>

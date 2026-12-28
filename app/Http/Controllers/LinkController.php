@@ -7,21 +7,21 @@ use App\Models\ActivityLog;
 use App\Models\Folder;
 use App\Models\Link;
 use App\Models\LinkClick;
+use App\Models\RetiredSlug;
 use App\Services\LinkService;
 use App\Services\PinnedFetch;
 use App\Services\QuotaService;
-use App\Services\UserAgentService;
 use App\Support\ClickInsights;
 use App\Support\DashboardStats;
 use App\Support\DeepLinks;
 use App\Support\EncryptedNoteLink;
 use App\Support\FamilyAnnouncements;
+use App\Support\LinkModeration;
 use App\Support\LinkRouting;
 use App\Support\QrPng;
 use App\Support\Reminders;
 use App\Support\RemoteUrl;
 use App\Support\WhatsAppRotator;
-use GuzzleHttp\Client;
 use Hop\Safety\UrlGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class LinkController extends Controller
@@ -97,6 +98,7 @@ class LinkController extends Controller
                 'sort' => $sort,
             ],
             'sparks' => DashboardStats::sparklines($links->pluck('id')->all()),
+            'moderated' => LinkModeration::reasonsFor($links->pluck('id')),
         ]);
     }
 
@@ -143,7 +145,7 @@ class LinkController extends Controller
         }
         $links = $linksQuery->paginate(12)->withQueryString();
         $limits = config('limits.user');
-        $todayCount = $user->links()->whereDate('created_at', today())->count();
+        $todayCount = $this->quotas->createdToday($user->id);
         $latestLinks = $user->links()->latest()->limit(5)->get();
         $topLinks = $user->links()->orderByDesc('clicks')->limit(5)->get();
         $topCountry = LinkClick::query()
@@ -265,7 +267,7 @@ class LinkController extends Controller
                     'id' => $link->id,
                     'qr_code_url' => $link->qr_code_path ? Storage::disk('public')->url($link->qr_code_path).'?t='.time() : null,
                 ],
-                'message' => 'Link created successfully!',
+                'message' => __('Link created'),
             ]);
         }
 
@@ -293,11 +295,16 @@ class LinkController extends Controller
         $before = $link->getAttributes();
         $originalSlug = $link->slug;
         $originalTags = $link->tags->pluck('id')->toArray();
-        $link->update($this->mapPayload($data, $link));
+        $this->saveChanges($request, $link, $this->mapPayload($data, $link));
         $this->syncRelations($link, $request);
         if ($originalSlug !== $link->slug) {
             $this->links->generateQr($link);
             $this->links->forgetCacheBySlug($originalSlug);
+            // Links to the old name are still out there: nobody else may take it over for a while. The name of a link
+            // under moderation is held for its owner too, or it would be a way around the decision.
+            if ($link->user_id !== null && strcasecmp($originalSlug, $link->slug) !== 0) {
+                RetiredSlug::hold($originalSlug, LinkModeration::stands($link) ? null : (int) $link->user_id);
+            }
         }
         $changes = $this->describeChanges($before, $link);
         $newTags = $link->fresh()->tags->pluck('id')->toArray();
@@ -310,6 +317,33 @@ class LinkController extends Controller
         }
 
         return redirect()->route('links.show', $link)->with('status', __('Link updated.'));
+    }
+
+    /** Save the form, under the rules for whoever sent it: the owner within the active-link cap, an admin as a moderator. */
+    private function saveChanges(ManageLinkRequest $request, Link $link, array $payload): void
+    {
+        $wasOn = $link->status === Link::STATUS_ACTIVE;
+        $warning = $link->content_warning ?? Link::WARNING_NONE;
+        $on = $payload['status'] === Link::STATUS_ACTIVE;
+        if (! $request->moderates()) {
+            if ($on && ! $wasOn && $link->user_id) {
+                $this->quotas->activateWithinLimits((int) $link->user_id, fn (int $room) => $room > 0
+                    ? $link->update($payload) : throw ValidationException::withMessages(['status' => $this->quotas->activeMessage()]));
+            } else {
+                $link->update($payload);
+            }
+
+            return;
+        }
+        // What an admin switches off or marks here stands against the owner, as it does from the control center.
+        $link->update($payload);
+        if ($on !== $wasOn) {
+            $on ? LinkModeration::dismissFindings($link) : LinkModeration::hold($link, true);
+        }
+        if ($payload['content_warning'] !== $warning) {
+            $payload['content_warning'] === Link::WARNING_NONE
+                ? LinkModeration::unmark($link, Link::WARNING_NONE) : LinkModeration::mark($link, $payload['content_warning'], $warning);
+        }
     }
 
     /**
@@ -380,7 +414,12 @@ class LinkController extends Controller
         }
         $link->tags()->detach();
         $link->comments()->delete();
+        $moderated = LinkModeration::stands($link);
         $link->delete();
+        // Its name is closed to everybody now. Deleted by its owner it is held for them, unless it was under moderation.
+        if (! $moderated && $link->user_id !== null && (int) $link->user_id === (int) auth()->id()) {
+            RetiredSlug::hold($slug, (int) $link->user_id);
+        }
         $this->links->forgetCache($link);
         $this->logLink($link, 'deleted', "Deleted link: {$slug}", $linkId);
         // Handle AJAX requests
@@ -396,14 +435,16 @@ class LinkController extends Controller
         $this->authorizeLink($link);
         $days = config('shortener.analytics_days', 30);
         $startDate = Carbon::now()->subDays($days);
-        $dailyClicks = LinkClick::query()
+        $counts = LinkClick::query()
             ->where('link_id', $link->id)
             ->where('clicked_at', '>=', $startDate)
             ->selectRaw('DATE(clicked_at) as day, COUNT(*) as total')
             ->groupBy('day')
-            ->orderBy('day')
-            ->pluck('total', 'day')
-            ->toArray();
+            ->pluck('total', 'day');
+        $dailyClicks = [];
+        for ($day = $startDate->copy()->startOfDay(); $day->isPast(); $day->addDay()) {
+            $dailyClicks[local_date($day)] = (int) ($counts[$day->toDateString()] ?? 0);
+        }
         $clicksQuery = LinkClick::where('link_id', $link->id)->where('clicked_at', '>=', $startDate);
         $countries = $clicksQuery->clone()
             ->whereNotNull('country')
@@ -412,53 +453,7 @@ class LinkController extends Controller
             ->orderByDesc('total')
             ->limit(10)
             ->get();
-        $cities = $clicksQuery->clone()
-            ->whereNotNull('city')
-            ->selectRaw('city, country, COUNT(*) as total')
-            ->groupBy('city', 'country')
-            ->orderByDesc('total')
-            ->limit(10)
-            ->get();
-        $isps = $clicksQuery->clone()
-            ->whereNotNull('isp')
-            ->selectRaw('isp, COUNT(*) as total')
-            ->groupBy('isp')
-            ->orderByDesc('total')
-            ->limit(8)
-            ->get();
-        $proxyCount = $clicksQuery->clone()->where('is_proxy', true)->count();
-        $totalClicks = $clicksQuery->clone()->count();
-        $proxyPercentage = $totalClicks > 0 ? round(($proxyCount / $totalClicks) * 100, 1) : 0;
-        $devices = $clicksQuery->clone()
-            ->selectRaw('CASE WHEN user_agent LIKE "%Mobile%" THEN "Mobile" ELSE "Desktop" END as device, COUNT(*) as total')
-            ->groupBy('device')
-            ->pluck('total', 'device')
-            ->toArray();
-        $userAgentService = app(UserAgentService::class);
-        $clicksForAgents = $clicksQuery->clone()->whereNotNull('user_agent')->take(500)->get();
-        $browserStats = [];
-        $osStats = [];
-        foreach ($clicksForAgents as $click) {
-            $parsed = $userAgentService->parse($click->user_agent);
-            if (! empty($parsed['browser'])) {
-                $browser = $parsed['browser'];
-                $browserStats[$browser] = ($browserStats[$browser] ?? 0) + 1;
-            }
-            if (! empty($parsed['os'])) {
-                $os = $parsed['os'];
-                $osStats[$os] = ($osStats[$os] ?? 0) + 1;
-            }
-        }
-        arsort($browserStats);
-        arsort($osStats);
-        $browserStats = array_slice($browserStats, 0, 6, true);
-        $osStats = array_slice($osStats, 0, 6, true);
-        $referers = $clicksQuery->clone()
-            ->selectRaw('COALESCE(referer, "(direct)") as referer, COUNT(*) as total')
-            ->groupBy('referer')
-            ->orderByDesc('total')
-            ->limit(8)
-            ->pluck('total', 'referer');
+        $insights = ClickInsights::summarize($clicksQuery);
 
         return view('link-show', [
             'link' => $link->load('tags', 'folder'),
@@ -470,16 +465,9 @@ class LinkController extends Controller
                 ->get(),
             'comments' => $link->comments()->latest()->with('user')->get(),
             'countries' => $countries,
-            'cities' => $cities,
-            'isps' => $isps,
-            'proxyCount' => $proxyCount,
-            'proxyPercentage' => $proxyPercentage,
-            'devices' => $devices,
-            'browserStats' => $browserStats,
-            'osStats' => $osStats,
-            'referers' => $referers,
-            'totalClicks' => $totalClicks,
-            'insights' => ClickInsights::summarize($clicksQuery->clone()),
+            'devices' => array_filter(['Mobile' => $insights['mobile'], 'Desktop' => $insights['total'] - $insights['mobile']]),
+            'totalClicks' => $insights['total'],
+            'insights' => $insights,
         ]);
     }
 
@@ -542,22 +530,31 @@ class LinkController extends Controller
             ->header('Content-Disposition', "attachment; filename=\"{$link->slug}-qr.{$format}\"");
     }
 
-    /** The QR colours from the analytics page: saved on the link, so every download (and the stored PNG) uses them. */
+    /** The QR colours from the link's page, and taking the logo off: saved on the link, so every download (and the stored PNG) uses them. */
     public function updateQr(Request $request, Link $link)
     {
         $this->authorizeLink($link);
         $data = $request->validate([
             'qr_fg_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'qr_bg_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'remove_logo' => ['nullable', 'boolean'],
         ], [
             'qr_fg_color.regex' => __('Enter a colour as six hex digits, like #1e40af.'),
             'qr_bg_color.regex' => __('Enter a colour as six hex digits, like #ffffff.'),
         ]);
         $before = [$link->qr_fg_color ?: '#000000', $link->qr_bg_color ?: '#ffffff'];
-        $link->forceFill(['qr_fg_color' => strtolower($data['qr_fg_color']), 'qr_bg_color' => strtolower($data['qr_bg_color'])])->save();
+        $link->forceFill(['qr_fg_color' => strtolower($data['qr_fg_color']), 'qr_bg_color' => strtolower($data['qr_bg_color'])]);
+        $logoGone = filled($link->qr_logo_url) && ! empty($data['remove_logo']);
+        if ($logoGone) {
+            $link->qr_logo_url = null;
+        }
+        $link->save();
         $this->links->generateQr($link);
         if ($before !== [$link->qr_fg_color, $link->qr_bg_color]) {
             $this->logLink($link, 'updated', "Updated link {$link->slug}: QR colours {$before[0]}/{$before[1]} → {$link->qr_fg_color}/{$link->qr_bg_color}");
+        }
+        if ($logoGone) {
+            $this->logLink($link, 'updated', "Updated link {$link->slug}: QR logo removed");
         }
 
         return redirect()->route('links.show', $link)->with('status', __('QR code colours saved.'));
@@ -614,7 +611,7 @@ class LinkController extends Controller
         $payload = [
             'target_url' => $targetUrl,
             'status' => $data['status'],
-            'slug' => $this->prepareSlug($data['slug'] ?? null, $link),
+            'slug' => $this->prepareSlug($data['slug'] ?? null, $link, auth()->id()),
             'folder_id' => blank($data['folder_id'] ?? null) ? null : $data['folder_id'],
             'redirect_type' => $data['redirect_type'] ?? '302',
             'content_warning' => $data['content_warning'] ?? $link?->content_warning ?? 'none',
@@ -629,9 +626,10 @@ class LinkController extends Controller
             ...LinkRouting::columns($data),
             ...DeepLinks::columns($data),
             ...WhatsAppRotator::columns($data, $link),
-            'qr_fg_color' => $data['qr_fg_color'] ?? '#000000',
-            'qr_bg_color' => $data['qr_bg_color'] ?? '#ffffff',
-            'qr_logo_url' => blank($data['qr_logo_url'] ?? null) ? null : $data['qr_logo_url'],
+            // The edit form has no QR fields (the colours are on the link's own page): what it does not send stays.
+            'qr_fg_color' => $data['qr_fg_color'] ?? $link?->qr_fg_color ?? '#000000',
+            'qr_bg_color' => $data['qr_bg_color'] ?? $link?->qr_bg_color ?? '#ffffff',
+            'qr_logo_url' => array_key_exists('qr_logo_url', $data) ? ($data['qr_logo_url'] ?: null) : $link?->qr_logo_url,
         ];
         // A rotator decides the destination by itself: rules, the split and the app opener would never be reached.
         if ($payload['wa_mode'] !== null) {
@@ -679,18 +677,7 @@ class LinkController extends Controller
             ], 422);
         }
         try {
-            $client = new Client([
-                'timeout' => 10,
-                'curl' => PinnedFetch::curl($request->url),
-                'verify' => true,
-                'allow_redirects' => false,
-            ]);
-            $response = $client->get($fetchUrl, [
-                'headers' => [
-                    'User-Agent' => 'Mozilla/5.0 (compatible; HEL.ink/1.0; +https://hel.ink)',
-                ],
-            ]);
-            $html = (string) $response->getBody();
+            $html = PinnedFetch::page($fetchUrl, 10, 'Mozilla/5.0 (compatible; HEL.ink/1.0; +https://hel.ink)');
             $ogData = [
                 'title' => '',
                 'description' => '',
@@ -727,7 +714,7 @@ class LinkController extends Controller
             // The other site failed (404, timeout, TLS...): a problem with that URL, not a server error.
             return response()->json([
                 'success' => false,
-                'error' => 'Could not fetch Open Graph data',
+                'error' => __('Could not read that page.'),
             ], 422);
         }
     }

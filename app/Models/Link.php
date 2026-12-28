@@ -3,14 +3,18 @@
 namespace App\Models;
 
 use App\Services\LinkService;
+use App\Services\QuotaService;
 use App\Support\ClickSource;
+use App\Support\DeepLinks;
 use App\Support\LinkLimits;
+use App\Support\WhatsAppRotator;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 class Link extends Model
 {
@@ -68,6 +72,9 @@ class Link extends Model
         'broken_since' => 'datetime',
         'check_failures' => 'integer',
     ];
+
+    /** The width of the slug column. */
+    public const SLUG_LENGTH = 64;
 
     public const STATUS_ACTIVE = 'active';
 
@@ -173,6 +180,42 @@ class Link extends Model
             .(isset($parts['query']) ? '?'.$parts['query'] : '');
     }
 
+    /**
+     * Every address a visitor of this link can be sent to, by the field it stands in: the destination, the routing
+     * rules, the A/B addresses, the fallback, the app and store addresses, and the numbers of the WhatsApp rotator.
+     * The safety checks go through this list (when a link is saved, and abuse:scan later), so a new way to send
+     * visitors somewhere has to be added here.
+     *
+     * @return array<string, string>
+     */
+    public function destinations(): array
+    {
+        $out = ['target_url' => $this->target_url, 'fallback_url' => $this->fallback_url];
+        foreach (['routing_rules', 'ab_variants'] as $list) {
+            foreach ((array) $this->{$list} as $i => $row) {
+                $out["{$list}.{$i}.url"] = is_array($row) ? ($row['url'] ?? null) : null;
+            }
+        }
+        foreach (['ios', 'android', 'ios_store', 'android_store'] as $key) {
+            foreach (DeepLinks::webAddresses((string) ($this->app_links[$key] ?? '')) as $i => $url) {
+                $out["app_links.{$key}".($i ? ".{$i}" : '')] = $url;
+            }
+        }
+        foreach ((array) $this->wa_numbers as $i => $row) {
+            if ($this->wa_mode !== null && is_array($row) && filled($row['number'] ?? null)) {
+                $out["wa_numbers.{$i}"] = WhatsAppRotator::url((string) $row['number'], (string) ($row['message'] ?? ''));
+            }
+        }
+
+        return array_filter($out, fn ($url) => is_string($url) && $url !== '');
+    }
+
+    /** The words of the link that the safety check reads next to its destination. */
+    public function safetyText(): string
+    {
+        return implode(' ', array_filter([$this->slug, $this->custom_title, $this->custom_description]));
+    }
+
     /** The public form of the link: PUBLIC_URL/l/{slug} (see config/shortener.php). */
     public function getShortUrlAttribute(): string
     {
@@ -191,6 +234,12 @@ class Link extends Model
         return str_replace('www.', '', public_url($this->slug));
     }
 
+    /** The database holds UTC. A time that names its own zone ("+07:00", from the API or a CSV file) is turned into it first. */
+    public function fromDateTime($value)
+    {
+        return empty($value) ? $value : parent::fromDateTime($this->asDateTime($value)->setTimezone(config('app.timezone')));
+    }
+
     protected static function booted(): void
     {
         // RedirectController caches links by slug: drop the cache on every change so
@@ -203,6 +252,20 @@ class Link extends Model
         };
         static::saved($forget);
         static::deleted($forget);
+        // The daily allowance counts what was made, so a link deleted later still counts (QuotaService).
+        static::created(function (Link $link) {
+            if ($link->user_id && $link->created_at?->isToday()) {
+                app(QuotaService::class)->countCreated((int) $link->user_id);
+            }
+        });
+        // However a link goes (its owner, an admin, the API, Imperium, the purge), its QR picture goes with it, and nobody
+        // else gets its name for a while. The places where the owner gives it up keep it for them after this.
+        static::deleted(function (Link $link) {
+            RetiredSlug::hold($link->slug, null);
+            if ($link->qr_code_path) {
+                Storage::disk('public')->delete($link->qr_code_path);
+            }
+        });
         // A new destination starts the destination monitor over: nothing is known about it yet.
         static::updating(function (Link $link) {
             if ($link->isDirty('target_url')) {

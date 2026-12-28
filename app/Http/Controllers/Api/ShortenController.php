@@ -7,11 +7,14 @@ use App\Http\Controllers\HandlesSlugs;
 use App\Models\ActivityLog;
 use App\Models\Folder;
 use App\Models\Link;
+use App\Models\RetiredSlug;
 use App\Services\LinkService;
 use App\Services\QuotaService;
 use App\Support\DeepLinks;
+use App\Support\DestinationCheck;
 use App\Support\EncryptedNoteLink;
 use App\Support\LinkLimits;
+use App\Support\LinkModeration;
 use App\Support\LinkRouting;
 use Hop\Safety\LinkSafety;
 use Illuminate\Http\JsonResponse;
@@ -71,36 +74,53 @@ class ShortenController extends Controller
         ])->header('Cache-Control', 'no-store');
     }
 
-    /** GET /api/links/{slug}: one of the caller's links with its click count. */
+    /** GET /api/links/{slug}: one of the caller's links with every click it ever had (not only the ones still in the log). */
     public function show(Request $request, string $slug): JsonResponse
     {
         $link = $this->ownLink($request, $slug);
 
-        return response()->json(['success' => true, 'data' => $this->payload($link) + ['clicks' => $link->clicks()->count()]]);
+        return response()->json(['success' => true, 'data' => $this->payload($link) + ['clicks' => (int) $link->clicks]]);
     }
 
     /**
      * DELETE /api/links/{slug}: remove one of the caller's links (and its QR code). The hub offers `link:write`
-     * ("Edit and delete short links") and no `link:delete`, so either scope may delete; `link:*` and a token without
-     * scopes cover both. The route checks only the token (hop.token takes one scope), the scope is checked here.
+     * ("Edit and delete short links") and no `link:delete`, so the route accepts either; `link:*` and a token without
+     * scopes cover both.
      */
     public function destroy(Request $request, string $slug): JsonResponse
     {
-        $token = $request->attributes->get('api_token');
-        if (! $token?->can('link:write') && ! $token?->can('link:delete')) {
-            return response()->json(['success' => false, 'error' => 'Forbidden', 'message' => 'This token does not have the link:write scope'], 403);
-        }
         $link = $this->ownLink($request, $slug);
         if ($link->qr_code_path) {
             Storage::disk('public')->delete($link->qr_code_path);
         }
         $link->tags()->detach();
         $link->comments()->delete();
+        $moderated = LinkModeration::stands($link);
         $link->delete();
+        // Held for its owner; the name of a link under moderation stays closed to them too, or it would be a way around the decision.
+        if (! $moderated) {
+            RetiredSlug::hold($link->slug, (int) $link->user_id);
+        }
         $this->links->forgetCache($link);
         ActivityLog::log('deleted', 'Link', $link->id, "Deleted link via API: {$link->slug}");
 
         return response()->json(['success' => true, 'message' => 'Link deleted']);
+    }
+
+    /**
+     * 422: `messages` lists what is wrong per field, `message` is the first of them in one line, for clients that show
+     * a single text (BioHop, ShareX).
+     *
+     * @param  array<string, list<string>>  $messages
+     */
+    private function invalid(array $messages): JsonResponse
+    {
+        return response()->json([
+            'success' => false,
+            'error' => 'Validation Error',
+            'message' => (string) collect($messages)->flatten()->first(),
+            'messages' => $messages,
+        ], 422);
     }
 
     private function ownLink(Request $request, string $slug): Link
@@ -120,6 +140,7 @@ class ShortenController extends Controller
             'url' => $link->short_url,
             'slug' => $link->slug,
             'target_url' => $link->target_url,
+            'title' => $link->custom_title,
             'status' => $link->status,
             'content_warning' => $link->content_warning ?? 'none',
             'warning_reason' => $link->warning_reason,
@@ -145,12 +166,21 @@ class ShortenController extends Controller
         // Validate the request
         $request->merge(LinkRouting::tidy($request->all()));
         $request->merge(DeepLinks::tidy($request->all()));
+        if (is_string($request->input('url'))) {
+            // Add https:// if missing, before the rule below asks for a complete address.
+            $request->merge(['url' => LinkRouting::address($request->input('url'))]);
+        }
+        if (is_string($request->input('fallback_url'))) {
+            $request->merge(['fallback_url' => LinkRouting::written($request->input('fallback_url'))]);
+        }
         $minSlugLength = config('shortener.min_custom_slug_length', 3);
         $validator = Validator::make($request->all(), [
             'url' => 'required|url|max:2048',
             // The alias rule is the link form's (ManageLinkRequest): letters, numbers and hyphens, 3 to 48.
             'alias' => "nullable|string|min:{$minSlugLength}|max:48|regex:/^[a-z0-9-]+$/i",
-            'folder' => 'nullable|string',
+            'folder' => 'nullable|string|max:255',
+            // Stored as custom_title, with the limit of the link form (ManageLinkRequest). BioHop sends the title of its block.
+            'title' => 'nullable|string|max:255',
             'content_warning' => 'nullable|string|in:none,sensitive,adult',
             'warning_reason' => 'nullable|string|max:255',
             'expires_at' => 'nullable|date|after:now',
@@ -165,19 +195,23 @@ class ShortenController extends Controller
             if (! $v->errors()->has('fallback_url') && $problem = LinkLimits::fallbackProblem($request->input('fallback_url'))) {
                 $v->errors()->add('fallback_url', $problem);
             }
+            foreach (['starts_at', 'expires_at'] as $field) {
+                if (! $v->errors()->has($field) && $problem = LinkLimits::dateProblem($request->input($field))) {
+                    $v->errors()->add($field, $problem);
+                }
+            }
             if ($problem = LinkLimits::orderProblem($request->input('starts_at'), $request->input('expires_at'))) {
                 $v->errors()->add('expires_at', $problem);
             }
             LinkRouting::check($v, $request->all());
             DeepLinks::check($v, $request->all());
-            app(EncryptedNoteLink::class)->refuseIn($v, $request->all(), ['warning_reason', 'folder']);
+            app(EncryptedNoteLink::class)->refuseIn($v, $request->all(), ['warning_reason', 'folder', 'title']);
+            if (! $v->errors()->any()) {
+                DestinationCheck::refuse($v, $request->except('wa_mode', 'wa_numbers', 'target_url'));
+            }
         });
         if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'error' => 'Validation Error',
-                'messages' => $validator->errors(),
-            ], 422);
+            return $this->invalid($validator->errors()->toArray());
         }
         $user = $request->user();
         if (! $user->hasVerifiedEmail()) {
@@ -188,24 +222,15 @@ class ShortenController extends Controller
             ], 403);
         }
         $targetUrl = $request->input('url');
-        // Add https:// if missing
-        if (! preg_match('/^https?:\/\//i', $targetUrl)) {
-            $targetUrl = LinkRouting::address($targetUrl);
-        }
         // A destination on this site's own /l/ path would send visitors in a circle.
         if (LinkLimits::pointsAtShortLinks($targetUrl)) {
-            return response()->json([
-                'success' => false,
-                'error' => 'Validation Error',
-                'messages' => ['url' => [__('This is already a short link. Paste the final page address instead.')]],
-            ], 422);
+            return $this->invalid(['url' => [__('This is already a short link. Paste the final page address instead.')]]);
         }
-        if ($reason = app(LinkSafety::class)->rejectionReason($targetUrl, $this->textInput($request, 'alias'))) {
-            return response()->json([
-                'success' => false,
-                'error' => 'Validation Error',
-                'messages' => ['url' => [$reason]],
-            ], 422);
+        if ($problem = LinkLimits::hostProblem($targetUrl)) {
+            return $this->invalid(['url' => [__($problem)]]);
+        }
+        if ($reason = app(LinkSafety::class)->rejectionReason($targetUrl, trim($this->textInput($request, 'alias').' '.$this->textInput($request, 'title')))) {
+            return $this->invalid(['url' => [$reason]]);
         }
         // Check user quota
         if (! app(QuotaService::class)->checkUserLimits($user->id)) {
@@ -219,16 +244,12 @@ class ShortenController extends Controller
             // Prepare folder
             $folderId = null;
             if ($request->filled('folder')) {
-                $folder = Folder::where('user_id', $user->id)
-                    ->where('name', $request->input('folder'))
-                    ->first();
+                // Created if there is none with this name, while the account has room for one
+                $quotas = app(QuotaService::class);
+                $name = $request->input('folder');
+                $folder = Folder::named($user->id, $name) ?? $quotas->addWithinCap($user->id, 'folders', fn () => Folder::namedOrNew($user->id, $name));
                 if (! $folder) {
-                    // Create folder if not exists
-                    $folder = Folder::create([
-                        'user_id' => $user->id,
-                        'name' => $request->input('folder'),
-                        'is_default' => false,
-                    ]);
+                    throw ValidationException::withMessages(['folder' => $quotas->collectionMessage('folders')]);
                 }
                 $folderId = $folder->id;
             } else {
@@ -241,7 +262,7 @@ class ShortenController extends Controller
                 }
             }
             // Prepare slug (alias)
-            $slug = $this->prepareSlug($request->input('alias'));
+            $slug = $this->prepareSlug($request->input('alias'), null, $user->id);
             // Create the link
             $link = app(QuotaService::class)->createWithinLimits($user->id, fn () => $user->links()->create([
                 'target_url' => $targetUrl,
@@ -250,6 +271,7 @@ class ShortenController extends Controller
                 'content_warning' => $request->input('content_warning', 'none') ?: 'none',
                 'warning_reason' => $request->input('warning_reason'),
                 'folder_id' => $folderId,
+                'custom_title' => $request->input('title'),
                 'redirect_type' => $request->input('redirect_type', '302') ?: '302',
                 'expires_at' => $request->input('expires_at'),
                 'max_clicks' => $request->filled('max_clicks') ? (int) $request->input('max_clicks') : null,
@@ -286,11 +308,14 @@ class ShortenController extends Controller
                 'message' => 'Link created successfully',
             ], 201);
         } catch (ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'error' => 'Validation Error',
-                'messages' => $e->errors(),
-            ], 422);
+            // the shared name check calls the field "slug"; a caller of the API sent "alias"
+            $messages = $e->errors();
+            if (isset($messages['slug'])) {
+                $messages = ['alias' => $messages['slug']] + $messages;
+                unset($messages['slug']);
+            }
+
+            return $this->invalid($messages);
         } catch (\Exception $e) {
             \Log::error('API link creation failed', [
                 'error' => $e->getMessage(),

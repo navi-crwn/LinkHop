@@ -32,6 +32,7 @@ curl -fsSL https://raw.githubusercontent.com/navi-crwn/LinkHop/main/install.sh |
 
 - **Порядок установки**: сначала [хаб](https://github.com/navi-crwn/HEL.ink), затем LinkHop. `./install.sh --hub new` устанавливает оба.
 - **Минимальные настройки**: `APP_URL`, `PUBLIC_URL`, `HOP_APP=linkhop`, `HOP_HUB_URL`, `HOP_SSO_SECRET` (как у хаба), `DB_*` (база данных хаба), `HOP_TRUSTED_HOSTS` (ваши имена хостов); с Imperium: `HOP_CONTROL_URL`.
+- **Должны работать постоянно**: `php artisan queue:work` (считает клики, отправляет письма) и `php artisan schedule:work` (удаляет подробности кликов через 30 дней и старые гостевые ссылки, повторяет проверки безопасности, делает ночную резервную копию). Вместо второй команды подойдёт cron: `* * * * * cd /path/to/LinkHop && php artisan schedule:run`.
 - **Отдельно или в семействе**: LinkHop не работает без хаба. В семействе оно использует общую с хабом базу данных и `HOP_SSO_SECRET`.
 - **Без Imperium**: `/admin` показывает уведомление. Учётными записями управляйте на страницах администрирования хаба, а также используйте подписанный API `/api/hop/*` и команды artisan.
 - **Другие приложения семейства**: BioHop (ссылка в профиле), PixelHop (изображения), NoteHop (зашифрованные заметки), FileHop (конвертация файлов в браузере) и PayHop (QR для оплаты и раздел счёта) работают с тем же аккаунтом; см. английский [README](README.md).

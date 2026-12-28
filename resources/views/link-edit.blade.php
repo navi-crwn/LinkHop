@@ -4,14 +4,15 @@
         // The state a visitor meets, next to the address: an exhausted or expired link is not simply "active".
         $state = $link->isExpired() ? __('Expired') : ($link->status !== 'active' ? __('Inactive') : ($link->isLimitReached() ? __('Limit reached') : ($link->isNotStarted() ? __('Not started yet') : __('Active'))));
     @endphp
-    <x-page-header title="Edit link" subtitle="{{ $link->short_url }} · {{ $state }}">
+    <x-page-header :title="__('Edit link')" subtitle="{{ $link->short_url }} · {{ $state }}">
         <x-slot name="actions">
-            <a href="{{ route('links.show', $link) }}" class="btn-ghost btn-sm">Analytics</a>
-            <a href="{{ route('links.index') }}" class="btn-soft btn-sm">My links</a>
+            <a href="{{ route('links.show', $link) }}" class="btn-ghost btn-sm">{{ __('Analytics') }}</a>
+            <a href="{{ route('links.index') }}" class="btn-soft btn-sm">{{ __('My links') }}</a>
         </x-slot>
     </x-page-header>
 
     <x-link-owner-banner :link="$link" />
+    <x-link-moderation-notice :link="$link" />
     <x-flash />
 
     @php
@@ -56,12 +57,12 @@
         <div id="tab-basics" data-tab-panel="basics" :role="'tabpanel'" aria-labelledby="tab-btn-basics" x-show="tab === 'basics'" class="divide-glass">
         <div class="grid gap-4 p-5 md:grid-cols-3">
             <div>
-                <h2 class="section-title">Destination</h2>
-                <p class="mt-1 text-xs text-muted">Where the short link sends visitors.</p>
+                <h2 class="section-title">{{ __('Destination') }}</h2>
+                <p class="mt-1 text-xs text-muted">{{ __('Where the short link sends visitors.') }}</p>
             </div>
             <div class="space-y-3 md:col-span-2">
                 <div x-data="urlPreview('{{ route('links.fetch-og') }}', @js($link->target_url))">
-                    <label class="label" for="target_url">Destination URL</label>
+                    <label class="label" for="target_url">{{ __('Destination URL') }}</label>
                     <input id="target_url" type="url" name="target_url" value="{{ old('target_url', $link->target_url) }}" required class="input"
                            @input="schedule($event.target.value)" @paste="$nextTick(() => schedule($el.value, true))">
                     <div x-show="loading || info" x-cloak class="mt-2 rounded-xl border border-slate-500/15 px-3 py-2" aria-live="polite">
@@ -74,22 +75,23 @@
                 <x-utm-builder target="target_url" />
                 <div class="grid gap-3 sm:grid-cols-3">
                     <div class="sm:col-span-2" x-data="slugField('{{ route('links.slug-check') }}', {{ $link->id }}, @js($link->slug))">
-                        <label class="label" for="slug">Slug</label>
+                        <label class="label" for="slug">{{ __('Slug') }}</label>
                         <div class="flex items-center gap-2">
                             <span class="shrink-0 text-sm text-muted">{{ public_host() }}/l/</span>
                             <input id="slug" type="text" name="slug" value="{{ old('slug', $link->slug) }}" pattern="[A-Za-z0-9\-]{3,48}" title="{{ __('Slug can only contain letters, numbers, and hyphens.') }}" class="input" autocomplete="off" aria-describedby="slug-check"
                                    @input.debounce.350ms="check.run($event.target.value)">
                         </div>
                         <p id="slug-check" x-show="check.state === 'ok' || check.state === 'bad'" x-cloak x-text="check.message" role="status" aria-live="polite"
-                           class="mt-1 text-xs" :class="check.state === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-300'"></p>
+                           class="mt-1 text-xs" :class="check.state === 'ok' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-300'"></p>
                         <p id="slug-qr-note" x-data="{ changed: false }" @input.window="if ($event.target.id === 'slug') changed = $event.target.value !== @js($link->slug)" role="status" class="mt-1 text-xs" :class="changed ? 'font-medium text-amber-700 dark:text-amber-300' : 'text-muted'">{{ __('Changing the slug changes the QR code. The old printed code will stop working.') }}</p>
                     </div>
                     <div>
-                        <label class="label" for="status">Status</label>
+                        <label class="label" for="status">{{ __('Link status') }}</label>
                         <select id="status" name="status" class="input">
-                            <option value="active" @selected(old('status', $link->status) === 'active')>Active</option>
-                            <option value="inactive" @selected(old('status', $link->status) === 'inactive')>Inactive</option>
+                            <option value="active" @selected(old('status', $link->status) === 'active') @disabled($link->status !== 'active' && (int) $link->user_id === (int) auth()->id() && \App\Models\AbuseFlag::locks('link', $link->id))>{{ __('Active') }}</option>
+                            <option value="inactive" @selected(old('status', $link->status) === 'inactive')>{{ __('Inactive') }}</option>
                         </select>
+                        <x-input-error :messages="$errors->get('status')" class="mt-1" />
                     </div>
                 </div>
                 <div x-data="{ redirect: @js($redirect) }">
@@ -109,12 +111,12 @@
 
         <div class="grid gap-4 p-5 md:grid-cols-3">
             <div>
-                <h2 class="section-title">Organize</h2>
-                <p class="mt-1 text-xs text-muted">Folder and tags only you can see.</p>
+                <h2 class="section-title">{{ __('Organize') }}</h2>
+                <p class="mt-1 text-xs text-muted">{{ __('Folder and tags only you can see.') }}</p>
             </div>
             <div class="space-y-3 md:col-span-2">
                 <div>
-                    <label class="label" for="folder_id">Folder</label>
+                    <label class="label" for="folder_id">{{ __('Folder') }}</label>
                     {{-- Optional: a link may sit in no folder. Without the empty choice the form could not be saved
                          when there were no folders, and saving silently moved an unfiled link into the first one. --}}
                     <select id="folder_id" name="folder_id" class="input">
@@ -126,13 +128,13 @@
                 </div>
                 <div x-data="{ search: '' }">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="label">Tags</span>
+                        <span class="label">{{ __('Tags') }}</span>
                         @if (count($tags) > 12)
-                            <input type="search" x-model="search" placeholder="Filter tags" aria-label="Filter tags" class="input input-dense w-40!">
+                            <input type="search" x-model="search" placeholder="{{ __('Filter tags') }}" aria-label="{{ __('Filter tags') }}" class="input input-dense w-40!">
                         @endif
                     </div>
                     @if (count($tags) === 0)
-                        <p class="text-xs text-muted">No tags yet. <a href="{{ route('tags.index') }}" class="underline">Create one</a>.</p>
+                        <p class="text-xs text-muted">{{ __('No tags yet.') }} <a href="{{ route('tags.index') }}" class="underline">{{ __('Create a tag') }}</a></p>
                     @else
                         <div class="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto" role="group" aria-label="{{ __('Tags') }}">
                             @foreach ($tags as $tag)
@@ -152,17 +154,17 @@
         <div id="tab-protect" data-tab-panel="protect" :role="'tabpanel'" aria-labelledby="tab-btn-protect" x-show="tab === 'protect'" class="divide-glass">
         <div class="grid gap-4 p-5 md:grid-cols-3">
             <div>
-                <h2 class="section-title">Protection</h2>
-                <p class="mt-1 text-xs text-muted">{{ $link->requiresPassword() ? 'A password is set.' : 'No password set.' }} {{ $link->expires_at ? 'Expires '.$link->expires_at->diffForHumans().'.' : '' }}</p>
+                <h2 class="section-title">{{ __('Protection') }}</h2>
+                <p class="mt-1 text-xs text-muted">{{ $link->requiresPassword() ? __('A password is set.') : __('No password set.') }} {{ $link->expires_at ? ($link->isExpired() ? __('Expired :when.', ['when' => $link->expires_at->diffForHumans()]) : __('Expires :when.', ['when' => $link->expires_at->diffForHumans()])) : '' }}</p>
             </div>
             <div class="grid gap-3 sm:grid-cols-2 md:col-span-2">
                 <div>
-                    <label for="flinked-1" class="label">New password</label>
-                    <input id="flinked-1" type="password" name="password" class="input" placeholder="Leave blank to keep" autocomplete="new-password">
+                    <label for="flinked-1" class="label">{{ __('New password') }}</label>
+                    <input id="flinked-1" type="password" name="password" class="input" placeholder="{{ __('Leave blank to keep') }}" autocomplete="new-password">
                     @if ($link->requiresPassword())
                         <label class="mt-2 flex items-center gap-2 text-xs text-muted">
                             <input type="checkbox" name="remove_password" value="1" class="border-slate-400/50 text-indigo-600 focus:ring-indigo-500">
-                            Remove the current password
+                            {{ __('Remove the current password') }}
                         </label>
                     @endif
                 </div>
@@ -190,7 +192,7 @@
                     <label for="max_clicks" class="label">{{ __('Stop after this many clicks') }}</label>
                     <input id="max_clicks" type="number" min="1" max="10000000" inputmode="numeric" name="max_clicks" value="{{ old('max_clicks', $link->max_clicks) }}" placeholder="{{ __('Leave empty for no limit') }}" class="input sm:w-60!">
                     <x-input-error :messages="$errors->get('max_clicks')" class="mt-1" />
-                    <p class="mt-1 text-xs text-muted">{{ __('Visits by crawlers and link-preview bots are not counted.') }} {{ __(':count clicks so far.', ['count' => number_format($link->clicks)]) }}</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('Visits by crawlers and link-preview bots are not counted.') }} {{ counted(':count click so far.|:count clicks so far.', $link->clicks) }}</p>
                 </div>
                 <div>
                     <label for="fallback_url" class="label">{{ __('When the link has ended, send visitors to') }}</label>
@@ -217,20 +219,20 @@
         <div id="tab-social" data-tab-panel="social" :role="'tabpanel'" aria-labelledby="tab-btn-social" x-show="tab === 'social'" class="divide-glass">
         <div class="grid gap-4 p-5 md:grid-cols-3">
             <div>
-                <h2 class="section-title">Social preview</h2>
-                <p class="mt-1 text-xs text-muted">Overrides the title, description and image shown when the link is shared.</p>
+                <h2 class="section-title">{{ __('Social preview') }}</h2>
+                <p class="mt-1 text-xs text-muted">{{ __('Overrides the title, description and image shown when the link is shared.') }}</p>
             </div>
             <div class="space-y-3 md:col-span-2">
                 <div>
-                    <label for="flinked-3" class="label">Title</label>
+                    <label for="flinked-3" class="label">{{ __('Title') }}</label>
                     <input id="flinked-3" type="text" name="custom_title" value="{{ old('custom_title', $link->custom_title) }}" class="input">
                 </div>
                 <div>
-                    <label for="flinked-5" class="label">Description</label>
+                    <label for="flinked-5" class="label">{{ __('Description') }}</label>
                     <textarea id="flinked-5" name="custom_description" rows="2" class="input">{{ old('custom_description', $link->custom_description) }}</textarea>
                 </div>
                 <div>
-                    <label for="flinked-6" class="label">Image URL</label>
+                    <label for="flinked-6" class="label">{{ __('Image URL') }}</label>
                     <input id="flinked-6" type="url" name="custom_image_url" value="{{ old('custom_image_url', $link->custom_image_url) }}" class="input" placeholder="https://">
                 </div>
                 <x-content-warning-fields :link="$link" />
@@ -242,12 +244,12 @@
         <div id="tab-note" data-tab-panel="note" :role="'tabpanel'" aria-labelledby="tab-btn-note" x-show="tab === 'note'" class="divide-glass">
         <div class="grid gap-4 p-5 md:grid-cols-3">
             <div>
-                <h2 class="section-title">Note</h2>
-                <p class="mt-1 text-xs text-muted">Adds an internal note to the link's history.</p>
+                <h2 class="section-title">{{ __('Note') }}</h2>
+                <p class="mt-1 text-xs text-muted">{{ __('Adds an internal note to the link\'s history.') }}</p>
             </div>
             <div class="md:col-span-2">
-                <label for="flinked-4" class="sr-only">New note</label>
-                <textarea id="flinked-4" name="comment" rows="2" class="input" placeholder="Internal note"></textarea>
+                <label for="flinked-4" class="sr-only">{{ __('New note') }}</label>
+                <textarea id="flinked-4" name="comment" rows="2" class="input" placeholder="{{ __('Internal note') }}"></textarea>
             </div>
         </div>
 
@@ -255,9 +257,9 @@
         </div>
 
         <div class="flex items-center justify-end gap-2 p-4">
-            <a href="{{ route('links.index') }}" class="btn-ghost btn-sm">Cancel</a>
+            <a href="{{ route('links.index') }}" class="btn-ghost btn-sm">{{ __('Cancel') }}</a>
             <button type="submit" class="btn-primary btn-sm" :disabled="submitting">
-                <span x-text="submitting ? 'Saving…' : 'Save changes'">Save changes</span>
+                <span x-text="submitting ? @js(__('Saving…')) : @js(__('Save changes'))">{{ __('Save changes') }}</span>
             </button>
         </div>
     </form>

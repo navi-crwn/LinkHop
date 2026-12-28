@@ -1,6 +1,6 @@
 <p align="center">🌐 <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.de.md">Deutsch</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a> · <b>Français</b> · <a href="README.ru.md">Русский</a></p>
 
-# LinkHop — LinkHop · Liens courts, codes QR et statistiques de clics
+# LinkHop · Liens courts, codes QR et statistiques de clics
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
@@ -31,20 +31,22 @@ Depuis un clone : `./install.sh` · mise à jour : `./update.sh` · suppression 
 
 ## Le réducteur de liens HOP
 
-Réducteur de liens rapide et respectueux de la vie privée avec slugs personnalisés, codes QR, analyses détaillées et sécurité proactive.
+Réducteur de liens avec slugs personnalisés, QR codes, statistiques de clics et vérification des liens. L’adresse IP des visiteurs n’est pas enregistrée avec le clic. Membre de la famille HOP.
 
 <a id="features"></a>
 
 ## Fonctionnalités
 
-- **Raccourcissement ultra-rapide**: Slugs sur mesure ou identifiants générés servis instantanément sur hel.ink/l/{slug} avec une latence minimale.
-- **Codes QR dynamiques**: Générez des codes QR en haute résolution SVG/PNG adaptés à l'impression comme au partage web.
-- **Statistiques détaillées des clics**: Suivez en temps réel les pays d'origine (GeoIP), appareils, navigateurs, systèmes et référents.
-- **Sécurité proactive intégrée**: Analyse continue via hop/safety et listes de blocage partagées pour protéger votre audience.
-- **Contrôles d'accès précis**: Définissez une date d'expiration, un nombre maximum de clics et un mot de passe pour vos liens sensibles.
-- **Dossiers et étiquettes**: Classez vos liens dans des dossiers et associez des tags à vos campagnes pour des rapports clairs.
-- **Authentification unique HOP ID**: Connectez-vous avec votre HOP ID central sans multiplier les comptes.
-- **API REST pour développeurs**: API complète avec jetons d'accès pour créer et suivre vos liens par programmation.
+- **Liens courts**: Un slug choisi ou aléatoire, sur hel.ink/l/{slug}. Aucun compte requis : un lien d’invité reste jusqu’à 30 jours.
+- **QR codes**: Un QR code pour chaque lien, en PNG, SVG ou JPG. Vous pouvez changer la destination plus tard, le code imprimé fonctionne toujours.
+- **Statistiques de clics**: Voyez d'où viennent les clics : pays (GeoIP), appareil, navigateur, système et site référent. Choisissez 24 heures, 7 ou 30 jours, ou vos propres dates parmi les 30 derniers jours.
+- **Vérification automatique des destinations**: Les destinations sont vérifiées par hop/safety et une liste partagée de domaines bloqués, et un lien qui pointe vers un autre lien court est refusé.
+- **Réglages de chaque lien**: Dates de début et d’expiration, limite de clics, mot de passe et adresse de secours. Des règles envoient les visiteurs ailleurs selon le pays, la langue, l’appareil ou le navigateur, ou les répartissent entre plusieurs pages.
+- **Dossiers et étiquettes**: Rangez vos liens dans des dossiers et ajoutez des tags. Sélectionnez plusieurs liens pour les déplacer dans un dossier, leur ajouter un tag, ou les activer et les désactiver en une fois.
+- **Authentification unique HOP ID**: Connectez-vous une fois avec votre HOP ID. Le même compte sert dans toutes les applications HOP.
+- **API REST pour développeurs**: Créez, listez, lisez et supprimez des liens avec des jetons à portée limitée. Des webhooks signés préviennent votre serveur quand un lien change.
+
+D’autres fonctions (règles, lien vers les boutiques d’applications, numéros WhatsApp, import CSV, webhooks) sont décrites dans le [README](README.md#features) en anglais.
 
 <a id="run"></a>
 
@@ -67,13 +69,13 @@ php artisan serve
 ## Foire aux questions
 
 **Où sont passées les pages link-in-bio ?**
-Les pages de profil bio ont été séparées pour former BioHop (bio.hel.ink), une application dédiée et enrichie. Les anciens liens redirigent automatiquement.
+Les pages bio se créent dans BioHop (bio.hel.ink), une application à part avec le même compte. Leurs liens, hel.ink/b/ et un nom, ne changent pas.
 
 **Puis-je personnaliser l'adresse de mon lien ?**
-Oui, les utilisateurs connectés peuvent choisir le slug personnalisé de leur choix lorsqu'il est disponible.
+Oui, avec ou sans compte, tant que le slug est libre et autorisé. Si vous supprimez un lien, son nom vous est réservé pendant 90 jours.
 
 **Comment les statistiques protègent-elles la vie privée ?**
-Les données sont agrégées sans stocker d'informations personnelles brutes ni profiler les internautes, et les journaux sont purgés régulièrement.
+Un clic est enregistré sans l’adresse IP, et ses détails sont supprimés après 30 jours. L’adresse n’est pas envoyée à des services de recherche externes, sauf si le propriétaire du serveur en active un. Sans eux, moins de visites sont reconnues comme VPN ou proxy.
 
 **LinkHop est-il open source ?**
 Oui, LinkHop est distribué sous la licence permissive MIT.
@@ -97,6 +99,7 @@ Tout ce dont LinkHop a besoin se trouve dans des dépôts publics : aucun dépô
 
 - **Ordre d'installation** : d'abord le [hub](https://github.com/navi-crwn/HEL.ink), puis LinkHop. `./install.sh --hub new` installe les deux.
 - **Réglages minimaux** : `APP_URL`, `PUBLIC_URL`, `HOP_APP=linkhop`, `HOP_HUB_URL`, `HOP_SSO_SECRET` (celui du hub), `DB_*` (la base de données du hub), `HOP_TRUSTED_HOSTS` (vos noms d'hôte); avec Imperium: `HOP_CONTROL_URL`.
+- **À laisser tourner** : `php artisan queue:work` (compte les clics, envoie les e-mails) et `php artisan schedule:work` (supprime les détails des clics après 30 jours et les anciens liens d'invités, refait les contrôles de sécurité, fait la sauvegarde de la nuit). À la place du second, une ligne cron suffit : `* * * * * cd /path/to/LinkHop && php artisan schedule:run`.
 - **Seul ou en famille** : LinkHop ne fonctionne pas sans hub. Dans la famille, il partage la base de données et le `HOP_SSO_SECRET` du hub.
 - **Sans Imperium** : `/admin` affiche un avis. Gérez les comptes dans les pages d'administration du hub et utilisez l'API signée `/api/hop/*` et les commandes artisan.
 <!-- self-hosting:end -->
@@ -119,7 +122,7 @@ LinkHop fait partie de la famille d'applications web ouvertes HOP.
 
 ## Aide et support
 
-Vous avez trouvé un bogue ou avez besoin d'aide ? Ouvrez un ticket sur <a href="https://github.com/navi-crwn/LinkHop/issues">GitHub Issues</a>ou soumettez une pull request.
+Vous avez trouvé un bogue ou avez besoin d'aide ? Ouvrez un ticket sur <a href="https://github.com/navi-crwn/LinkHop/issues">GitHub Issues</a>  ou soumettez une pull request.
 
 ---
 

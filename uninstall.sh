@@ -78,7 +78,7 @@ confirm() {
 }
 # proceed "Question": like confirm (default no), but --yes means yes. For steps the person asked for by name.
 proceed() { [ "$YES" = 1 ] && return 0; confirm "$1" n; }
-rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 'a-f0-9' </dev/urandom | head -c $(( $1 * 2 )); fi; }
+rand_hex() { if have openssl; then openssl rand -hex "$1"; else od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n'; fi; }
 
 # set_env FILE KEY VALUE: replace "KEY=" or "#KEY=", or append. The new content is built in a
 # temporary file next to FILE (same owner, group and mode) and moved over it, so FILE is never
@@ -86,29 +86,39 @@ rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 
 _ENV_TMP=''
 cleanup_env_tmp() { [ -n "$_ENV_TMP" ] && rm -f "$_ENV_TMP"; _ENV_TMP=''; return 0; }
 set_env() {
-  local f="$1" k="$2" v="$3"
-  case "$v" in *[[:space:]\#\"\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
+  local f="$1" k="$2" v="$3" pat
+  case "$v" in *[[:space:]\#\"\'\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
   _ENV_TMP="$(umask 077; mktemp "$f.XXXXXX")" || return 1
   # cp -p carries over mode and group (and the owner when allowed); its content is replaced next
   if [ -f "$f" ]; then cp -p "$f" "$_ENV_TMP" 2>/dev/null || chmod 600 "$_ENV_TMP"; fi
-  if grep -qE "^#?[[:space:]]*${k}=" "$f" 2>/dev/null; then
-    awk -v k="$k" -v v="$v" 'BEGIN{d=0} { if (!d && $0 ~ "^#?[ \t]*" k "=") { print k "=" v; d=1 } else print }' "$f" >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
+  # A line in use comes before one behind a #: that one can be a sentence about the setting.
+  pat="^#?[ $(printf '\t')]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
+  if grep -qE "$pat" "$f" 2>/dev/null; then
+    # through the environment: awk -v would read the backslashes in the value as escapes
+    K="$k" V="$v" P="$pat" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]; p=ENVIRON["P"]} { if (!d && $0 ~ p) { print k "=" v; d=1 } else print }' "$f" >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
   else
     { cat "$f" 2>/dev/null || true; printf '%s=%s\n' "$k" "$v"; } >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
   fi
   mv -f "$_ENV_TMP" "$f" || { cleanup_env_tmp; return 1; }
   _ENV_TMP=''
 }
-get_env() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1 | sed 's/^"//; s/"$//'; }
+# The reverse of set_env. No file yet: nothing, not an error (set -e would end the script without a word).
+get_env() {
+  [ -f "$1" ] || return 0
+  sed -n "s/^$2=//p" "$1" 2>/dev/null | sed -n 1p | sed -e '/^"/!b' -e 's/^"//; s/"$//; s/\\\(["$\\]\)/\1/g'
+}
+# A path in a line that is printed for copying: quoted, so that a space in it does not cut it in two.
+q() { printf '%q' "$1"; }
 
 port_free() {
+  # Knock first: lsof does not see a port that a program of another user (Docker) has.
+  if (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; then return 1; fi
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
-  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep -q LISTEN
-  else ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; fi
+  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep LISTEN >/dev/null; fi
 }
 free_port() { local p="$1"; while ! port_free "$p"; do p=$((p + 1)); done; echo "$p"; }
 disk_free_mb() { df -Pm "${1:-.}" 2>/dev/null | awk 'NR==2{print $4}'; }
-version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -1)" = "$2" ]; }  # version_ge HAVE NEED
+version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | sed -n 1p)" = "$2" ]; }  # version_ge HAVE NEED
 open_url() { if have open; then open "$1" >/dev/null 2>&1 || true; elif have xdg-open; then xdg-open "$1" >/dev/null 2>&1 || true; else say "   $1"; fi; }
 
 # After a good install: one question, never silent, never repeated, nothing sent anywhere.
@@ -126,7 +136,7 @@ star_prompt() {
 }
 
 # Run a step, show it, stop with a clear message when it fails.
-step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run) $*"; return 0; fi; "$@" || die "Step failed: $msg"; }
+step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run)$(printf ' %q' "$@")"; return 0; fi; "$@" || die "Step failed: $msg"; }
 
 common_usage() {
 cat <<USAGE
@@ -157,7 +167,7 @@ hop_leave_hub() {
     done
   fi
   if [ -n "$hd" ] && [ -f "$hd/artisan" ]; then
-    if [ "$DRY" = 1 ]; then say "   (dry run) cd $hd && $php artisan hop:app-remove $HOP_SLUG"
+    if [ "$DRY" = 1 ]; then say "   (dry run) cd $(q "$hd") && $(q "$php") artisan hop:app-remove $HOP_SLUG"
     elif (cd "$hd" && "$php" artisan hop:app-remove "$HOP_SLUG" >/dev/null 2>&1); then ok "Taken off the hub in $hd: its launcher and start-all.sh no longer list $APP"
     else warn "Could not take $APP off the hub in $hd. There, run:  php artisan hop:app-remove $HOP_SLUG"; fi
   elif grep -qE "^$HUB_KEY=.+" .env 2>/dev/null; then
@@ -169,11 +179,11 @@ main() {
 # Uninstall LinkHop (Laravel). By default only the generated parts go (installed
 # packages, built files, start script). Your data goes only if you say so.
 # ---------------------------------------------------------------------------
-PURGE=0; IS_HUB=0
+PURGE=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -y|--yes) YES=1 ;; --dry-run) DRY=1 ;; --purge) PURGE=1 ;;
-    -h|--help) say "Usage: ./uninstall.sh [--purge] [--yes] [--dry-run]"; say "  --purge  also delete .env, the SQLite file, uploads and logs (asks you to type the site name)"; exit 0 ;;
+    -h|--help) say "Usage: ./uninstall.sh [--purge] [--yes] [--dry-run]"; say "  --purge  also delete .env and its copies, uploads, logs and backups (asks you to type the site name). The database is the hub's and stays."; exit 0 ;;
     *) bad "Unknown option: $1"; exit 2 ;;
   esac; shift
 done
@@ -182,17 +192,18 @@ cd "$SELF_DIR"
 [ -f artisan ] || die "Run this from the LinkHop folder (artisan not found here)."
 hdr "Uninstalling LinkHop from $SELF_DIR"
 
-DBC="$(get_env .env DB_CONNECTION 2>/dev/null || true)"; DBF="$(get_env .env DB_DATABASE 2>/dev/null || true)"
+DBF="$(get_env .env DB_DATABASE 2>/dev/null || true)"
 say "  Will remove:     vendor/  node_modules/  public/build  public/storage (link)  start.sh  cached files"
 if [ "$PURGE" = 1 ]; then
-  say "  ${R}Will also delete your data:${Z}  .env  storage/ (uploads, logs)  backups/"
-  [ "$DBC" = sqlite ] && say "                   the SQLite database $DBF"
-  [ "$DBC" = mysql ] && say "                   (the MySQL database is not touched: drop it yourself if you want it gone)"
+  case "$DBF" in "$SELF_DIR"/storage/*|"$SELF_DIR"/backups/*|storage/*|./storage/*|backups/*|./backups/*)
+    die "The database ($DBF) is in a folder that --purge empties, and it is the hub's too. Move it first, or run this without --purge. Nothing was changed." ;; esac
+  say "  ${R}Will also delete your data:${Z}  .env and its copies"
+  say "                   storage/app/public, storage/app/private (uploads, nightly backups)  storage/logs  storage/framework (sessions, cache)"
+  say "                   the copies update.sh made in backups/"
+  say "  Will keep:       the database${DBF:+ ($DBF)}. It is the hub's too; the tables of LinkHop stay in it, unused."
 else
   say "  Will keep:       .env  database  uploads  logs  (run with --purge to remove them too)"
 fi
-if [ "$IS_HUB" = 1 ]; then warn "This is the hub. The other HOP apps sign in through it: they stop working without it."; fi
-if [ "$PURGE" = 1 ] && [ "$DBC" = sqlite ] && [ "$IS_HUB" = 0 ]; then warn "The SQLite file is shared with the hub; this app will NOT delete it. Only its own tables stay unused."; fi
 proceed "Continue?" || { say "Nothing was changed."; exit 0; }
 if [ "$PURGE" = 1 ] && [ "$YES" = 0 ]; then
   NAME="$(get_env .env APP_NAME 2>/dev/null || echo 'LinkHop')"
@@ -205,12 +216,24 @@ rm_() { for p in "$@"; do if [ -e "$p" ] || [ -L "$p" ]; then if [ "$DRY" = 1 ];
 [ "$DRY" = 1 ] || "$PHP_BIN" artisan queue:restart >/dev/null 2>&1 || true
 rm_ vendor node_modules public/build public/hot public/storage start.sh bootstrap/cache/*.php
 if [ "$PURGE" = 1 ]; then
-  [ "$DBC" = sqlite ] && [ "$IS_HUB" = 1 ] && [ -n "$DBF" ] && rm_ "$DBF"
-  rm_ .env storage/app storage/logs storage/framework/sessions storage/framework/cache backups
+  rm_ .env .env.backup-* backups/database-*.sqlite backups/database-*.sqlite-wal backups/database-*.sql backups/local-changes-*.patch storage/app/changelog.json storage/app/GeoLite2-*.mmdb
+  [ "$DRY" = 1 ] || rmdir backups 2>/dev/null || true
+  # The .gitignore files in these folders belong to the program: without them update.sh sees a changed copy and stops.
+  for d in storage/app/public storage/app/private storage/app/backup-temp storage/logs storage/framework/sessions storage/framework/cache; do
+    [ -d "$d" ] || continue
+    if [ -L "$d" ] || { have mountpoint && mountpoint -q "$d"; }; then warn "Left alone: $SELF_DIR/$d is a link or a disk of its own. Delete what is in it yourself."; continue; fi
+    if [ "$DRY" = 1 ]; then say "   (dry run) empty $d"; continue; fi
+    find "$d" -xdev -mindepth 1 ! -type d ! -name .gitignore -exec rm -f {} +
+    find "$d" -xdev -mindepth 1 -depth -type d -exec rmdir {} + 2>/dev/null || true
+    ok "Emptied $d"
+  done
+  [ "$DRY" = 1 ] || rmdir storage/app/backup-temp 2>/dev/null || true
+  LEFT="$(find storage/app backups -mindepth 1 -maxdepth 1 ! -name .gitignore ! -name public ! -name private 2>/dev/null || true)"
+  [ -z "$LEFT" ] || { say "  Not made by LinkHop, so still there:"; printf '%s\n' "$LEFT" | while IFS= read -r p; do say "    $SELF_DIR/$p"; done; }
 fi
 hdr "Done"
 if [ "$DRY" = 1 ]; then ok "Dry run finished: nothing was removed"; else ok "LinkHop was removed from this folder."; fi
-say "  The folder itself ($SELF_DIR) is still here: delete it yourself when you are sure:  rm -rf $SELF_DIR"
+say "  The folder itself ($SELF_DIR) is still here: delete it yourself when you are sure:  rm -rf $(q "$SELF_DIR")"
 say "  Services you created by hand (systemd, supervisor, nginx, cron lines) are not touched: remove those yourself."
 
 }

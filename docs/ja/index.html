@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LinkHop · 短縮 URL、QR コード & クリック解析</title>
-  <meta name="description" content="カスタムスラッグ、QR コード、詳細なアクセス解析、脅威スキャンを備えた高速でプライバシー重視の短縮 URL サービス。HOP ファミリーの一員。">
+  <meta name="description" content="カスタムスラッグ、QR コード、クリック解析、リンクの確認を備えた短縮 URL サービス。訪問者の IP アドレスはクリックと一緒に保存しません。HOP ファミリーの一員。">
   <link rel="canonical" href="https://navi-crwn.github.io/LinkHop/ja/">
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css">
@@ -23,7 +23,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkHop">
   <meta property="og:title" content="LinkHop · HOP 短縮 URL">
-  <meta property="og:description" content="カスタムスラッグ、QR コード、詳細なアクセス解析、脅威スキャンを備えた高速でプライバシー重視の短縮 URL サービス。HOP ファミリーの一員。">
+  <meta property="og:description" content="カスタムスラッグ、QR コード、クリック解析、リンクの確認を備えた短縮 URL サービス。訪問者の IP アドレスはクリックと一緒に保存しません。HOP ファミリーの一員。">
   <meta property="og:url" content="https://navi-crwn.github.io/LinkHop/ja/">
   <meta property="og:image" content="https://navi-crwn.github.io/LinkHop/og.png">
   <meta property="og:image:width" content="1200">
@@ -80,14 +80,14 @@
     <section id="features" aria-labelledby="features-h">
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">主な機能</h2>
       <ul class="features">
-        <li><strong>超高速な短縮リンク</strong><p>カスタムの分かりやすいスラッグやランダム ID を hel.ink/l/{slug} で即座にリダイレクト。</p></li>
-        <li><strong>ダイナミック QR コード</strong><p>印刷物やデジタル共有に適した高解像度 SVG/PNG QR コードを生成。</p></li>
-        <li><strong>詳細なアクセス解析</strong><p>クリックの国（GeoIP）、デバイス、ブラウザ、OS、リファラーを確認できます。期間は 24 時間、7 日、30 日、90 日、または最長 1 年までの任意の日付から選べます。</p></li>
-        <li><strong>自動脅威検知</strong><p>転送先は hop/safety と共有のブロックドメインリストで確認され、別の短縮リンクを指すリンクは受け付けません。</p></li>
-        <li><strong>きめ細かなリンク制御</strong><p>有効期限、最大クリック数、パスワード保護を設定可能。</p></li>
-        <li><strong>フォルダとタグ管理</strong><p>リンクをフォルダとタグで整理できます。複数のリンクを選んで、フォルダへの移動、タグ付け、オン・オフの切り替えを一度に行えます。</p></li>
-        <li><strong>HOP ID シングルサインオン</strong><p>中央の HOP ID でログイン。複数アカウントの管理は不要です。</p></li>
-        <li><strong>開発者向け REST API</strong><p>プログラムからのリンク作成や監視を可能にするスコープ付き API トークン。</p></li>
+        <li><strong>短縮リンク</strong><p>好きなスラッグまたはランダムなスラッグを hel.ink/l/{slug} で使えます。アカウントは不要です。ゲストリンクは最長 30 日間残ります。</p></li>
+        <li><strong>QR コード</strong><p>すべてのリンクに PNG、SVG、JPG の QR コードが付きます。あとでリンク先を変えても、印刷したコードはそのまま使えます。</p></li>
+        <li><strong>クリック解析</strong><p>クリックの国（GeoIP）、デバイス、ブラウザ、OS、リファラーを確認できます。期間は 24 時間、7 日、30 日、または過去 30 日以内の任意の日付から選べます。</p></li>
+        <li><strong>リンク先の自動チェック</strong><p>転送先は hop/safety と共有のブロックドメインリストで確認され、別の短縮リンクを指すリンクは受け付けません。</p></li>
+        <li><strong>リンクの設定</strong><p>開始日と有効期限、クリック数の上限、パスワード、終了後の転送先を設定できます。ルールを使うと、国、言語、端末、ブラウザによって別のアドレスに送ったり、複数のページに振り分けたりできます。</p></li>
+        <li><strong>フォルダとタグ</strong><p>リンクをフォルダとタグで整理できます。複数のリンクを選んで、フォルダへの移動、タグ付け、オン・オフの切り替えを一度に行えます。</p></li>
+        <li><strong>HOP ID シングルサインオン</strong><p>HOP ID で一度ログインすれば、同じアカウントをすべての HOP アプリで使えます。</p></li>
+        <li><strong>開発者向け REST API</strong><p>スコープ付きトークンでリンクの作成、一覧、取得、削除ができます。リンクが変わると、署名付き Webhook が自分のサーバーに知らせます。</p></li>
       </ul>
     </section>
 
@@ -105,15 +105,15 @@
       <h2 id="faq-h">よくある質問</h2>
       <details>
         <summary>以前のリンクインバイオ機能はどうなりましたか？</summary>
-        <p>バイオページ機能は独立した専用アプリ BioHop (bio.hel.ink) へ移行しました。従来のリンクも自動転送されます。</p>
+        <p>バイオページは、同じアカウントで使える別のアプリ BioHop (bio.hel.ink) で作ります。hel.ink/b/ と名前からなるリンクは変わりません。</p>
       </details>
       <details>
         <summary>好きな文字列で短縮 URL を作れますか？</summary>
-        <p>はい、ログインユーザーは空いている任意のカスタムスラッグを指定できます。</p>
+        <p>はい。空いていて使用できるスラッグなら、アカウントがなくても選べます。リンクを削除すると、その名前は 90 日間あなたのために確保されます。</p>
       </details>
       <details>
         <summary>アクセス解析のプライバシーは守られていますか？</summary>
-        <p>個人を特定する生のログは保持せず集計値のみを記録し、定期的に古いログを安全にパージしています。</p>
+        <p>クリックは IP アドレスなしで保存され、詳細は 30 日後に削除されます。サーバーの運営者が有効にしない限り、アドレスを外部の検索サービスに送ることはありません。その場合、VPN やプロキシと判定されるアクセスは少なくなります。</p>
       </details>
       <details>
         <summary>LinkHop はオープンソースですか？</summary>

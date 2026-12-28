@@ -5,7 +5,6 @@ use App\Models\Link;
 use App\Models\User;
 use Hop\Bio\Models\BioLink;
 use Hop\Bio\Models\BioPage;
-use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -114,12 +113,6 @@ it('cuts the key out of stored sessions (the old input of a refused form) and dr
 });
 
 it('is atomic per link: a failure in the middle leaves that link untouched and the command can be run again', function () {
-    if (DB::getDriverName() !== 'sqlite') {
-        // On MySQL/MariaDB the migrations of the test setup commit the test's own transaction, so Laravel's idea of the
-        // transaction level is wrong and a savepoint fails. Production has no outer transaction: end it here.
-        $level = new ReflectionProperty(Connection::class, 'transactions');
-        $level->setValue(DB::connection(), 0);
-    }
     $owner = smOwner();
     $first = smLink($owner, 'atomicone', 'https://note.hel.ink/Ab3dEf#k='.SM_KEY);
     $second = smLink($owner, 'atomictwo', 'https://note.hel.ink/Zz9999#k='.SM_KEY);
@@ -141,10 +134,6 @@ it('is atomic per link: a failure in the middle leaves that link untouched and t
     ActivityLog::flushEventListeners();
     Artisan::call('links:scrub-note-keys', ['--apply' => true]);
     expect($second->fresh()->target_url)->toBe('https://note.hel.ink/Zz9999')->and($second->fresh()->status)->toBe('inactive');
-    if (DB::getDriverName() !== 'sqlite') {
-        ActivityLog::query()->delete();
-        Link::query()->delete();
-    }
 });
 
 it('counts failed_jobs and jobs but never edits them', function () {

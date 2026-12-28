@@ -48,7 +48,7 @@
                         @foreach ([
                             [__('Profile'), __('Name, username, photo, email.'), hub_url('settings').'#account'],
                             [__('Security'), __('Password and two-factor authentication.'), hub_url('settings').'#2fa'],
-                            [__('API tokens'), __('Tokens with link:* scopes for ShareX, the CLI and BioHop.'), hub_url('settings').'#api'],
+                            [__('API tokens'), __('Tokens with link:* scopes for ShareX, the CLI and BioHop.'), hub_url('settings?scopes=link:create,link:read,link:write').'#api'],
                             [__('Your data'), __('Download everything the HOP apps hold about you, or delete the account.'), hub_url('settings').'#backup'],
                         ] as [$title, $text, $href])
                             <a href="{{ $href }}" class="glass-inset block rounded-xl p-4 transition hover:bg-slate-500/5">
@@ -136,7 +136,7 @@
                         </form>
                         <div class="mt-4 rounded-xl bg-indigo-500/10 p-3">
                             <p class="text-xs text-muted">
-                                <strong>{{ __('Complete export includes:') }}</strong> {{ __('Short URL, Destination URL, Redirect type, Folder, Tags, Password status, Status, Total clicks, Unique visitors, Created date, Expiration date, Last clicked date') }}
+                                <strong>{{ __('Complete export includes:') }}</strong> {{ __('Short URL, Destination URL, Redirect type, Folder, Tags, Password status, Status, Total clicks, Unique visitors (last 30 days), Created date, Expiration date, Last clicked date') }}
                             </p>
                         </div>
                     </div>
@@ -162,14 +162,8 @@
                     @if (auth()->user()->isAdmin() && config('mail.default') === 'log')
                     <div class="rounded-lg border border-yellow-200 bg-yellow-50 p-4 dark:border-yellow-900/30 dark:bg-yellow-900/20">
                         <p class="text-sm text-yellow-800 dark:text-yellow-200">
-                            📧 {{ __("More email notifications will be available once the emailing feature is configured. You'll be able to receive alerts for:") }}
+                            📧 {{ __('Email is not set up on this server, so LinkHop cannot send the email about a destination that stopped answering.') }}
                         </p>
-                        <ul class="mt-2 text-sm text-yellow-800 dark:text-yellow-200 space-y-1">
-                            <li>• {{ __('New link clicks') }}</li>
-                            <li>• {{ __('Suspicious activity') }}</li>
-                            <li>• {{ __('Account security alerts') }}</li>
-                            <li>• {{ __('Weekly/monthly reports') }}</li>
-                        </ul>
                     </div>
                     @endif
                 </div>
@@ -177,7 +171,7 @@
                     <div class="flex items-center justify-between">
                         <div>
                             <h3 class="text-base font-semibold text-ink">{{ __('Activity log') }}</h3>
-                            <p class="text-sm text-muted">{{ __('Recent actions performed on your account (max 1 month)') }}</p>
+                            <p class="text-sm text-muted">{{ __('What was created, changed or deleted in LinkHop in the last :days days', ['days' => \App\Console\Commands\PrunePersonalData::ACTIVITY_LOG_DAYS]) }}</p>
                         </div>
                     </div>
                     <form method="GET" action="{{ route('settings') }}#activity" class="glass-inset rounded-xl p-4">
@@ -216,10 +210,10 @@
                             <div class="glass-inset rounded-xl p-3">
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-sm font-medium text-ink break-words">{{ $log->description }}</p>
+                                        <p class="text-sm font-medium text-ink break-words">{{ \App\Support\ActivityText::translate($log->description) }}</p>
                                         {{-- Stored in UTC; shown in the reader's own time zone when a script runs, with the zone named either way.
                                              The parts are listed one by one: dateStyle/timeStyle with timeZoneName makes the formatter throw. --}}
-                                        <time datetime="{{ $at->toIso8601ZuluString() }}" class="text-xs tabular-nums text-muted" x-data x-text="new Date($el.dateTime).toLocaleString(document.documentElement.lang || undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })">{{ $at->format('M d, Y H:i:s') }} UTC</time>
+                                        <time datetime="{{ $at->toIso8601ZuluString() }}" class="text-xs tabular-nums text-muted" x-data x-text="new Date($el.dateTime).toLocaleString(document.documentElement.lang || undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })">{{ $at->isoFormat('ll').' '.$at->format('H:i:s') }} UTC</time>
                                     </div>
                                     <span class="chip-gray shrink-0">
                                         {{ __(ucfirst($log->action)) }}

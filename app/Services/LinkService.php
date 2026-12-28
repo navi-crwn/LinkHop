@@ -12,9 +12,10 @@ use Illuminate\Support\Facades\Storage;
 
 class LinkService
 {
+    /** One key however the name was typed: /l/ABC and /l/abc open the same link, and both have to go when it changes. */
     public function cacheKey(string $slug): string
     {
-        return "slug:{$slug}";
+        return 'slug:'.mb_strtolower($slug);
     }
 
     public function forgetCache(Link $link): void
@@ -38,6 +39,11 @@ class LinkService
             $qr = $this->overlayLogo($qr, $link->qr_logo_url);
         }
         Storage::disk('public')->put($path, $qr);
+        // The link has a new name: the picture under the old one is nobody's now, unless another link took that name.
+        $old = $link->qr_code_path;
+        if ($old && $old !== $path && ! Link::where('qr_code_path', $old)->whereKeyNot($link->id)->exists()) {
+            Storage::disk('public')->delete($old);
+        }
         $link->forceFill(['qr_code_path' => $path])->saveQuietly();
     }
 

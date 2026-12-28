@@ -24,10 +24,10 @@
             <p class="font-mono text-5xl font-semibold text-slate-300 dark:text-white/25" aria-hidden="true">500</p>
             <h1 class="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">{{ __('Oops! Something went wrong') }}</h1>
             <p class="mt-4 text-lg text-slate-600 dark:text-white/70">{{ __("We're sorry, but we encountered an unexpected error.") }}</p>
-            <p class="mt-2 text-sm text-slate-500 dark:text-white/60">{{ __('Try again in a moment. If it keeps happening, send a message to the address below.') }}</p>
+            <p class="mt-2 text-sm text-slate-600 dark:text-white/60">{{ __('Try again in a moment. If it keeps happening, send a message to the address below.') }}</p>
             @if(config('app.debug'))
             <div class="mt-6 rounded-lg bg-slate-100 p-4 text-left dark:bg-white/10">
-                <p class="font-mono text-xs">Error Code: {{ $exception->getCode() ?: 500 }}</p>
+                <p class="font-mono text-xs">{{ __('Error code:') }} {{ $exception->getCode() ?: 500 }}</p>
                 <p class="mt-1 font-mono text-xs opacity-75">{{ $exception->getMessage() }}</p>
             </div>
             @endif
@@ -35,7 +35,7 @@
                 <a href="{{ url('/') }}" class="btn-primary btn-lg">{{ __('Go to homepage') }}</a>
                 <button type="button" id="go-back" class="btn-outline btn-lg">{{ __('Go back') }}</button>
             </div>
-            <p class="mt-8 border-t border-slate-200 pt-6 text-sm text-slate-500 dark:border-white/10 dark:text-white/60">
+            <p class="mt-8 border-t border-slate-200 pt-6 text-sm text-slate-600 dark:border-white/10 dark:text-white/60">
                 {{ __('Need help? Contact us at') }}
                 <!--email_off--><a href="mailto:{{ config('mail.from.address') }}" class="font-medium text-blue-600 hover:underline dark:text-blue-400">{{ config('mail.from.address') }}</a><!--/email_off-->
             </p>

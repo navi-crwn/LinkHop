@@ -9,12 +9,13 @@ const htmlFiles = [
   'index.html',
   'en/index.html',
   'id/index.html',
-  'zh/index.html',
+  'zh-CN/index.html',
+  'de/index.html',
   'es/index.html',
-  'ar/index.html',
-  'pt/index.html',
+  'pt-BR/index.html',
   'fr/index.html',
-  'ja/index.html'
+  'ja/index.html',
+  'ru/index.html'
 ];
 
 let errors = 0;

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Folder;
 use App\Models\Link;
 use App\Models\QrCode;
+use App\Models\RetiredSlug;
 use App\Models\Tag;
 use App\Models\User;
 use App\Models\WebhookDelivery;
@@ -69,6 +70,8 @@ class UserDeletion
         WebhookDelivery::whereIn('webhook_endpoint_id', $endpointIds)->delete();
         WebhookEndpoint::whereKey($endpointIds)->delete();
         DB::table('api_idempotency_keys')->where('user_id', $userId)->delete();
+        DB::table('link_import_runs')->where('user_id', $userId)->delete();
+        DB::table('link_day_counts')->where('user_id', $userId)->delete();
         Reminders::forget($userId);
         // the saved Wi-Fi, contact and text codes (their payload is encrypted at rest; the rows go with the account)
         QrCode::where('user_id', $userId)->delete();
@@ -76,7 +79,8 @@ class UserDeletion
         $bioPages = bio_enabled() ? BioPage::where('user_id', $userId)->get() : collect();
         $bioFiles = $bioPages->flatMap(fn (BioPage $page) => BioUploads::ofPage($page))->all();
 
-        Link::where('user_id', $userId)->each(function (Link $link) use (&$stats) {
+        // By id: the rows go while they are read, and counting pages would step over every second thousand.
+        Link::where('user_id', $userId)->eachById(function (Link $link) use (&$stats) {
             if ($link->qr_code_path) {
                 Storage::disk('public')->delete($link->qr_code_path);
             }
@@ -87,6 +91,7 @@ class UserDeletion
             $this->links->forgetCache($link);
             $stats['links']++;
         });
+        RetiredSlug::forgetOwner($userId);
         $stats['folders'] = Folder::where('user_id', $userId)->delete();
         $stats['tags'] = Tag::where('user_id', $userId)->delete();
         if (bio_enabled()) {

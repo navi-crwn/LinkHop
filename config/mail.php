@@ -56,9 +56,9 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
     'addresses' => [
-        'admin' => env('ADMIN_EMAIL', 'admin@hel.ink'),
-        'support' => env('SUPPORT_EMAIL', 'support@hel.ink'),
-        'security' => env('SECURITY_EMAIL', 'security@hel.ink'),
-        'feedback' => env('FEEDBACK_EMAIL', 'feedback@hel.ink'),
+        'admin' => env('ADMIN_EMAIL') ?: default_mailbox('admin'),
+        'support' => env('SUPPORT_EMAIL') ?: default_mailbox('support'),
+        'security' => env('SECURITY_EMAIL') ?: default_mailbox('security'),
+        'feedback' => env('FEEDBACK_EMAIL') ?: default_mailbox('feedback'),
     ],
 ];

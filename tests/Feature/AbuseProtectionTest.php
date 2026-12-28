@@ -141,11 +141,14 @@ test('abuse scan disables abusive links and suspends the owner', function () {
     $this->artisan('abuse:scan', ['--full' => true])->assertSuccessful();
 
     expect($bad->fresh()->status)->toBe('inactive')
-        ->and($other->fresh()->status)->toBe('inactive')
+        ->and($other->fresh()->status)->toBe('active')
         ->and($spammer->fresh()->status)->toBe(User::STATUS_SUSPENDED)
         ->and($fine->fresh()->status)->toBe('active')
         ->and($normal->fresh()->status)->toBe(User::STATUS_ACTIVE);
     expect(AbuseFlag::where('subject_type', 'link')->where('subject_id', $bad->id)->value('action'))->toBe('disabled');
+    // Switched on, but closed while the account is suspended.
+    $this->get('/l/def456')->assertNotFound();
+    $this->get('/l/ghi789')->assertRedirect();
 });
 
 test('abuse scan respects dismissed findings and purges old disabled items', function () {
@@ -203,6 +206,7 @@ test('an expired link can still be edited', function () {
 });
 
 test('urls listed in the local threat feeds are rejected and scanned', function () {
+    $this->useOwnStorage();
     $dir = storage_path('app/threat-feeds');
     File::ensureDirectoryExists($dir);
     file_put_contents("{$dir}/phishing.txt", "phish.example/login\nother.example/x");
@@ -212,9 +216,6 @@ test('urls listed in the local threat feeds are rejected and scanned', function 
     $this->actingAs($user)->postJson('/api/bio/shorten', ['url' => 'https://www.phish.example/login/'])->assertUnprocessable();
     // Same host, different URL: shared platforms are not blocked wholesale.
     $this->actingAs($user)->postJson('/api/bio/shorten', ['url' => 'https://phish.example/about'])->assertCreated();
-
-    unlink("{$dir}/phishing.txt");
-    unlink("{$dir}/malware.txt");
 });
 
 test('vcard values stay data, not script', function () {

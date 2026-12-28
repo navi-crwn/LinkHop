@@ -236,7 +236,7 @@ return [
         'notifiable' => Notifiable::class,
 
         'mail' => [
-            'to' => env('BACKUP_MAIL_TO', env('ADMIN_EMAIL', 'admin@hel.ink')),
+            'to' => env('BACKUP_MAIL_TO') ?: env('ADMIN_EMAIL') ?: default_mailbox('admin'),
 
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),

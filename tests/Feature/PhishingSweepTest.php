@@ -32,11 +32,10 @@ function sweepCsv(): string
 }
 
 beforeEach(function () {
-    File::deleteDirectory(sweepCsv());
+    // Its own folder: GuestDigestTest writes to the same one when both run at once.
+    $this->useOwnStorage();
     config(['shortener.guest_policy.kit_hosts' => ['fnjphdp.com', 'bgp09.icu']]);
 });
-
-afterEach(fn () => File::deleteDirectory(sweepCsv()));
 
 it('reads the shape of the kit address and leaves ordinary addresses alone', function (string $url, bool $hit, array $signals) {
     $r = PhishingShape::assess($url);

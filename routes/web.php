@@ -26,12 +26,18 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\WebhookController;
+use App\Http\Middleware\AutoLogout;
+use App\Http\Middleware\CheckSuspended;
 use App\Http\Middleware\NoIndex;
+use App\Http\Middleware\NoStoreWhenSignedIn;
 use App\Support\CspReport;
 use Hop\Auth\Http\Controllers\EventController;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /*
 |--------------------------------------------------------------------------
@@ -44,17 +50,23 @@ use Illuminate\Support\Facades\Route;
 | build their URLs from PUBLIC_URL; everything else from APP_URL.
 */
 
-Route::middleware('ip.ban')->group(function () {
+// Images, the sitemap, health checks and the plain redirect of /l need no session: no cookie on an answer that caches
+// may share, and no row per request.
+$sessionless = [StartSession::class, ShareErrorsFromSession::class, ValidateCsrfToken::class, AutoLogout::class, CheckSuspended::class, NoStoreWhenSignedIn::class];
+
+Route::middleware('ip.ban')->group(function () use ($sessionless) {
     Route::get('/changelog', ChangelogController::class)->middleware('hop.recheck')->name('changelog');
-    Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+    Route::get('/sitemap.xml', [SitemapController::class, 'index'])->withoutMiddleware($sessionless)->name('sitemap');
     // Brand images, all from resources/brand (BrandAssetController). route() links carry a version ({v},
     // see AppServiceProvider) that changes with the files; the plain paths stay for emails and old pages.
     $brandFile = '[a-z0-9-]+\.(png|svg|ico)';
-    Route::get('/brand/{v}/logo.png', [BrandAssetController::class, 'show'])->defaults('file', 'logo.png')->where('v', '[a-f0-9]{8}')->name('brand.logo');
-    Route::get('/brand/{v}/logo-dark.png', [BrandAssetController::class, 'show'])->defaults('file', 'logo-dark.png')->where('v', '[a-f0-9]{8}')->name('brand.logo.dark');
-    Route::get('/brand/{v}/favicon.png', [BrandAssetController::class, 'show'])->defaults('file', 'favicon.png')->where('v', '[a-f0-9]{8}')->name('brand.favicon');
-    Route::get('/brand/{v}/{file}', [BrandAssetController::class, 'show'])->where(['v' => '[a-f0-9]{8}', 'file' => $brandFile])->name('brand.asset');
-    Route::get('/brand/{file}', [BrandAssetController::class, 'legacy'])->where('file', $brandFile);
+    Route::withoutMiddleware($sessionless)->group(function () use ($brandFile) {
+        Route::get('/brand/{v}/logo.png', [BrandAssetController::class, 'show'])->defaults('file', 'logo.png')->where('v', '[a-f0-9]{8}')->name('brand.logo');
+        Route::get('/brand/{v}/logo-dark.png', [BrandAssetController::class, 'show'])->defaults('file', 'logo-dark.png')->where('v', '[a-f0-9]{8}')->name('brand.logo.dark');
+        Route::get('/brand/{v}/favicon.png', [BrandAssetController::class, 'show'])->defaults('file', 'favicon.png')->where('v', '[a-f0-9]{8}')->name('brand.favicon');
+        Route::get('/brand/{v}/{file}', [BrandAssetController::class, 'show'])->where(['v' => '[a-f0-9]{8}', 'file' => $brandFile])->name('brand.asset');
+        Route::get('/brand/{file}', [BrandAssetController::class, 'legacy'])->where('file', $brandFile);
+    });
     // link.hel.ink/: LinkHop's landing (hero animation, guest shortener) for guests, the dashboard once
     // signed in. The HOP family home page is the hub's (hel.ink).
     // hop.recheck: these public pages show the signed-in account, so a stale session is confirmed with the hub (silent,
@@ -88,7 +100,7 @@ Route::middleware('ip.ban')->group(function () {
         Route::post('links/bulk', BulkLinkController::class)->middleware('throttle:30,1,links-bulk')->name('links.bulk');
         // Guest links made in this browser before signing in (hop_claim cookie): one claim, rate limited.
         Route::post('links/claim', GuestClaimController::class)->middleware('throttle:6,1,link-claim')->name('links.claim');
-        Route::post('links/fetch-og', [LinkController::class, 'fetchOgData'])->name('links.fetch-og');
+        Route::post('links/fetch-og', [LinkController::class, 'fetchOgData'])->middleware('throttle:30,1,fetch-og')->name('links.fetch-og');
         // CSV import and the editor helpers (slug check, command palette): above the links resource, whose {link} would catch them.
         Route::get('links/import', [LinkImportController::class, 'show'])->name('links.import');
         Route::get('links/import/sample', [LinkImportController::class, 'sample'])->name('links.import.sample');
@@ -103,7 +115,7 @@ Route::middleware('ip.ban')->group(function () {
             ->name('links.qr.download');
         Route::post('links/{link}/qr', [LinkController::class, 'updateQr'])->name('links.qr.update');
         Route::resource('links', LinkController::class)->except(['index']);
-        Route::post('links/{link}/comments', [LinkCommentController::class, 'store'])->name('links.comments.store');
+        Route::post('links/{link}/comments', [LinkCommentController::class, 'store'])->middleware('throttle:20,1,link-comments')->name('links.comments.store');
         // Profile, password, 2FA and API tokens are the hub's pages now.
         Route::get('/profile', fn () => redirect()->away(hub_url('profile')))->name('profile.edit');
         Route::post('/reminders/dismiss', [ReminderController::class, 'dismiss'])->middleware('throttle:30,1,reminders')->name('reminders.dismiss');
@@ -121,12 +133,12 @@ Route::middleware('ip.ban')->group(function () {
         Route::get('/api-docs', [ApiTokenController::class, 'docs'])->name('api-docs');
         Route::post('/api/sharex-config', [ApiTokenController::class, 'sharexConfig'])->name('api.sharex-config');
         Route::get('/folders', [FolderController::class, 'index'])->name('folders.index');
-        Route::post('/folders', [FolderController::class, 'store'])->name('folders.store');
+        Route::post('/folders', [FolderController::class, 'store'])->middleware('throttle:30,1,folders')->name('folders.store');
         Route::get('/folders/{folder}/manage', [FolderController::class, 'manage'])->name('folders.manage');
         Route::put('/folders/{folder}', [FolderController::class, 'update'])->name('folders.update');
         Route::delete('/folders/{folder}', [FolderController::class, 'destroy'])->name('folders.destroy');
         Route::get('/tags', [TagController::class, 'index'])->name('tags.index');
-        Route::post('/tags', [TagController::class, 'store'])->name('tags.store');
+        Route::post('/tags', [TagController::class, 'store'])->middleware('throttle:30,1,tags')->name('tags.store');
         Route::get('/tags/{tag}/manage', [TagController::class, 'manage'])->name('tags.manage');
         Route::put('/tags/{tag}', [TagController::class, 'update'])->name('tags.update');
         Route::delete('/tags/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
@@ -182,20 +194,20 @@ Route::get('/health/queue', function () {
     return response()->json([
         'status' => $heartbeat ? 'ok' : 'stale',
         'last_heartbeat' => $heartbeat,
-    ]);
-});
+    ], $heartbeat ? 200 : 503)->header('Cache-Control', 'no-store');
+})->withoutMiddleware($sessionless);
 if (env('E2E_HOOKS') === true && ! app()->isProduction()) {
     require __DIR__.'/e2e.php';
 }
 // Root redirect fallback for hel.ink/l/ and /l when routed here (U-05).
 Route::match(['GET', 'HEAD'], '/l', function (Request $request) {
     return redirect()->away(rtrim((string) config('app.url'), '/').'/'.($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301);
-});
+})->withoutMiddleware($sessionless);
 Route::match(['GET', 'HEAD'], '/l/', function (Request $request) {
     return redirect()->away(rtrim((string) config('app.url'), '/').'/'.($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301);
-});
+})->withoutMiddleware($sessionless);
 // Health check for the watchdog: a plain answer (the framework's default /up page loads a CDN script and font).
-Route::get('/up', fn () => response('ok', 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store']));
+Route::get('/up', fn () => response('ok', 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store']))->withoutMiddleware($sessionless);
 
 // Short links: hel.ink/l/{slug}. GET opens the link, POST submits a link password.
 // NoIndex: no answer of a short link (redirect, preview, password, ended, missing) is ever a search result.

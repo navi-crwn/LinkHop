@@ -1,0 +1,75 @@
+<?php
+
+// The Laravel messages under a form field. This file is the same in HEL.ink, LinkHop and BioHop: keep the three equal.
+// The names of this app's own fields, and the messages written for one field, are in form-fields.php.
+$form = require __DIR__.'/form-fields.php';
+
+return [
+    'accepted' => 'Поставьте галочку в поле «:attribute».',
+    'after' => 'Значение поля «:attribute» должно быть позже :date.',
+    'alpha' => 'В поле «:attribute» можно вводить только буквы.',
+    'array' => 'Не удалось прочитать поле «:attribute». Обновите страницу и попробуйте ещё раз.',
+    'boolean' => 'Выберите «да» или «нет» в поле «:attribute».',
+    'confirmed' => 'Значения поля «:attribute» не совпадают. Введите их ещё раз.',
+    'current_password' => 'Неверный пароль.',
+    'date' => 'Введите правильную дату в поле «:attribute».',
+    'date_format' => 'Введите значение поля «:attribute» в формате :format.',
+    'distinct' => 'Значение поля «:attribute» повторяется. Удалите одно из них.',
+    'email' => 'Введите полный адрес электронной почты, например name@example.com.',
+    'exists' => 'Выберите значение из списка в поле «:attribute».',
+    'extensions' => 'Для поля «:attribute» подходят файлы типа :values.',
+    'file' => 'Выберите файл в поле «:attribute».',
+    'gt' => [
+        'array' => 'В поле «:attribute» количество элементов должно быть больше :value.',
+        'file' => 'Файл в поле «:attribute» должен быть больше :value КБ.',
+        'numeric' => 'Значение поля «:attribute» должно быть больше :value.',
+        'string' => 'Количество символов в поле «:attribute» должно быть больше :value.',
+    ],
+    'image' => 'Выберите картинку в поле «:attribute», например JPG, PNG или WebP.',
+    'in' => 'Выберите значение из списка в поле «:attribute».',
+    'integer' => 'Введите целое число в поле «:attribute».',
+    'json' => 'Не удалось прочитать поле «:attribute». Обновите страницу и попробуйте ещё раз.',
+    'lowercase' => 'В поле «:attribute» используйте только строчные буквы.',
+    'max' => [
+        'array' => 'Максимальное количество элементов в поле «:attribute»: :max.',
+        'file' => 'Файл в поле «:attribute» слишком большой. Максимальный размер: :max КБ.',
+        'numeric' => 'Значение поля «:attribute» не может быть больше :max.',
+        'string' => 'Слишком длинный текст в поле «:attribute». Максимальное количество символов: :max.',
+    ],
+    'mimes' => 'Для поля «:attribute» подходят файлы типа :values.',
+    'mimetypes' => 'Такой файл не подходит для поля «:attribute». Выберите другой.',
+    'min' => [
+        'array' => 'Минимальное количество элементов в поле «:attribute»: :min.',
+        'file' => 'Файл в поле «:attribute» слишком маленький. Минимальный размер: :min КБ.',
+        'numeric' => 'Значение поля «:attribute» не может быть меньше :min.',
+        'string' => 'Слишком короткий текст в поле «:attribute». Минимальное количество символов: :min.',
+    ],
+    'not_in' => 'Выберите значение из списка в поле «:attribute».',
+    'numeric' => 'Введите число в поле «:attribute».',
+    'password' => [
+        'letters' => 'В поле «:attribute» должна быть хотя бы одна буква.',
+        'mixed' => 'В поле «:attribute» должны быть заглавные и строчные буквы.',
+        'numbers' => 'В поле «:attribute» должна быть хотя бы одна цифра.',
+        'symbols' => 'В поле «:attribute» должен быть хотя бы один специальный символ.',
+        'uncompromised' => 'Значение поля «:attribute» попало в утечку данных. Выберите другое.',
+    ],
+    'prohibited' => 'Поле «:attribute» здесь заполнять нельзя.',
+    'regex' => 'Значение поля «:attribute» записано неправильно. Проверьте формат.',
+    'required' => 'Заполните поле «:attribute».',
+    'required_if' => 'Заполните поле «:attribute».',
+    'required_with' => 'Заполните поле «:attribute».',
+    'size' => [
+        'array' => 'Количество элементов в поле «:attribute» должно быть ровно :size.',
+        'file' => 'Размер файла в поле «:attribute» должен быть ровно :size КБ.',
+        'numeric' => 'Значение поля «:attribute» должно быть :size.',
+        'string' => 'Количество символов в поле «:attribute» должно быть ровно :size.',
+    ],
+    'string' => 'Введите текст в поле «:attribute».',
+    'timezone' => 'Выберите значение из списка в поле «:attribute».',
+    'unique' => 'Значение поля «:attribute» уже занято. Попробуйте другое.',
+    'uploaded' => 'Файл из поля «:attribute» не дошёл до сервера. Возможно, он слишком большой; попробуйте файл поменьше.',
+    'url' => 'Введите полный веб-адрес в поле «:attribute», например https://example.com.',
+
+    'attributes' => $form['names'],
+    'custom' => $form['messages'],
+];

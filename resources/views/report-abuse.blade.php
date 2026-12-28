@@ -12,7 +12,7 @@
     </head>
     <body class="min-h-full bg-linear-to-br from-slate-950 via-slate-900 to-slate-950 font-sans">
         <x-session-expired-notice />
-        <div class="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-6 py-12">
+        <main class="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-6 py-12">
             <div class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur-sm">
                 <h1 class="text-3xl font-semibold text-white">{{ __('Report abuse') }}</h1>
                 <p class="mt-2 text-sm text-white/70">{{ __('Tell us about scams, phishing, impersonation, malware, or anything else that breaks the rules. A moderator reviews every report.') }}</p>
@@ -30,12 +30,11 @@
                         </ul>
                     </div>
                 @endif
-                <form method="POST" action="{{ route('report.store') }}" class="mt-6 space-y-4" x-data="turnstileForm(@js(config('services.turnstile.site_key')))" x-on:submit="handleSubmit($event)">
+                <form method="POST" action="{{ route('report.store') }}" class="mt-6 space-y-4" x-data="turnstileForm(@js(\App\Services\TurnstileService::siteKey()))" x-on:submit="handleSubmit($event)">
                     @csrf
-                    <input type="hidden" name="slug" value="{{ old('slug', $prefill['slug'] ?? '') }}">
                     <div>
                         <label for="freport-1" class="label">{{ __('Page address') }}</label>
-                        <input id="freport-1" type="url" name="url" value="{{ old('url', $prefill['url'] ?? '') }}" class="input" placeholder="https://hel.ink/..." required>
+                        <input id="freport-1" type="url" name="url" value="{{ old('url', $url) }}" class="input" placeholder="{{ public_url('l') }}/…" required>
                     </div>
                     <div>
                         <label for="freport-2" class="label">{{ __('Your email') }} {{ __('(so we can follow up)') }}</label>
@@ -53,6 +52,6 @@
                     <button type="submit" class="btn-primary btn-lg max-sm:w-full"><span x-show="!waiting">{{ __('Send report') }}</span><span x-cloak x-show="waiting">{{ __('Verifying…') }}</span></button>
                 </form>
             </div>
-        </div>
+        </main>
     </body>
 </html>

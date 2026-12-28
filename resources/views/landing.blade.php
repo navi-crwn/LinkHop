@@ -21,7 +21,7 @@
         <div class="min-w-0">
         <div class="h-tool-box {{ $card }} p-2 text-left shadow-xl shadow-indigo-500/10 ring-1 ring-indigo-500/10 dark:shadow-2xl dark:shadow-black/30 dark:ring-0">
             <form
-                x-data="turnstileForm(@js(config('services.turnstile.site_key')))"
+                x-data="turnstileForm(@js(\App\Services\TurnstileService::siteKey()))"
                 x-on:submit="handleSubmit($event)"
                 method="POST"
                 action="{{ route('shorten.store') }}"
@@ -42,7 +42,7 @@
                 </div>
                 {{-- Kept rendered (Turnstile needs a live container); the row grows from 0 to its height when a challenge or an error shows. --}}
                 <div class="grid px-2 transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none"
-                    x-bind:class="challenge || status === 'error' ? 'grid-rows-[1fr] pt-3' : 'grid-rows-[0fr]'">
+                    x-bind:class="challenge || status === 'error' || @js(\App\Services\TurnstileService::missing()) ? 'grid-rows-[1fr] pt-3' : 'grid-rows-[0fr]'">
                     <div class="min-h-0 overflow-hidden">
                         <x-turnstile class="w-[300px] max-w-full max-sm:mx-auto" />
                     </div>
@@ -52,7 +52,7 @@
                         <summary class="flex h-10 cursor-pointer items-center text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-white/70 dark:hover:text-white">{{ __('Advanced') }}<svg class="ml-1.5 size-3.5 transition-transform duration-150 ease-out group-open:rotate-90 motion-reduce:transition-none" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></summary>
                         <label for="slug" class="label">{{ __('Custom slug (optional)') }}</label>
                         <div class="flex items-center gap-2">
-                            <span class="text-sm text-slate-400 dark:text-white/45">{{ public_host() }}/l/</span>
+                            <span class="text-sm text-slate-600 dark:text-white/70">{{ public_host() }}/l/</span>
                             <input id="slug" type="text" name="slug" value="{{ old('slug') }}" placeholder="my-link" pattern="[A-Za-z0-9\-]{3,48}" title="{{ __('Slug can only contain letters, numbers, and hyphens.') }}"
                                 class="h-10 min-w-0 flex-1 rounded-xl border-0 bg-slate-100 px-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-400/50 dark:bg-white/6 dark:text-white dark:placeholder-white/30">
                         </div>
@@ -75,7 +75,7 @@
                     <div class="flex items-center gap-3">
                         <div class="min-w-0 flex-1">
                             <p class="truncate font-mono text-[15px] font-semibold text-slate-900 dark:text-white">{{ $shortened->short_url }}</p>
-                            <p class="truncate text-xs text-slate-500 dark:text-white/55">→ {{ $shortened->target_url }}</p>
+                            <p class="truncate text-xs text-slate-600 dark:text-white/55">→ {{ $shortened->target_url }}</p>
                         </div>
                         <button type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white dark:bg-white dark:text-slate-900"
                             x-on:click="navigator.clipboard.writeText(@js($shortened->short_url)); copied = true; setTimeout(() => copied = false, 2000)">
@@ -88,7 +88,7 @@
                     </p>
                 </div>
             @else
-                <p class="mx-2 mt-1 border-t border-slate-200/80 px-0 pb-2 pt-3 text-xs text-slate-500 dark:border-white/10 dark:text-white/60">
+                <p class="mx-2 mt-1 border-t border-slate-200/80 px-0 pb-2 pt-3 text-xs text-slate-600 dark:border-white/10 dark:text-white/60">
                     {{ __('Guest links expire after :idle days without a click or :max days in total.', ['idle' => $idleDays, 'max' => $maxDays]) }}
                 </p>
             @endif

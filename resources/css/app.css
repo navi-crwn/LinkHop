@@ -51,7 +51,7 @@
         --glass-border: 255 255 255;
         --glass-border-alpha: 0.7;
         --ink: 15 23 42;              /* slate-900 */
-        --muted: 100 116 139;         /* slate-500 */
+        --muted: 94 109 132;          /* a shade under slate-500: 4.5:1 on the tinted surfaces too */
         --accent: 99 102 241;         /* indigo-500 */
         --accent-2: 139 92 246;       /* violet-500 */
         --shadow: 15 23 42;
@@ -66,7 +66,6 @@
         --hop-ctl-h-lg: 40px;
         --hop-ctl-px: 12px;
         --hop-ctl-font: 14px;
-        --hop-ring: 3px;
         --hop-field-max: 28rem;
         --hop-field-max-narrow: 24rem;
         --hop-field-max-short: 11rem;
@@ -84,6 +83,7 @@
         --hop-fill-hover: rgb(var(--muted) / 0.22);
         --hop-text: rgb(var(--ink));
         --hop-danger: rgb(225 29 72);
+        --hop-focus: rgb(79 70 229);             /* the keyboard focus: solid, at least 3:1 on every surface of the theme */
         /* The family dialogs (hop-ui.css) take the same two radii. */
         --hop-ui-radius: var(--hop-card-radius);
     }
@@ -96,9 +96,12 @@
         --ink: 241 245 249;
         --muted: 148 163 184;
         --shadow: 0 0 0;
+        --hop-focus: rgb(165 180 252);           /* indigo-300 */
     }
 
-    html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+    /* The browser's own parts (date picker, scroll bars, lists of a select) follow the theme. */
+    html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; color-scheme: light; }
+    html.dark { color-scheme: dark; }
     h1, h2, h3 { text-wrap: balance; }
     body { @apply font-sans antialiased; color: rgb(var(--ink)); }
 
@@ -152,15 +155,12 @@
        one radius. .btn-sm is kept for the markup that carries it and is the default size: it never made a variant
        smaller. Variants: primary (accent), soft = secondary, outline, ghost, danger, danger-outline, link. */
     .btn, .btn-primary, .btn-ghost, .btn-soft, .btn-outline, .btn-danger, .btn-danger-outline {
-        display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; width: auto;
-        height: var(--hop-ctl-h); padding: 0 14px; border: 1px solid transparent; border-radius: var(--hop-ctl-radius);
-        font-size: var(--hop-ctl-font); font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; width: auto; max-width: 100%;
+        min-height: var(--hop-ctl-h); padding: 4px 14px; border: 1px solid transparent; border-radius: var(--hop-ctl-radius);
+        font-size: var(--hop-ctl-font); font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer;
         transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .12s ease;
     }
     :is(.btn, .btn-primary, .btn-ghost, .btn-soft, .btn-outline, .btn-danger, .btn-danger-outline):active { transform: scale(.97); }
-    :is(.btn, .btn-primary, .btn-ghost, .btn-soft, .btn-outline, .btn-danger, .btn-danger-outline, .icon-btn):focus-visible {
-        outline: none; box-shadow: 0 0 0 var(--hop-ring) color-mix(in srgb, var(--hop-accent) 35%, transparent);
-    }
     :is(.btn, .btn-primary, .btn-ghost, .btn-soft, .btn-outline, .btn-danger, .btn-danger-outline):is(:disabled, [aria-disabled='true']) { opacity: .64; cursor: not-allowed; }
     .btn-primary { background-color: var(--hop-accent-fill); color: #fff; }
     .btn-primary:hover { background-color: var(--hop-accent-fill-hover); }
@@ -175,11 +175,11 @@
     .btn-danger-outline { background-color: var(--hop-surface); border-color: rgb(225 29 72 / .4); color: var(--hop-danger); }
     .btn-danger-outline:hover { background-color: rgb(225 29 72 / .08); }
     .dark :is(.btn-danger-outline) { color: rgb(251 113 133); }
-    .btn-link { @apply inline-flex items-center gap-1 text-[13px] font-medium underline-offset-2 hover:underline; color: var(--hop-accent); cursor: pointer; }
+    .btn-link { @apply inline-flex items-center gap-1 text-[13px] font-medium underline-offset-2 hover:underline; color: var(--hop-accent-fill); cursor: pointer; }
     .dark .btn-link { color: rgb(165 180 252); }
     /* Sizes, after the variants so they win. */
-    .btn-dense { height: var(--hop-ctl-h-sm); padding: 0 12px; font-size: 13px; }
-    .btn-lg { height: var(--hop-ctl-h-lg); padding: 0 16px; }
+    .btn-dense { min-height: var(--hop-ctl-h-sm); padding: 4px 12px; font-size: 13px; }
+    .btn-lg { min-height: var(--hop-ctl-h-lg); padding: 4px 16px; }
     .icon-btn {
         display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
         width: var(--hop-ctl-h); height: var(--hop-ctl-h); border-radius: var(--hop-ctl-radius);
@@ -188,21 +188,17 @@
     .icon-btn:hover { color: rgb(var(--ink)); background-color: var(--hop-fill); }
     .icon-btn-dense { width: var(--hop-ctl-h-sm); height: var(--hop-ctl-h-sm); }
 
-    /* Form controls: 36px high, 8px radius, 1px border; the ring on focus is the accent at 28%. */
+    /* Form controls: 36px high, 8px radius, 1px border. Focus: see the end of this file. */
     .input {
         display: block; box-sizing: border-box; width: 100%; min-width: 0; height: var(--hop-ctl-h);
         padding: 0 var(--hop-ctl-px); border: 1px solid var(--hop-line); border-radius: var(--hop-ctl-radius);
         background-color: var(--hop-surface); color: var(--hop-text);
-        font-size: var(--hop-ctl-font); line-height: 1.25; box-shadow: none; outline: none;
+        font-size: var(--hop-ctl-font); line-height: 1.25; box-shadow: none;
         transition: border-color .15s ease, box-shadow .15s ease;
     }
     .input::placeholder { color: rgb(148 163 184); }
-    .input:focus, .input:focus-visible {
-        outline: none; border-color: var(--hop-accent);
-        box-shadow: 0 0 0 var(--hop-ring) color-mix(in srgb, var(--hop-accent) 28%, transparent);
-        --tw-ring-shadow: 0 0 #0000;
-    }
-    .input[aria-invalid='true'] { border-color: var(--hop-danger); box-shadow: 0 0 0 var(--hop-ring) rgb(225 29 72 / .16); }
+    .input:focus { border-color: var(--hop-focus); --tw-ring-shadow: 0 0 #0000; }
+    .input[aria-invalid='true'] { border-color: var(--hop-danger); box-shadow: 0 0 0 3px rgb(225 29 72 / .16); }
     .input:disabled { opacity: .64; cursor: not-allowed; }
     textarea.input { height: auto; min-height: 88px; padding: 8px var(--hop-ctl-px); line-height: 1.5; }
     /* Keep room for the select chevron that @tailwindcss/forms draws. */
@@ -421,12 +417,11 @@ a.hop-family-link:hover { border-color: rgb(255 255 255 / 0.3); background: rgb(
 .info-family a { display: flex; gap: 0.75rem; align-items: center; padding: 0.75rem; border-radius: 1rem; border: 1px solid rgb(148 163 184 / 0.35); text-decoration: none !important; color: inherit !important; }
 .info-family img { width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; flex: none; }
 .info-family span { display: flex; flex-direction: column; }
-.info-family small { font-size: 0.8rem; opacity: 0.75; }
+.info-family small { font-size: 0.8rem; }
 .info-status { display: flex; align-items: center; gap: 0.75rem; font-size: 1.05rem; }
 .info-dot { flex: none; width: 0.65rem; height: 0.65rem; border-radius: 9999px; background: rgb(239 68 68); }
 .info-dot.is-ok { background: rgb(34 197 94); box-shadow: 0 0 0 4px rgb(34 197 94 / 0.2); }
 .info-dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1.25rem; }
-.info-dl dt { opacity: 0.7; }
 .info-dl dd { margin: 0; }
 
 /*
@@ -446,6 +441,8 @@ input[type='checkbox'] { border-radius: var(--hop-ctl-radius-sm); }
 html .hop-switcher > summary { width: var(--hop-ctl-h); height: var(--hop-ctl-h); border-radius: var(--hop-ctl-radius); white-space: nowrap; }
 html .hop-switcher-panel > a, html .hop-account-panel form button { min-height: var(--hop-ctl-h); padding-block: 0; border-radius: var(--hop-ctl-radius); }
 html .hop-account-panel form button { height: var(--hop-ctl-h); }
+/* The phone menu lies over the dimmed page: nearly solid, or its grey texts lose their contrast. */
+@media (max-width: 1023px) { aside > .glass { background-color: rgb(var(--glass) / 0.96); } }
 /* A pick-list trigger is a button dressed as a field: the same largest width as a select. */
 button.input { max-width: var(--hop-field-max); }
 @media (pointer: coarse) {
@@ -582,6 +579,7 @@ button.input { max-width: var(--hop-field-max); }
     --accent: 243 180 140; --accent-2: 234 159 176;
     --bg: 23 17 13; --glass: 31 24 20; --panel2: 39 31 25; --glass-border: 58 46 37;
 }
+:root[data-palette] { --hop-focus: rgb(var(--accent)); }
 :root[data-palette] .app-bg {
     background-image:
         radial-gradient(40rem 28rem at 8% -6%, rgb(var(--accent) / 0.10), transparent 60%),
@@ -594,8 +592,29 @@ button.input { max-width: var(--hop-field-max); }
 .palette-choice > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .palette-choice:hover { color: rgb(var(--ink)); }
 .palette-choice[aria-pressed="true"] { color: rgb(var(--ink)); border-color: rgb(var(--accent)); background-color: rgb(var(--accent) / 0.08); }
-.palette-choice:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
 .palette-dot { width: 14px; height: 14px; border-radius: 9999px; }
 .palette-dot-classic { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
 .palette-dot-mist { background: linear-gradient(135deg, #4f5bd5, #2f74b8); }
 .palette-dot-sand { background: linear-gradient(135deg, #b4532a, #a2406f); }
+
+/*
+| Keyboard focus, one look for everything that can take it: a solid 2px line in --hop-focus. Outside every layer, so a
+| utility in the markup cannot take it away. Only :focus-visible, so a mouse click shows nothing on a button; the outline
+| also stays in the forced-colors mode. Inside the edge where the parent would cut it off (lists, tabs, table rows).
+*/
+:focus-visible { outline: 2px solid var(--hop-focus); outline-offset: 2px; }
+:is(input:not([type='checkbox'], [type='radio'], [type='color'], [type='range']), select, textarea, button.input):focus-visible { outline-offset: -1px; }
+:is(.nav-item, .nav-sub, .tab, .subtab, .option, .list-row a, summary, [role='option'], [role='menuitem']):focus-visible { outline-offset: -2px; border-radius: var(--hop-ctl-radius-sm); }
+/* The controls on the map are white in both themes. */
+.leaflet-control { --hop-focus: rgb(79 70 229); }
+.leaflet-control a:focus-visible { outline-offset: -2px; }
+/* A dialog or a heading that a script puts the focus on is no control. */
+[tabindex='-1']:focus-visible { outline: none; }
+/* A box that is drawn by the element next to it. */
+.peer.sr-only:focus-visible + * { outline: 2px solid var(--hop-focus); outline-offset: 2px; }
+/* The search box of the command palette has the focus as long as the palette is open: its row says so. */
+.palette-head:focus-within { border-color: var(--hop-focus); }
+.palette-head > input:focus-visible { outline: none; }
+
+/* Boxes to tick: an outline that can be seen (3:1) while they are empty, on the surface they lie on. */
+:is(input[type='checkbox'], input[type='radio']):not(:checked) { border-color: rgb(var(--muted)); background-color: transparent; }

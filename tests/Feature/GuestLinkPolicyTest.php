@@ -77,6 +77,7 @@ it('leaves a pending link pending in a dry-run scan and marks it flagged when th
 });
 
 it('clears a pending link the hourly scan had missed, however old, while the window still bounds the rest', function () {
+    config(['shortener.rescan.per_run' => 0]); // the turn of the older links has its own test (ScanDestinationsTest)
     $missed = Link::create(['slug' => 'pend01', 'target_url' => 'https://my-little-shop.test/', 'status' => 'active', 'safety_status' => 'pending']);
     $oldKit = Link::create(['slug' => 'kit001', 'target_url' => 'https://mjdgdqgk.fnjphdp.com/wqamhcsom?r=1&t=2', 'status' => 'active']);
     DB::table('links')->whereIn('id', [$missed->id, $oldKit->id])->update(['created_at' => now()->subDays(3), 'updated_at' => now()->subDays(3)]);

@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\Folder;
+use App\Services\QuotaService;
 use App\Support\EncryptedNoteLink;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class FolderController extends Controller
@@ -29,7 +31,11 @@ class FolderController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate($this->nameRules($request), $this->nameMessages());
-        $folder = $request->user()->folders()->create($data);
+        $quotas = app(QuotaService::class);
+        $folder = $quotas->addWithinCap($request->user()->id, 'folders', fn () => $request->user()->folders()->create($data));
+        if (! $folder) {
+            throw ValidationException::withMessages(['name' => $quotas->collectionMessage('folders')]);
+        }
         ActivityLog::log('created', 'Folder', $folder->id, "Created folder: {$folder->name}");
         if ($request->wantsJson()) {
             return response()->json([
@@ -70,7 +76,7 @@ class FolderController extends Controller
     {
         abort_unless($folder->user_id === $request->user()->id, 403);
         if ($count = $folder->links()->count()) {
-            return back()->withErrors(['folder' => trans_choice('{1} Move or delete the 1 link in :folder first: select it in My links and use "Move to folder".|[2,*] Move or delete the :count links in :folder first: select them in My links and use "Move to folder".', $count, ['count' => $count, 'folder' => $folder->name])]);
+            return back()->withErrors(['folder' => counted('{1} Move or delete the 1 link in :folder first: select it in My links and use "Move to folder".|[0,*] Move or delete the :count links in :folder first: select them in My links and use "Move to folder".', $count, ['folder' => $folder->name])]);
         }
         $folderName = $folder->name;
         $folderId = $folder->id;
@@ -104,9 +110,13 @@ class FolderController extends Controller
     /** Two folders with the same name could not be told apart in the lists and filters. */
     private function nameRules(Request $request, ?Folder $ignore = null): array
     {
-        $unique = Rule::unique('folders', 'name')->where('user_id', $request->user()->id);
+        $rules = ['required', 'string', 'max:120', EncryptedNoteLink::rule()];
+        // Saving the name it already has is fine, also for one of two folders that share a name from before this rule.
+        if ($ignore === null || $request->input('name') !== $ignore->name) {
+            $rules[] = Rule::unique('folders', 'name')->where('user_id', $request->user()->id)->ignore($ignore?->id);
+        }
 
-        return ['name' => ['required', 'string', 'max:120', EncryptedNoteLink::rule(), $ignore ? $unique->ignore($ignore->id) : $unique]];
+        return ['name' => $rules];
     }
 
     private function nameMessages(): array

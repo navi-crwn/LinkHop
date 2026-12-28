@@ -4,7 +4,7 @@
             <h2 id="shorten" class="text-xl font-bold">{{ __('Shorten a link') }}</h2>
             <ol class="mt-4 space-y-2.5">
                 <li>{!! __('Paste the long link on the <a href=":url">home page</a>.', ['url' => route('home')]) !!}</li>
-                <li>{{ __('Optional: pick your own slug, a password or an expiry date.') }}</li>
+                <li>{{ __('Optional: pick your own slug. Signed in, you can also add a password or an expiry date.') }}</li>
                 <li>{!! __('Press <strong>Shorten</strong> and copy your link, or download its QR code.') !!}</li>
             </ol>
         </section>
@@ -17,7 +17,7 @@
 
             <section class="rounded-3xl border border-slate-200/80 bg-white/70 p-6 dark:border-white/10 dark:bg-white/[0.03]">
                 <h2 id="guest" class="text-lg font-bold">{{ __('Keep a guest link') }}</h2>
-                <p class="mt-2 text-sm text-slate-600 dark:text-white/70">{{ __('Guest links are deleted after :idle days without a click, and after :max days at most. Sign up for a free HOP ID to keep links and see their stats.', ['idle' => $idleDays, 'max' => $maxDays]) }}</p>
+                <p class="mt-2 text-sm text-slate-600 dark:text-white/70">{{ __('Guest links are deleted after :idle days without a click, and after :max days at most. To keep them, sign in with a free HOP ID in the same browser and press “:claim” on the dashboard. You then see their stats too.', ['idle' => $idleDays, 'max' => $maxDays, 'claim' => __('Claim')]) }}</p>
             </section>
 
             <section class="rounded-3xl border border-slate-200/80 bg-white/70 p-6 dark:border-white/10 dark:bg-white/[0.03]">
@@ -37,7 +37,7 @@
 
             <section class="rounded-3xl border border-slate-200/80 bg-white/70 p-6 dark:border-white/10 dark:bg-white/[0.03]">
                 <h2 id="old" class="text-lg font-bold">{{ __('Old links') }}</h2>
-                <p class="mt-2 text-sm text-slate-600 dark:text-white/70">{!! __('Short links moved to <code>hel.ink/l/slug</code> on 28 October 2026. The old form <code>hel.ink/slug</code> redirects there until 27 November 2026.') !!}</p>
+                <p class="mt-2 text-sm text-slate-600 dark:text-white/70">{!! __('Short links moved to <code>hel.ink/l/slug</code> on 28 October 2026. The old form <code>hel.ink/slug</code> was promised until 27 November 2026 only, so change it wherever you still use it.') !!}</p>
             </section>
         </div>
 

@@ -11,7 +11,7 @@
     @endphp
     <section {{ $attributes->class(['glass-card' => $card]) }}>
         <h2 class="section-title">{{ __('Split test results') }}</h2>
-        <p class="mt-1 text-xs text-muted">{{ __('Visitors are sent to one address by weight, and the same visitor keeps seeing the same one. A matching routing rule comes first.') }}</p>
+        <p class="mt-1 text-xs text-muted">{{ __('Visitors are sent to one address by weight, and the same visitor keeps seeing the same one. A matching routing rule comes first.') }} {{ __('Clicks of the last :days days.', ['days' => (int) config('shortener.analytics_days')]) }}</p>
         <ul class="mt-3 space-y-1.5">
             @foreach ($variants as $i => $variant)
                 @php
@@ -25,7 +25,7 @@
                         <span class="chip-blue shrink-0">{{ chr(65 + $i) }}</span>
                         <span class="min-w-0 flex-1 basis-40 truncate text-ink" title="{{ $variant['url'] }}">{{ $variant['url'] }}</span>
                         <span class="shrink-0 text-xs text-muted">{{ __('Weight :share', ['share' => $planned.'%']) }}</span>
-                        <span class="shrink-0 font-semibold tabular-nums text-ink">{{ number_format($n) }} <span class="font-normal text-muted">({{ $actual }}%)</span></span>
+                        <span class="shrink-0 font-semibold tabular-nums text-ink">{{ num($n) }} <span class="font-normal text-muted">({{ $actual }}%)</span></span>
                     </div>
                 </li>
             @endforeach

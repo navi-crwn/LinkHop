@@ -627,7 +627,7 @@
                     </div>
                     <span class="text-[10px]" style="color: {{ $isDarkTheme ? '#94a3b8' : '#64748b' }};">LinkedIn</span>
                 </a>
-                <a href="mailto:?subject={{ urlencode($bioPage->title) }}&body={{ urlencode(public_url('b/'.$bioPage->slug)) }}" class="flex flex-col items-center gap-1 p-2 rounded-lg transition-colors hover:bg-black/5" title="Email">
+                <a href="mailto:?subject={{ rawurlencode($bioPage->title) }}&body={{ rawurlencode(public_url('b/'.$bioPage->slug)) }}" class="flex flex-col items-center gap-1 p-2 rounded-lg transition-colors hover:bg-black/5" title="Email">
                     <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: #64748b;">
                         <svg class="w-5 h-5" style="color: #ffffff;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                     </div>
@@ -647,7 +647,7 @@
                 </div>
             </div>
             <div class="flex items-center justify-between mt-3 pt-3 border-t" style="border-color: {{ $isDarkTheme ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' }};">
-                <a href="{{ route('report.create', ['slug' => $bioPage->slug]) }}" class="text-xs text-red-500 hover:text-red-600 flex items-center gap-1">
+                <a href="{{ route('report.create', ['url' => public_url('b/'.$bioPage->slug)]) }}" class="text-xs text-red-500 hover:text-red-600 flex items-center gap-1">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                     Report
                 </a>

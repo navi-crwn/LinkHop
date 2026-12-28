@@ -56,16 +56,16 @@
                 </div>
                 <div class="grid gap-3 sm:grid-cols-[1fr_6rem]">
                     <div>
-                        <label class="label">{{ __('WhatsApp number') }}</label>
+                        <label x-label class="label">{{ __('WhatsApp number') }}</label>
                         <input type="text" inputmode="tel" x-model="row.number" x-bind:name="'wa_numbers[' + i + '][number]'" maxlength="24" placeholder="+1 555 555 0101" dir="ltr" autocomplete="off" spellcheck="false" class="input">
                     </div>
                     <div x-show="{{ $modeVar }} === 'weighted'">
-                        <label class="label">{{ __('Weight') }}</label>
+                        <label x-label class="label">{{ __('Weight') }}</label>
                         <input type="number" min="1" max="{{ WhatsAppRotator::MAX_WEIGHT }}" inputmode="numeric" x-model="row.weight" x-bind:name="'wa_numbers[' + i + '][weight]'" class="input">
                     </div>
                 </div>
                 <div>
-                    <label class="label">{{ __('Prefilled message (optional)') }}</label>
+                    <label x-label class="label">{{ __('Prefilled message (optional)') }}</label>
                     <textarea rows="2" x-model="row.message" x-bind:name="'wa_numbers[' + i + '][message]'" maxlength="{{ WhatsAppRotator::MAX_MESSAGE }}" class="input"></textarea>
                 </div>
             </fieldset>

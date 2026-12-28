@@ -1,6 +1,6 @@
 <p align="center">🌐 <a href="README.md">English</a> · <b>简体中文</b> · <a href="README.de.md">Deutsch</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a></p>
 
-# LinkHop — LinkHop · 短链接、二维码与点击统计
+# LinkHop · 短链接、二维码与点击统计
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
@@ -31,24 +31,26 @@ curl -fsSL https://raw.githubusercontent.com/navi-crwn/LinkHop/main/install.sh |
 
 ## HOP 短链接工具
 
-快速且保护隐私的短链接工具，支持自定义别名、二维码、深度点击分析和威胁扫描。属于 HOP 家族。
+短链接工具：支持自定义后缀、二维码、点击统计和链接检查。点击记录中不保存访客的 IP 地址。属于 HOP 家族。
 
 <a id="features"></a>
 
 ## 功能特性
 
-- **极速缩短链接**: 自定义易记别名或随机标识，通过 hel.ink/l/{slug} 提供低延迟即时跳转。
-- **动态二维码**: 生成高质量 SVG/PNG 二维码，适用于印刷、包装与线上分享。
-- **深度点击分析**: 实时追踪访客国家（GeoIP）、访问设备、浏览器、操作系统及来源网站。
-- **自动威胁防护**: 通过 hop/safety 与共享黑名单进行主动扫描，守护访客安全。
-- **细粒度链接控制**: 为敏感链接设置有效期、最大点击次数以及访问密码保护。
-- **文件夹与标签整理**: 将链接归类到文件夹并设置营销标签，实现团队高效管理与汇总报表。
-- **HOP ID 单点登录**: 使用统一的 HOP ID 登录，无需重复注册或维护多套会话。
-- **开发者 REST API**: 提供带有权限范围的完整 API，便于自动化创建与监控链接。
+- **短链接**: 自定义后缀或随机后缀，地址为 hel.ink/l/{slug}。无需账号：访客链接最长保留 30 天。
+- **二维码**: 每个链接都有二维码，支持 PNG、SVG 和 JPG。以后更改目标地址，已印刷的二维码仍然有效。
+- **点击统计**: 查看点击来源：国家（GeoIP）、设备、浏览器、操作系统和来源网站。时间范围可选 24 小时、7 天、30 天，或最近 30 天内的自选日期。
+- **自动安全检查**: 目标地址会经过 hop/safety 和共享的域名黑名单检查，指向另一个短链接的链接会被拒绝。
+- **链接设置**: 开始和到期日期、点击上限、密码和备用地址。还可以用规则按国家、语言、设备或浏览器把访客送往其他地址，或把访客分流到不同页面。
+- **文件夹与标签**: 用文件夹和标签整理链接。可以一次选中多个链接，统一移入文件夹、添加标签，或开启和关闭。
+- **HOP ID 单点登录**: 用 HOP ID 登录一次，同一个账号可用于所有 HOP 应用。
+- **开发者 REST API**: 用带权限范围的令牌创建、列出、读取和删除链接。链接有变化时，签名 Webhook 会通知你自己的服务器。
+
+更多功能（规则、应用商店链接、WhatsApp 号码、CSV 导入、Webhook）见英文版 [README](README.md#features)。
 
 <a id="run"></a>
 
-## 自建您的 LinkHop
+## 自建你的 LinkHop
 
 LinkHop 运行在标准现代 PHP 与 Laravel 环境上。
 
@@ -67,13 +69,13 @@ php artisan serve
 ## 常见问题
 
 **Link-in-bio 页面去哪儿了？**
-个人主页功能已独立升级为 BioHop (bio.hel.ink)。旧版 bio 链接仍会自动跳转。
+Bio 页面现在在 BioHop (bio.hel.ink) 中制作，这是使用同一账号的独立应用。原有的 bio 链接（hel.ink/b/ 加名称）地址不变。
 
 **我可以使用自定义短网址吗？**
-可以，登录用户可以为可用范围内的任意链接指定自定义后缀。
+可以，有没有账号都行，只要该后缀未被占用且允许使用。删除链接后，其名称会为你保留 90 天。
 
 **点击统计如何保护用户隐私？**
-系统只对统计数据进行匿名聚合，绝不记录原始敏感数据或出售访客画像，日志也会定期清理。
+点击记录中不保存 IP 地址，详细信息在 30 天后删除。除非服务器所有者主动开启，否则不会把该地址发送给外部查询服务。不使用这类服务时，被识别为 VPN 或代理的访问会变少。
 
 **LinkHop 是开源的吗？**
 是的，LinkHop 遵循宽松的 MIT 许可证，任何人均可自由使用和自建托管。
@@ -97,6 +99,7 @@ LinkHop 所需的一切都在公开仓库中：不需要私有仓库、令牌或
 
 - **安装顺序**：先装[中心](https://github.com/navi-crwn/HEL.ink)，再装 LinkHop。`./install.sh --hub new` 会同时安装两者。
 - **最少设置**：`APP_URL`, `PUBLIC_URL`, `HOP_APP=linkhop`, `HOP_HUB_URL`, `HOP_SSO_SECRET` (与中心相同), `DB_*` (中心的数据库), `HOP_TRUSTED_HOSTS` (你自己的主机名); 使用 Imperium 时: `HOP_CONTROL_URL`。
+- **需要一直运行**：`php artisan queue:work`（统计点击、发送邮件）和 `php artisan schedule:work`（30 天后删除点击明细、清理旧的访客链接、重复安全检查、每晚备份）。后者也可以用 cron 代替：`* * * * * cd /path/to/LinkHop && php artisan schedule:run`。
 - **单独运行或加入家族**：LinkHop 不能脱离中心运行。在家族中，它与中心共用数据库和 `HOP_SSO_SECRET`。
 - **没有 Imperium 时**：`/admin` 只显示一条说明。账户可在中心自己的管理页面中管理，另可使用 签名的 `/api/hop/*` API 和 artisan 命令。
 <!-- self-hosting:end -->

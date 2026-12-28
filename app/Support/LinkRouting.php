@@ -76,25 +76,25 @@ class LinkRouting
         ];
     }
 
-    /** Add the problems the plain rules cannot say (conditions, safety, loops) to a validator. */
-    public static function check(Validator $validator, array $input): void
+    /** Add the problems the plain rules cannot say (conditions, safety, loops) to a validator. $link: the saved link being edited. */
+    public static function check(Validator $validator, array $input, ?Link $link = null): void
     {
         $rules = $input['routing_rules'] ?? [];
         $variants = $input['ab_variants'] ?? [];
         if (is_array($rules) && ! $validator->errors()->has('routing_rules')) {
-            foreach (self::problems($rules) as $field => $message) {
+            foreach (self::problems($rules, $link) as $field => $message) {
                 $validator->errors()->add($field, $message);
             }
         }
         if (is_array($variants) && ! $validator->errors()->has('ab_variants')) {
-            foreach (AbSplit::problems(AbSplit::tidy($variants)) as $field => $message) {
+            foreach (AbSplit::problems(AbSplit::tidy($variants), $link) as $field => $message) {
                 $validator->errors()->add($field, $message);
             }
         }
     }
 
     /** @return array<string, string> */
-    public static function problems(array $rules): array
+    public static function problems(array $rules, ?Link $link = null): array
     {
         $problems = [];
         foreach (self::tidyRules($rules) as $i => $rule) {
@@ -122,7 +122,7 @@ class LinkRouting
             if ($rule['country'] === [] && $rule['language'] === [] && $rule['device'] === 'any' && $rule['os'] === 'any' && $rule['browser'] === 'any') {
                 $problems["routing_rules.$i"] = __('Rule :n needs at least one condition: a country, language, device, system or browser.', ['n' => $n]);
             }
-            if ($problem = self::addressProblem($rule['url'])) {
+            if ($problem = self::addressProblem($rule['url'], $link)) {
                 $problems["routing_rules.$i.url"] = __('Rule :n: :problem', ['n' => $n, 'problem' => __($problem)]);
             }
         }
@@ -131,7 +131,7 @@ class LinkRouting
     }
 
     /** Why an address cannot be a destination, or null when it is fine. It has to pass the same safety checks as the main address. */
-    public static function addressProblem(string $url): ?string
+    public static function addressProblem(string $url, ?Link $link = null): ?string
     {
         if (trim($url) === '') {
             return 'Add the address visitors should go to.';
@@ -142,11 +142,14 @@ class LinkRouting
         if (LinkLimits::pointsAtShortLinks($url)) {
             return 'The address cannot be another short link: it could send visitors in a circle.';
         }
+        if ($problem = LinkLimits::hostProblem($url, $link)) {
+            return $problem;
+        }
 
         return app(LinkSafety::class)->rejectionReason($url);
     }
 
-    /** A destination as people type it: trimmed, https:// added when there is no scheme. */
+    /** A destination as people type it: trimmed, https:// added when there is no scheme, written the way it is sent. */
     public static function address(mixed $url): string
     {
         $url = is_scalar($url) ? trim((string) $url) : '';
@@ -154,7 +157,22 @@ class LinkRouting
         // Only a bare address gets https://; anything that already names a scheme (ftp:, javascript:) is left for the checks to refuse.
         $hasScheme = preg_match('#^[a-z][a-z0-9+.\-]*:#i', $url) && ! preg_match('#^[^/:]+:\d+(/|$)#', $url);
 
-        return $url !== '' && ! $hasScheme ? 'https://'.$url : $url;
+        return self::written($url !== '' && ! $hasScheme ? 'https://'.$url : $url);
+    }
+
+    /**
+     * The same web address the way a browser sends it: https://münchen.de/ä is https://xn--mnchen-3ya.de/%C3%A4. The checks
+     * for a complete address and the lists of blocked domains know only that form. Anything else comes back as it is.
+     */
+    public static function written(string $url): string
+    {
+        if (! preg_match('/[^\x00-\x7f]/', $url) || ! mb_check_encoding($url, 'UTF-8')
+            || ! preg_match('~^(https?://(?:[^/?#@]*@)?)([^/?#:@]+)(.*)$~isu', $url, $m)) {
+            return $url;
+        }
+        $host = preg_match('/[^\x00-\x7f]/', $m[2]) ? idn_to_ascii($m[2], IDNA_NONTRANSITIONAL_TO_ASCII, INTL_IDNA_VARIANT_UTS46) : $m[2];
+
+        return $host === false ? $url : preg_replace_callback('/[^\x00-\x7f]+/', fn ($text) => rawurlencode($text[0]), $m[1].$host.$m[3]);
     }
 
     /**
@@ -174,7 +192,7 @@ class LinkRouting
         if ($ua['bot']) {
             return $default;
         }
-        if ($url = self::match($rules, $ua, $request->header('Accept-Language'), fn () => self::countryOf((string) $request->ip()))) {
+        if ($url = self::match($rules, $ua, $request->header('Accept-Language'), fn () => self::countryOf($request))) {
             return ['url' => $url, 'variant' => null];
         }
         if ($variants) {
@@ -302,8 +320,13 @@ class LinkRouting
         };
     }
 
-    private static function countryOf(string $ip): ?string
+    /** From Cloudflare when it is in front, else from the local database. */
+    private static function countryOf(Request $request): ?string
     {
+        if ($code = VisitorCountry::code(VisitorCountry::header($request))) {
+            return $code;
+        }
+        $ip = (string) $request->ip();
         try {
             return $ip === '' ? null : app(GeoIpService::class)->country($ip);
         } catch (\Throwable) {

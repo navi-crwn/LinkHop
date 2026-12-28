@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LinkHop · Enlaces cortos, códigos QR y analítica de clics</title>
-  <meta name="description" content="Acortador de enlaces rápido y respetuoso con la privacidad con slugs personalizados, códigos QR y análisis profundo. Parte de HOP.">
+  <meta name="description" content="Acortador de enlaces con slugs personalizados, códigos QR, analítica de clics y comprobación de enlaces. La dirección IP de los visitantes no se guarda con el clic. Parte de la familia HOP.">
   <link rel="canonical" href="https://navi-crwn.github.io/LinkHop/es/">
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css">
@@ -23,7 +23,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkHop">
   <meta property="og:title" content="LinkHop · Acortador de enlaces HOP">
-  <meta property="og:description" content="Acortador de enlaces rápido y respetuoso con la privacidad con slugs personalizados, códigos QR y análisis profundo. Parte de HOP.">
+  <meta property="og:description" content="Acortador de enlaces con slugs personalizados, códigos QR, analítica de clics y comprobación de enlaces. La dirección IP de los visitantes no se guarda con el clic. Parte de la familia HOP.">
   <meta property="og:url" content="https://navi-crwn.github.io/LinkHop/es/">
   <meta property="og:image" content="https://navi-crwn.github.io/LinkHop/og.png">
   <meta property="og:image:width" content="1200">
@@ -80,14 +80,14 @@
     <section id="features" aria-labelledby="features-h">
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Características</h2>
       <ul class="features">
-        <li><strong>Acortamiento ultrarrápido</strong><p>Slugs personalizados o identificadores aleatorios servidos en hel.ink/l/{slug} con baja latencia.</p></li>
-        <li><strong>Códigos QR dinámicos</strong><p>Genera códigos QR en SVG/PNG de alta resolución para imprimir o compartir en línea.</p></li>
-        <li><strong>Analítica profunda de clics</strong><p>Mira de dónde vienen los clics: país (GeoIP), dispositivo, navegador, sistema operativo y origen. Elige 24 horas, 7, 30 o 90 días, o tus propias fechas, hasta un año.</p></li>
-        <li><strong>Seguridad automatizada</strong><p>Los destinos se revisan con hop/safety y una lista compartida de dominios bloqueados, y se rechaza un enlace que apunta a otro enlace corto.</p></li>
-        <li><strong>Controles detallados</strong><p>Configura fecha de caducidad, límite de clics y contraseña para enlaces sensibles.</p></li>
+        <li><strong>Enlaces cortos</strong><p>Un slug propio o aleatorio, en hel.ink/l/{slug}. No hace falta cuenta: un enlace de invitado dura hasta 30 días.</p></li>
+        <li><strong>Códigos QR</strong><p>Un código QR para cada enlace, en PNG, SVG o JPG. Puedes cambiar el destino después y el código impreso sigue funcionando.</p></li>
+        <li><strong>Analítica de clics</strong><p>Mira de dónde vienen los clics: país (GeoIP), dispositivo, navegador, sistema operativo y origen. Elige 24 horas, 7 o 30 días, o tus propias fechas dentro de los últimos 30 días.</p></li>
+        <li><strong>Revisión automática de los destinos</strong><p>Los destinos se revisan con hop/safety y una lista compartida de dominios bloqueados, y se rechaza un enlace que apunta a otro enlace corto.</p></li>
+        <li><strong>Opciones de cada enlace</strong><p>Fecha de inicio y de caducidad, límite de clics, contraseña y dirección alternativa. Las reglas llevan a los visitantes a otra dirección según país, idioma, dispositivo o navegador, o los reparten entre varias páginas.</p></li>
         <li><strong>Carpetas y etiquetas</strong><p>Ordena los enlaces en carpetas y ponles etiquetas. Selecciona varios enlaces para moverlos a una carpeta, etiquetarlos o activarlos y desactivarlos de una vez.</p></li>
-        <li><strong>Inicio de sesión con HOP ID</strong><p>Inicia sesión con tu cuenta central HOP ID sin credenciales redundantes.</p></li>
-        <li><strong>API REST para desarrolladores</strong><p>API completa con tokens de autenticación por ámbitos para automatizar tus flujos.</p></li>
+        <li><strong>Inicio de sesión con HOP ID</strong><p>Inicia sesión una vez con tu HOP ID. La misma cuenta sirve en todas las apps HOP.</p></li>
+        <li><strong>API REST para desarrolladores</strong><p>Crea, lista, lee y elimina enlaces con tokens por permisos. Los webhooks firmados avisan a tu servidor cuando cambia un enlace.</p></li>
       </ul>
     </section>
 
@@ -105,15 +105,15 @@
       <h2 id="faq-h">Preguntas frecuentes</h2>
       <details>
         <summary>¿Qué pasó con las páginas link-in-bio?</summary>
-        <p>Las páginas bio se han trasladado a BioHop (bio.hel.ink) como una aplicación dedicada. Los enlaces antiguos redirigen automáticamente.</p>
+        <p>Las páginas bio se crean en BioHop (bio.hel.ink), una app aparte con la misma cuenta. Sus enlaces, hel.ink/b/ y un nombre, siguen igual.</p>
       </details>
       <details>
         <summary>¿Puedo usar slugs personalizados?</summary>
-        <p>Sí, los usuarios registrados pueden elegir slugs propios siempre que estén disponibles.</p>
+        <p>Sí, con o sin cuenta, siempre que el slug esté libre y permitido. Si eliminas un enlace, su nombre se reserva para ti durante 90 días.</p>
       </details>
       <details>
         <summary>¿Cómo se protege la privacidad en las estadísticas?</summary>
-        <p>Los datos se agregan sin almacenar información personal ni vender perfiles, y los registros se limpian periódicamente.</p>
+        <p>El clic se guarda sin la dirección IP y sus detalles se borran después de 30 días. La dirección no se envía a servicios de consulta externos, salvo que el dueño del servidor active alguno. Sin ellos se reconocen menos visitas como VPN o proxy.</p>
       </details>
       <details>
         <summary>¿Es LinkHop gratuito y de código abierto?</summary>

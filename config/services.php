@@ -40,13 +40,12 @@ return [
         'url' => env('CITADEL_URL'),
         'sso_secret' => env('CITADEL_SSO_SECRET'),
     ],
+    // The check against bots on the guest link form and the abuse report. Without keys those forms are refused in production,
+    // so that a lost key never switches it off by itself; TURNSTILE_ENABLED=false goes without it on purpose.
     'turnstile' => [
+        'enabled' => (bool) env('TURNSTILE_ENABLED', true),
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret' => env('TURNSTILE_SECRET_KEY'),
-    ],
-    'ip_api' => [
-        'base_url' => 'http://ip-api.com/json/',
-        'fields' => '66846719', // country,countryCode,region,regionName,city,isp,org,as
     ],
     'ipinfo' => [
         'api_key' => env('IPINFO_API_KEY'), // Optional, 50k/month free without key
@@ -62,6 +61,20 @@ return [
     ],
     'ipqualityscore' => [
         'api_key' => env('IPQUALITYSCORE_API_KEY'), // Required, 5k/month free
+    ],
+    // Services that are given a visitor's IP address, one switch each, off by default (App\Support\OutsideLookups).
+    // The first five say where a visitor is and are asked only when the local database has no answer; the last four
+    // say whether a visitor uses a VPN or proxy.
+    'visitor_lookups' => [
+        'freeipapi' => env('SEND_VISITOR_IP_TO_FREEIPAPI', false),
+        'ipapi' => env('SEND_VISITOR_IP_TO_IPAPI_COM', false),
+        'ipapico' => env('SEND_VISITOR_IP_TO_IPAPI_CO', false),
+        'ipinfo' => env('SEND_VISITOR_IP_TO_IPINFO', false),
+        'abstractapi' => env('SEND_VISITOR_IP_TO_ABSTRACTAPI', false),
+        'proxycheck' => env('SEND_VISITOR_IP_TO_PROXYCHECK', false),
+        'iphub' => env('SEND_VISITOR_IP_TO_IPHUB', false),
+        'ipqualityscore' => env('SEND_VISITOR_IP_TO_IPQUALITYSCORE', false),
+        'vpnapi' => env('SEND_VISITOR_IP_TO_VPNAPI', false),
     ],
     'geolite' => [
         'account_id' => env('GEOLITE_ACCOUNT_ID'),

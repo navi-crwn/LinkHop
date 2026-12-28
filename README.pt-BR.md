@@ -1,6 +1,6 @@
 <p align="center">🌐 <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.de.md">Deutsch</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ja.md">日本語</a> · <b>Português (Brasil)</b> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a></p>
 
-# LinkHop — LinkHop · Links curtos, códigos QR e análise de cliques
+# LinkHop · Links curtos, códigos QR e análise de cliques
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
@@ -31,20 +31,22 @@ A partir de um clone: `./install.sh` · atualizar: `./update.sh` · remover: `./
 
 ## O encurtador de links HOP
 
-Encurtador de links rápido e focado em privacidade, com slugs personalizados, códigos QR, estatísticas e proteção contra ameaças.
+Encurtador de links com slugs personalizados, códigos QR, análise de cliques e verificação de links. O endereço IP dos visitantes não é guardado com o clique. Parte da família HOP.
 
 <a id="features"></a>
 
 ## Recursos
 
-- **Encurtamento ultrarrápido**: Slugs personalizados ou identificadores instantâneos em hel.ink/l/{slug} com baixa latência.
-- **Códigos QR dinâmicos**: Crie códigos QR em alta resolução nos formatos SVG e PNG prontos para impressão ou compartilhamento.
-- **Análise detalhada de cliques**: Acompanhe países de origem (GeoIP), aparelhos, navegadores, sistemas operacionais e referenciadores em tempo real.
-- **Proteção automatizada contra ameaças**: Verificação proativa via hop/safety e listas de bloqueio compartilhadas para manter seus usuários seguros.
-- **Controles avançados de links**: Defina prazos de expiração, limites de cliques e proteção por senha para destinos confidenciais.
-- **Pastas e marcadores**: Agrupe seus links em pastas e use tags para monitorar campanhas de marketing com relatórios consolidados.
-- **Logon único com HOP ID**: Conecte-se com seu login central HOP ID sem precisar gerenciar contas adicionais.
-- **API REST para desenvolvedores**: API completa com autenticação por tokens para criar e acompanhar links de forma programática.
+- **Links curtos**: Um slug seu ou aleatório, em hel.ink/l/{slug}. Não precisa de conta: um link de convidado fica por até 30 dias.
+- **Códigos QR**: Um código QR para cada link, em PNG, SVG ou JPG. Você pode mudar o destino depois, e o código impresso continua funcionando.
+- **Análise de cliques**: Veja de onde vêm os cliques: país (GeoIP), aparelho, navegador, sistema operacional e origem. Escolha 24 horas, 7 ou 30 dias, ou suas próprias datas dentro dos últimos 30 dias.
+- **Verificação automática dos destinos**: Os destinos são verificados pelo hop/safety e por uma lista compartilhada de domínios bloqueados, e um link que aponta para outro link curto é recusado.
+- **Opções do link**: Data de início e de expiração, limite de cliques, senha e endereço alternativo. Regras enviam visitantes a outro endereço por país, idioma, aparelho ou navegador, ou os dividem entre páginas.
+- **Pastas e tags**: Organize links em pastas e marque-os com tags. Selecione vários links para movê-los para uma pasta, adicionar uma tag ou ativá-los e desativá-los de uma vez.
+- **Login único com HOP ID**: Entre uma vez com seu HOP ID. A mesma conta vale em todos os apps HOP.
+- **API REST para desenvolvedores**: Crie, liste, leia e exclua links com tokens por permissões. Webhooks assinados avisam seu servidor quando um link muda.
+
+Outros recursos (regras, link para lojas de apps, números de WhatsApp, importação de CSV, webhooks) estão no [README](README.md#features) em inglês.
 
 <a id="run"></a>
 
@@ -67,13 +69,13 @@ php artisan serve
 ## Perguntas frequentes
 
 **O que aconteceu com as páginas link-in-bio?**
-O recurso de bio evoluiu para um aplicativo independente e dedicado chamado BioHop (bio.hel.ink). Links antigos continuam redirecionando normalmente.
+As páginas bio são feitas no BioHop (bio.hel.ink), um app separado com a mesma conta. Os links delas, hel.ink/b/ e um nome, continuam iguais.
 
 **Posso usar palavras personalizadas nos links?**
-Sim, usuários conectados podem escolher o slug personalizado que preferirem, desde que esteja livre.
+Sim, com ou sem conta, desde que o slug esteja livre e seja permitido. Quando você exclui um link, o nome fica reservado para você por 90 dias.
 
 **Como as estatísticas respeitam a privacidade?**
-Os dados são computados de forma agregada e anônima, sem venda de perfis, e os registros brutos são limpos rotineiramente.
+O clique é guardado sem o endereço IP, e os detalhes são excluídos após 30 dias. O endereço não é enviado a serviços de consulta externos, a menos que o dono do servidor ative um. Sem eles, menos visitas são reconhecidas como VPN ou proxy.
 
 **O LinkHop é gratuito e de código aberto?**
 Sim, o LinkHop é distribuído sob a permissiva licença MIT.
@@ -113,13 +115,14 @@ Tudo o que o LinkHop precisa está em repositórios públicos: nenhum repositór
 
 - **Ordem de instalação**: primeiro o [hub](https://github.com/navi-crwn/HEL.ink), depois o LinkHop. `./install.sh --hub new` instala os dois.
 - **Configuração mínima**: `APP_URL`, `PUBLIC_URL`, `HOP_APP=linkhop`, `HOP_HUB_URL`, `HOP_SSO_SECRET` (o mesmo do hub), `DB_*` (o banco de dados do hub), `HOP_TRUSTED_HOSTS` (seus nomes de host); com o Imperium: `HOP_CONTROL_URL`.
+- **Deixe rodando**: `php artisan queue:work` (conta os cliques e envia os e-mails) e `php artisan schedule:work` (apaga os detalhes dos cliques depois de 30 dias e os links de visitantes antigos, repete as verificações de segurança e faz o backup de toda noite). No lugar do segundo, você pode usar o cron: `* * * * * cd /path/to/LinkHop && php artisan schedule:run`.
 - **Sozinho ou na família**: o LinkHop não funciona sem um hub. Na família, ele compartilha o banco de dados e o `HOP_SSO_SECRET` do hub.
 - **Sem o Imperium**: `/admin` mostra um aviso. Gerencie as contas nas páginas de administração do próprio hub e use a API assinada `/api/hop/*` e os comandos artisan.
 <!-- self-hosting:end -->
 
 ## Ajuda e suporte
 
-Encontrou um problema ou precisa de ajuda? Abra uma issue no <a href="https://github.com/navi-crwn/LinkHop/issues">GitHub Issues</a>ou envie uma pull request.
+Encontrou um problema ou precisa de ajuda? Abra uma issue no <a href="https://github.com/navi-crwn/LinkHop/issues">GitHub Issues</a>  ou envie uma pull request.
 
 ---
 

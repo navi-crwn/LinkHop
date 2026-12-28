@@ -19,10 +19,10 @@
     </x-page-header>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div class="stat"><p class="stat-label">Views</p><p class="stat-value">{{ number_format($stats['totalViews']) }}</p></div>
-        <div class="stat"><p class="stat-label">Link clicks</p><p class="stat-value">{{ number_format($stats['totalClicks']) }}</p></div>
+        <div class="stat"><p class="stat-label">Views</p><p class="stat-value">{{ num($stats['totalViews']) }}</p></div>
+        <div class="stat"><p class="stat-label">Link clicks</p><p class="stat-value">{{ num($stats['totalClicks']) }}</p></div>
         <div class="stat"><p class="stat-label">Click rate</p><p class="stat-value">{{ $stats['ctr'] }}%</p></div>
-        <div class="stat"><p class="stat-label">Active links</p><p class="stat-value">{{ number_format($stats['activeLinks']) }}</p></div>
+        <div class="stat"><p class="stat-label">Active links</p><p class="stat-value">{{ num($stats['activeLinks']) }}</p></div>
     </div>
 
     <div class="grid grid-cols-1 gap-3 lg:grid-cols-3">
@@ -52,7 +52,7 @@
                     <li class="px-4 py-2">
                         <p class="truncate text-sm text-ink">{{ $click->bioLink->icon ?? '' }} {{ $click->bioLink->title ?? 'Removed link' }}</p>
                         <p class="flex items-center gap-1.5 truncate text-xs text-muted">
-                            @if ($click->country){!! country_flag($click->country) !!}@endif
+                            @if ($click->country){!! country_flag($click->country, country_name($click->country)) !!}@endif
                             <span class="truncate">{{ ucfirst($click->device ?? 'unknown') }} · {{ $click->browser ?? 'unknown' }} · {{ $click->clicked_at?->diffForHumans(null, true) }}</span>
                         </p>
                     </li>

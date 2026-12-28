@@ -2,6 +2,7 @@
 
 use App\Models\Link;
 use App\Services\TurnstileService;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -66,6 +67,7 @@ test('the landing and the abuse form render the turnstile widget container when 
 });
 
 test('the queue health endpoint is reachable (not swallowed by the short-link catch-all)', function () {
+    cache(['queue:heartbeat' => now()->toDateTimeString()], 300);
     $this->getJson('/health/queue')->assertOk()->assertJsonStructure(['status', 'last_heartbeat']);
 });
 
@@ -87,4 +89,36 @@ test('the guest form is wired for Alpine: component, container, hidden token fie
     expect($form[0] ?? '')->toContain('x-data="turnstileForm(')->toContain('x-on:submit="handleSubmit($event)"')
         ->toContain('x-ref="captcha"')->toContain('name="cf-turnstile-response"');
     expect(file_get_contents(resource_path('js/app.js')))->toContain('window.turnstileForm = ')->toContain('Alpine.start()');
+});
+
+test('in production without keys the forms say why nobody can send them', function () {
+    config(['services.turnstile.secret' => '', 'services.turnstile.site_key' => '']);
+    app()->detectEnvironment(fn () => 'production');
+    foreach (['/', '/report-abuse'] as $page) {
+        $this->get($page)->assertOk()->assertSee('TURNSTILE_ENABLED=false')->assertDontSee('id="turnstile-script"', false);
+    }
+    $this->withoutMiddleware(ValidateCsrfToken::class);
+    $this->post('/shorten', ['target_url' => 'https://example.com/a'])->assertSessionHasErrors(['turnstile' => TurnstileService::message()]);
+    // One key alone does not help either.
+    config(['services.turnstile.secret' => 'only-the-secret']);
+    $this->get('/')->assertSee('TURNSTILE_ENABLED=false');
+    app()->detectEnvironment(fn () => 'testing');
+});
+
+test('switched off on purpose, guests can make links in production and the limits stay', function () {
+    config(['services.turnstile.enabled' => false, 'services.turnstile.secret' => 'left-over', 'services.turnstile.site_key' => 'left-over']);
+    Http::fake();
+    app()->detectEnvironment(fn () => 'production');
+    foreach (['/', '/report-abuse'] as $page) {
+        $this->get($page)->assertOk()->assertDontSee('TURNSTILE_ENABLED')->assertDontSee('id="turnstile-script"', false);
+    }
+    $this->get('/privacy')->assertDontSee('Cloudflare Turnstile');
+    $this->withoutMiddleware(ValidateCsrfToken::class);
+    $this->post('/shorten', ['target_url' => 'https://example.com/a'])->assertSessionDoesntHaveErrors('turnstile');
+    Http::assertNotSent(fn (Request $r) => $r->url() === SITEVERIFY);
+    foreach (range(1, 40) as $i) {
+        $status = $this->post('/shorten', ['target_url' => "https://example.com/$i"])->getStatusCode();
+    }
+    expect($status)->toBe(429);
+    app()->detectEnvironment(fn () => 'testing');
 });

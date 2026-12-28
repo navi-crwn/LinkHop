@@ -10,9 +10,9 @@
     x-transition:leave="transition ease-in duration-150"
     x-transition:leave-start="opacity-100"
     x-transition:leave-end="opacity-0"
-    class="fixed inset-0 z-[60] flex items-center justify-center p-4"
+    class="fixed inset-0 z-[60] m-0! flex items-center justify-center p-4"
     {{-- Escape closes the innermost layer only: an option sheet, then an open folder/tag list, then the modal itself. --}}
-    @keydown.escape.window="if (sheet) { closeSheet(); } else if (showFolderModal) { showFolderModal = false; } else if (showTagModal) { showTagModal = false; } else if (activeDropdown) { activeDropdown = null; tagSearch = ''; folderSearch = ''; } else if (panel) { closePanel(); }"
+    @keydown.escape.window="closeTop()"
 >
     <div @click="if (!sheet && !showFolderModal && !showTagModal) { closePanel(); }" class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
     <div
@@ -24,6 +24,8 @@
         x-transition:leave-start="opacity-100 scale-100"
         x-transition:leave-end="opacity-0 scale-95"
         class="relative z-10 w-full max-w-5xl max-h-[90vh] rounded-2xl glass-strong glass-popover no-skin flex flex-col"
+        x-modal="panel"
+        data-modal-close="closeTop()"
         role="dialog"
         aria-modal="true"
         aria-label="{{ __('Create new link') }}"
@@ -31,7 +33,7 @@
         <div x-show="createdLink" class="flex flex-col h-full">
             <div class="flex items-center justify-between border-b border-slate-200 px-4 py-4 sm:px-6 dark:border-slate-800">
                 <div>
-                    <h3 class="text-lg font-semibold text-emerald-600 dark:text-emerald-400">{{ __('Link created') }}</h3>
+                    <h3 class="text-lg font-semibold text-emerald-700 dark:text-emerald-400">{{ __('Link created') }}</h3>
                     <p class="text-sm text-slate-500 dark:text-slate-400">{{ __('Your short link is ready to use') }}</p>
                 </div>
                 <button type="button" aria-label="{{ __('Close') }}" @click="closePanel()" class="icon-btn">
@@ -73,7 +75,7 @@
                                 <p class="text-xs text-slate-500 dark:text-slate-400">{{ __('Download your custom QR code as PNG, JPG, or SVG') }}</p>
                                 <div class="flex flex-wrap gap-2">
                                     <a 
-                                        :href="`/links/${createdLink?.id}/qr/png`" 
+                                        :href="createdLink ? `/links/${createdLink.id}/qr/png` : null" 
                                         download 
                                         class="btn-soft btn-dense"
                                     >
@@ -83,7 +85,7 @@
                                         PNG
                                     </a>
                                     <a 
-                                        :href="`/links/${createdLink?.id}/qr/jpg`" 
+                                        :href="createdLink ? `/links/${createdLink.id}/qr/jpg` : null" 
                                         download 
                                         class="btn-soft btn-dense"
                                     >
@@ -93,7 +95,7 @@
                                         JPG
                                     </a>
                                     <a 
-                                        :href="`/links/${createdLink?.id}/qr/svg`" 
+                                        :href="createdLink ? `/links/${createdLink.id}/qr/svg` : null" 
                                         download 
                                         class="btn-soft btn-dense"
                                     >
@@ -110,7 +112,7 @@
                     <div class="form-actions">
                         <button
                             type="button"
-                            @click="resetForm()"
+                            @click="resetForm(); focusSoon('modal-target-url')"
                             class="btn-outline"
                         >
                             {{ __('Create another link') }}
@@ -146,12 +148,13 @@
                         <div class="space-y-5 p-4 sm:p-6">
                             @csrf
                             <div x-show="!formData.wa_mode">
-                                <label class="label">
+                                <label x-label class="label">
                                     {{ __('Destination URL') }}
                                     <span class="text-red-500">*</span>
                                 </label>
                                 <input 
                                     id="modal-target-url"
+                                    autofocus
                                     type="url" 
                                     x-model="formData.target_url"
                                     @input="error = ''; debouncedFetchOg(); if(!formData.slug) { debouncedGenerateSlug(); }"
@@ -169,7 +172,7 @@
                                 </div>
                             </div>
                             <div>
-                                <label class="label">
+                                <label x-label class="label">
                                     {{ __('Short Link') }}
                                 </label>
                                 <div class="flex gap-2">
@@ -179,7 +182,7 @@
                                         @input="generateQrPreview()"
                                         @input.debounce.350ms="slugCheck.run(formData.slug)"
                                         placeholder="custom-slug"
-                                        pattern="[A-Za-z0-9\-]{3,48}" title="{{ __('Slug can only contain letters, numbers, and hyphens.') }}"
+                                        pattern="[A-Za-z0-9\-]{3,48}" title="{{ __('Slug can only contain letters, numbers, and hyphens.') }}" aria-label="{{ __('Short Link') }}"
                                         class="input min-w-0 flex-1"
                                     >
                                     <button 
@@ -192,15 +195,15 @@
                                 </div>
                                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ __('Leave empty to generate a slug automatically') }}</p>
                                 <p x-show="slugCheck.state === 'ok' || slugCheck.state === 'bad'" x-cloak x-text="slugCheck.message" role="status" aria-live="polite"
-                                   class="mt-1 text-xs" :class="slugCheck.state === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'"></p>
+                                   class="mt-1 text-xs" :class="slugCheck.state === 'ok' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'"></p>
                             </div>
                             <div>
                                 <div class="flex items-center justify-between mb-2">
                                     <div class="flex items-center gap-2">
-                                        <label class="label mb-0!">
+                                        <span class="label mb-0!" id="create-folders-label">
                                             {{ __('Folder') }}
-                                        </label>
-                                        <span x-show="folderSuccess" x-transition class="text-xs text-emerald-600 dark:text-emerald-400">{{ __('Folder created.') }}</span>
+                                        </span>
+                                        <span x-show="folderSuccess" x-transition class="text-xs text-emerald-700 dark:text-emerald-400">{{ __('Folder created.') }}</span>
                                     </div>
                                     <button 
                                         type="button"
@@ -214,7 +217,7 @@
                                     <button
                                         type="button"
                                         @click="activeDropdown = activeDropdown === 'folders' ? null : 'folders'; folderSearch = ''"
-                                        class="input flex items-center justify-between gap-2 text-left" data-ctl="select" data-select="folders"
+                                        class="input flex items-center justify-between gap-2 text-left" data-ctl="select" data-select="folders" id="create-folders" aria-labelledby="create-folders-label create-folders" :aria-expanded="(activeDropdown === 'folders').toString()"
                                     >
                                         <span class="text-sm" x-text="folders.find(f => f.id == formData.folder_id)?.name || @js(__('No folder'))"></span>
                                         <svg class="w-4 h-4 transition-transform" :class="activeDropdown === 'folders' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -263,10 +266,10 @@
                             <div>
                                 <div class="flex items-center justify-between mb-2">
                                     <div class="flex items-center gap-2">
-                                        <label class="label mb-0!">
+                                        <span class="label mb-0!" id="create-tags-label">
                                             {{ __('Tags') }}
-                                        </label>
-                                        <span x-show="tagSuccess" x-transition class="text-xs text-emerald-600 dark:text-emerald-400">{{ __('Tag created.') }}</span>
+                                        </span>
+                                        <span x-show="tagSuccess" x-transition class="text-xs text-emerald-700 dark:text-emerald-400">{{ __('Tag created.') }}</span>
                                     </div>
                                     <button 
                                         type="button"
@@ -281,7 +284,7 @@
                                     <button
                                         type="button"
                                         @click="activeDropdown = activeDropdown === 'tags' ? null : 'tags'; tagSearch = ''"
-                                        class="input flex items-center justify-between gap-2 text-left" data-ctl="select" data-select="tags"
+                                        class="input flex items-center justify-between gap-2 text-left" data-ctl="select" data-select="tags" id="create-tags" aria-labelledby="create-tags-label create-tags" :aria-expanded="(activeDropdown === 'tags').toString()"
                                     >
                                         <span class="text-sm" x-text="tagsLabel()"></span>
                                         <svg class="w-4 h-4 transition-transform" :class="activeDropdown === 'tags' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -397,9 +400,9 @@
                             {{-- QR preview: the "QR code" chip switches it on, this shows what will be generated. --}}
                             <div x-show="qrSettings.generateQr" x-cloak>
                                 <div class="flex items-center justify-between mb-3">
-                                    <label class="label mb-0!">
+                                    <span class="label mb-0!">
                                         {{ __('QR code preview') }}
-                                    </label>
+                                    </span>
                                     <button 
                                         type="button"
                                         @click="openSheet('qr', $el)"
@@ -436,9 +439,9 @@
                             {{-- Compact social card: the platform tabs and the custom fields live in the "Social preview" sheet. --}}
                             <div>
                                 <div class="flex items-center justify-between mb-3">
-                                    <label class="label mb-0!">
+                                    <span class="label mb-0!">
                                         {{ __('Link Preview') }}
-                                    </label>
+                                    </span>
                                     <button 
                                         type="button"
                                         @click="openSheet('og', $el)"
@@ -467,7 +470,7 @@
                                         <div class="p-4">
                                             <p class="text-sm font-semibold text-slate-900 dark:text-white line-clamp-2" x-text="ogData.title || @js(__('Link Title'))"></p>
                                             <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 line-clamp-3" x-text="ogData.description || @js(__('Link description will appear here when you enter a URL or add custom text'))"></p>
-                                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">hel.ink</p>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-3" dir="ltr">{{ public_host() }}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -509,6 +512,8 @@
         <div 
             @click.stop
             data-sheet="utm"
+            x-modal="sheet === 'utm'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Campaign tags (UTM)') }}"
@@ -541,6 +546,8 @@
         <div 
             @click.stop
             data-sheet="schedule"
+            x-modal="sheet === 'schedule'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Schedule & limits') }}"
@@ -556,13 +563,13 @@
             </div>
             <div class="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
                 <div>
-                    <label class="label">{{ __('Starts at') }} <span class="font-normal text-slate-400">(UTC)</span></label>
+                    <label x-label class="label">{{ __('Starts at') }} <span class="font-normal text-muted">(UTC)</span></label>
                     <input type="datetime-local" x-model="formData.starts_at" class="input">
-                    <p class="mt-1 text-xs text-slate-500">{{ __('Until then the link says it is not live yet.') }}</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('Until then the link says it is not live yet.') }}</p>
                 </div>
                 <div>
-                    <label class="label">
-                        {{ __('Expires at') }} <span class="font-normal text-slate-400">(UTC)</span>
+                    <label x-label class="label">
+                        {{ __('Expires at') }} <span class="font-normal text-muted">(UTC)</span>
                     </label>
                     <input
                         type="datetime-local"
@@ -571,14 +578,14 @@
                     >
                 </div>
                 <div>
-                    <label class="label">{{ __('Stop after this many clicks') }}</label>
+                    <label x-label class="label">{{ __('Stop after this many clicks') }}</label>
                     <input type="number" min="1" max="10000000" inputmode="numeric" x-model="formData.max_clicks" placeholder="{{ __('Leave empty for no limit') }}" class="input">
-                    <p class="mt-1 text-xs text-slate-500">{{ __('Visits by crawlers and link-preview bots are not counted.') }}</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('Visits by crawlers and link-preview bots are not counted.') }}</p>
                 </div>
                 <div>
-                    <label class="label">{{ __('When the link has ended, send visitors to') }}</label>
+                    <label x-label class="label">{{ __('When the link has ended, send visitors to') }}</label>
                     <input type="url" x-model="formData.fallback_url" placeholder="https://" class="input">
-                    <p class="mt-1 text-xs text-slate-500">{{ __('Used after the expiry date or when the clicks run out. Empty shows a notice.') }}</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('Used after the expiry date or when the clicks run out. Empty shows a notice.') }}</p>
                 </div>
             </div>
             <div class="form-actions border-t border-slate-200 px-5 py-4 dark:border-slate-700">
@@ -598,6 +605,8 @@
         <div 
             @click.stop
             data-sheet="protect"
+            x-modal="sheet === 'protect'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Protection') }}"
@@ -613,7 +622,7 @@
             </div>
             <div class="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
                 <div>
-                    <label class="label">
+                    <label x-label class="label">
                         {{ __('Password protection') }}
                     </label>
                     <input 
@@ -624,7 +633,7 @@
                     >
                 </div>
                 <div>
-                    <label class="label">
+                    <label x-label class="label">
                         {{ __('Redirect type') }}
                     </label>
                     <select 
@@ -642,7 +651,7 @@
                 </div>
                 <x-content-warning-fields :model="true" prefix="modal-warning" />
                 <div>
-                    <label class="label">
+                    <label x-label class="label">
                         {{ __('Comments') }}
                     </label>
                     <textarea 
@@ -670,6 +679,8 @@
         <div 
             @click.stop
             data-sheet="app"
+            x-modal="sheet === 'app'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Open in the app') }}"
@@ -703,6 +714,8 @@
         <div 
             @click.stop
             data-sheet="routing"
+            x-modal="sheet === 'routing'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Routing and split') }}"
@@ -735,6 +748,8 @@
         <div 
             @click.stop
             data-sheet="wa"
+            x-modal="sheet === 'wa'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('WhatsApp rotator') }}"
@@ -767,6 +782,8 @@
         <div 
             @click.stop
             data-sheet="og"
+            x-modal="sheet === 'og'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Custom link preview') }}"
@@ -784,7 +801,7 @@
             <div class="grid min-h-0 flex-1 gap-6 overflow-y-auto p-4 sm:grid-cols-2 sm:p-6">
                 <div class="min-w-0 space-y-4">
                     <div>
-                        <label class="label">
+                        <label x-label class="label">
                             {{ __('Image URL') }}
                         </label>
                         <input 
@@ -795,8 +812,8 @@
                         >
                     </div>
                     <div>
-                        <label class="label">
-                            {{ __('Title') }} <span class="text-slate-500 font-normal text-xs">(<span x-text="ogData.title.length"></span>/120)</span>
+                        <label x-label class="label">
+                            {{ __('Title') }} <span class="text-muted font-normal text-xs">(<span x-text="ogData.title.length"></span>/120)</span>
                         </label>
                         <input 
                             type="text" 
@@ -807,8 +824,8 @@
                         >
                     </div>
                     <div>
-                        <label class="label">
-                            {{ __('Description') }} <span class="text-slate-500 font-normal text-xs">(<span x-text="ogData.description.length"></span>/240)</span>
+                        <label x-label class="label">
+                            {{ __('Description') }} <span class="text-muted font-normal text-xs">(<span x-text="ogData.description.length"></span>/240)</span>
                         </label>
                         <textarea 
                             x-model="ogData.description"
@@ -863,14 +880,14 @@
                                 x-on:error="$el.style.visibility = 'hidden'" @load="$el.style.visibility = ''"
                                 class="max-w-full max-h-full object-contain"
                             >
-                            <div x-show="!ogData.image" class="text-slate-400 dark:text-slate-600 text-sm">
+                            <div x-show="!ogData.image" class="text-slate-600 dark:text-slate-300 text-sm">
                                 {{ __('No image') }}
                             </div>
                         </div>
                         <div class="p-4 bg-white dark:bg-slate-800">
                             <p class="text-sm font-semibold text-slate-900 dark:text-white line-clamp-2 mb-2" x-text="ogData.title || @js(__('Link Title'))"></p>
                             <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-3" x-text="ogData.description || @js(__('Link description will appear here'))"></p>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">hel.ink</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-3" dir="ltr">{{ public_host() }}</p>
                         </div>
                     </div>
                 </div>
@@ -888,6 +905,8 @@
         <div 
             @click.stop
             data-sheet="qr"
+            x-modal="sheet === 'qr'"
+            data-modal-close="closeSheet()"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('QR code design') }}"
@@ -910,7 +929,7 @@
                     <input type="checkbox" x-model="qrSettings.generateQr" data-qr-toggle class="h-5 w-5 shrink-0 rounded border-slate-300 accent-blue-600">
                 </label>
                 <div class="text-center">
-                    <label class="label">{{ __('Preview') }}</label>
+                    <span class="label">{{ __('Preview') }}</span>
                     <div class="relative inline-block">
                         <div class="w-32 h-32 mx-auto rounded-xl border-2 border-slate-200 dark:border-slate-700 p-2" :style="'background-color: ' + qrSettings.bgColor">
                             <div class="relative w-full h-full flex items-center justify-center" x-effect="generateQrUrl(); qrEditorLoading = !!formData.slug">
@@ -936,9 +955,9 @@
                     </div>
                 </div>
                 <div>
-                    <label class="label">
+                    <span class="label">
                         {{ __('QR Code Color') }}
-                    </label>
+                    </span>
                     <div class="flex items-center gap-2 mb-3 flex-wrap">
                         <template x-for="color in qrColorPresets" :key="color">
                             <button :aria-label="@js(__('QR color')) + ' ' + color"
@@ -962,30 +981,30 @@
                     <div x-show="showColorPicker" class="flex items-center gap-2">
                         <input 
                             type="color" 
-                            x-model="qrSettings.fgColor"
+                            x-model="qrSettings.fgColor" aria-label="{{ __('Custom code colour') }}"
                             class="h-9 w-14 shrink-0 cursor-pointer rounded-lg border border-slate-300 dark:border-slate-600"
                         >
                         <input 
                             type="text" 
-                            x-model="qrSettings.fgColor"
+                            x-model="qrSettings.fgColor" aria-label="{{ __('Code colour as hex') }}"
                             placeholder="#000000"
                             class="input min-w-0 flex-1 font-mono"
                         >
                     </div>
                 </div>
                 <div>
-                    <label class="label">
+                    <label x-label class="label">
                         {{ __('Background Color') }}
                     </label>
                     <div class="flex items-center gap-2">
                         <input 
                             type="color" 
-                            x-model="qrSettings.bgColor"
+                            x-model="qrSettings.bgColor" aria-label="{{ __('Background colour') }}"
                             class="h-9 w-14 shrink-0 cursor-pointer rounded-lg border border-slate-300 dark:border-slate-600"
                         >
                         <input 
                             type="text" 
-                            x-model="qrSettings.bgColor"
+                            x-model="qrSettings.bgColor" aria-label="{{ __('Background colour as hex') }}"
                             placeholder="#ffffff"
                             class="input min-w-0 flex-1 font-mono"
                         >
@@ -993,9 +1012,9 @@
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-2">
-                        <label class="label mb-0!">
+                        <span class="label mb-0!">
                             {{ __('Add Logo') }} <span class="text-xs text-slate-500 dark:text-slate-400">({{ __('optional') }})</span>
-                        </label>
+                        </span>
                         <button 
                             type="button"
                             @click="qrSettings.showLogo = !qrSettings.showLogo"
@@ -1014,7 +1033,7 @@
                         </button>
                     </div>
                     <div x-show="qrSettings.showLogo" x-transition class="mt-2">
-                        <label class="label">
+                        <label x-label class="label">
                             {{ __('Logo URL') }}
                         </label>
                         <input 
@@ -1057,6 +1076,7 @@
         <div class="absolute inset-0 bg-black/90 backdrop-blur-xs"></div>
         <div 
             @click.stop
+            x-modal="showFolderModal"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Create new folder') }}"
@@ -1100,6 +1120,7 @@
         <div class="absolute inset-0 bg-black/90 backdrop-blur-xs"></div>
         <div 
             @click.stop
+            x-modal="showTagModal"
             role="dialog"
             aria-modal="true"
             aria-label="{{ __('Create new tag') }}"
@@ -1240,9 +1261,6 @@ function linkCreationModal() {
                 // Let the campaign tag builder re-read the tags already on the address.
                 window.dispatchEvent(new CustomEvent('open-utm'));
             }
-            this.$nextTick(() => {
-                document.querySelector(`[data-sheet="${name}"] input, [data-sheet="${name}"] select, [data-sheet="${name}"] textarea, [data-sheet="${name}"] button`)?.focus();
-            });
         },
         closeSheet() {
             const name = this.sheet;
@@ -1256,6 +1274,20 @@ function linkCreationModal() {
                 target?.focus();
             });
         },
+        // The focus on a field that is about to be shown.
+        focusSoon(id, tries = 20) {
+            const field = document.getElementById(id);
+            field?.focus();
+            if (document.activeElement !== field && tries > 0) setTimeout(() => this.focusSoon(id, tries - 1), 30);
+        },
+        // Escape: the innermost layer that is open, and only that one.
+        closeTop() {
+            if (this.sheet) this.closeSheet();
+            else if (this.showFolderModal) this.showFolderModal = false;
+            else if (this.showTagModal) this.showTagModal = false;
+            else if (this.activeDropdown) { this.activeDropdown = null; this.tagSearch = ''; this.folderSearch = ''; }
+            else if (this.panel) this.closePanel();
+        },
         closePanel() {
             this.panel = false;
             // The list and the "N short links" count behind the modal are server-rendered: show the new link(s).
@@ -1263,9 +1295,8 @@ function linkCreationModal() {
                 window.location.reload();
                 return;
             }
-            setTimeout(() => {
-                this.resetForm();
-            }, 300);
+            // emptied when it is out of sight, unless it was opened again in the meantime
+            setTimeout(() => { if (!this.panel) this.resetForm(); }, 300);
         },
         // A message in the family dialog (hop-ui) when the page has it, in the browser's own otherwise.
         say(title, message) {
@@ -1376,7 +1407,7 @@ function linkCreationModal() {
                     return '';
                 case 'routing': {
                     const parts = [];
-                    if (f.routing_rules.length) parts.push(@js(__(':count rules')).replace(':count', f.routing_rules.length));
+                    if (f.routing_rules.length) parts.push(f.routing_rules.length === 1 ? @js(__('1 rule')) : @js(__(':count rules')).replace(':count', f.routing_rules.length));
                     if (f.ab_variants.length) parts.push('A/B');
                     return parts.join(' · ');
                 }
@@ -1436,6 +1467,8 @@ function linkCreationModal() {
                 if (response.ok && data.success) {
                     this.createdLink = data.link;
                     this.created++;
+                    // The form and its button are gone: the focus goes to the new address.
+                    this.focusSoon('flinkcr-1');
                     return;
                 }
                 const fieldErrors = data.errors ? Object.values(data.errors).flat() : [];
@@ -1538,7 +1571,7 @@ function linkCreationModal() {
             try {
                 const { response, data: result } = await this.postJson('{{ route('folders.store') }}', { name: this.newFolderName });
                 if (!response.ok) {
-                    const errorMsg = result.message || result.error || `Server error: ${response.status}`;
+                    const errorMsg = result.message || result.error || @js(__('Something went wrong. Try again in a moment.'));
                     console.error('Folder creation failed:', result);
                     this.say(@js(__('Could not create the folder')), errorMsg);
                     return;
@@ -1571,7 +1604,7 @@ function linkCreationModal() {
             try {
                 const { response, data: result } = await this.postJson('{{ route('tags.store') }}', { name: this.newTagName });
                 if (!response.ok) {
-                    const errorMsg = result.message || result.error || `Server error: ${response.status}`;
+                    const errorMsg = result.message || result.error || @js(__('Something went wrong. Try again in a moment.'));
                     console.error('Tag creation failed:', result);
                     this.say(@js(__('Could not create the tag')), errorMsg);
                     return;

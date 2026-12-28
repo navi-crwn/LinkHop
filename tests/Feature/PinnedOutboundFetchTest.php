@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Services\LinkService;
+use App\Services\PinnedFetch;
 use App\Support\QrPng;
 use Hop\Safety\UrlGuard;
 
@@ -118,3 +119,45 @@ test('a QR logo that is larger than the limit is cut off on the wire and left ou
         stopPageServer($server);
     }
 });
+
+test('the title and preview lookups read the start of a large page and no more', function () {
+    $server = startPageServer(PAGE.str_repeat('x', 3 * 1024 * 1024));
+    try {
+        app()->instance(UrlGuard::class, tableGuard(['site.example' => ['127.0.0.1']], allowLoopback: true));
+        $url = 'http://site.example:'.$server[0].'/page';
+        expect(strlen(PinnedFetch::page($url, 5, 'test')))->toBe(PinnedFetch::MAX_PAGE_BYTES);
+        $user = User::factory()->create();
+        $this->actingAs($user)->postJson('/links/fetch-og', ['url' => $url])->assertOk()->assertJsonPath('data.title', 'Pinned OG');
+        $this->actingAs($user)->postJson('/api/utils/fetch-title', ['url' => $url])->assertOk()->assertJsonPath('title', 'Pinned title');
+    } finally {
+        stopPageServer($server);
+    }
+});
+
+test('a page that answers with an error or a redirect gives no title', function () {
+    foreach (['http_response_code(404);' => PAGE, 'header("Location: /other"); if ($_SERVER["REQUEST_URI"] === "/page") exit;' => PAGE] as $head => $body) {
+        $server = startPageServer(PAGE);
+        file_put_contents($server[2], '<?php '.$head.' echo '.var_export($body, true).';');
+        try {
+            app()->instance(UrlGuard::class, tableGuard(['site.example' => ['127.0.0.1']], allowLoopback: true));
+            $this->actingAs(User::factory()->create())->postJson('/api/utils/fetch-title', ['url' => 'http://site.example:'.$server[0].'/page'])
+                ->assertOk()->assertJsonPath('title', null);
+        } finally {
+            stopPageServer($server);
+        }
+    }
+});
+
+test('an account can ask for a title or a preview 30 times a minute', function (string $path) {
+    $user = User::factory()->create();
+    foreach (range(1, 30) as $i) {
+        $this->actingAs($user)->postJson($path, ['url' => 'http://127.0.0.1/x'])->assertStatus(422);
+    }
+    $this->actingAs($user)->postJson($path, ['url' => 'http://127.0.0.1/x'])->assertStatus(429);
+})->with(['/links/fetch-og', '/api/utils/fetch-title']);
+
+test('a host that answers with an address inside a private network is not fetched', function (string $ip) {
+    app()->instance(UrlGuard::class, tableGuard(['inside.example' => ['93.184.216.34', $ip]]));
+
+    expect(fn () => PinnedFetch::curl('https://inside.example/'))->toThrow(RuntimeException::class);
+})->with(['10.0.0.7', '100.64.0.7', '198.18.0.7', '192.0.0.7', '::ffff:10.0.0.7', '64:ff9b::a00:7', '64:ff9b:1::a00:7', '2002:a00:7::1']);

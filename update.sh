@@ -78,7 +78,7 @@ confirm() {
 }
 # proceed "Question": like confirm (default no), but --yes means yes. For steps the person asked for by name.
 proceed() { [ "$YES" = 1 ] && return 0; confirm "$1" n; }
-rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 'a-f0-9' </dev/urandom | head -c $(( $1 * 2 )); fi; }
+rand_hex() { if have openssl; then openssl rand -hex "$1"; else od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n'; fi; }
 
 # set_env FILE KEY VALUE: replace "KEY=" or "#KEY=", or append. The new content is built in a
 # temporary file next to FILE (same owner, group and mode) and moved over it, so FILE is never
@@ -86,29 +86,39 @@ rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 
 _ENV_TMP=''
 cleanup_env_tmp() { [ -n "$_ENV_TMP" ] && rm -f "$_ENV_TMP"; _ENV_TMP=''; return 0; }
 set_env() {
-  local f="$1" k="$2" v="$3"
-  case "$v" in *[[:space:]\#\"\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
+  local f="$1" k="$2" v="$3" pat
+  case "$v" in *[[:space:]\#\"\'\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
   _ENV_TMP="$(umask 077; mktemp "$f.XXXXXX")" || return 1
   # cp -p carries over mode and group (and the owner when allowed); its content is replaced next
   if [ -f "$f" ]; then cp -p "$f" "$_ENV_TMP" 2>/dev/null || chmod 600 "$_ENV_TMP"; fi
-  if grep -qE "^#?[[:space:]]*${k}=" "$f" 2>/dev/null; then
-    awk -v k="$k" -v v="$v" 'BEGIN{d=0} { if (!d && $0 ~ "^#?[ \t]*" k "=") { print k "=" v; d=1 } else print }' "$f" >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
+  # A line in use comes before one behind a #: that one can be a sentence about the setting.
+  pat="^#?[ $(printf '\t')]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
+  if grep -qE "$pat" "$f" 2>/dev/null; then
+    # through the environment: awk -v would read the backslashes in the value as escapes
+    K="$k" V="$v" P="$pat" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]; p=ENVIRON["P"]} { if (!d && $0 ~ p) { print k "=" v; d=1 } else print }' "$f" >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
   else
     { cat "$f" 2>/dev/null || true; printf '%s=%s\n' "$k" "$v"; } >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
   fi
   mv -f "$_ENV_TMP" "$f" || { cleanup_env_tmp; return 1; }
   _ENV_TMP=''
 }
-get_env() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1 | sed 's/^"//; s/"$//'; }
+# The reverse of set_env. No file yet: nothing, not an error (set -e would end the script without a word).
+get_env() {
+  [ -f "$1" ] || return 0
+  sed -n "s/^$2=//p" "$1" 2>/dev/null | sed -n 1p | sed -e '/^"/!b' -e 's/^"//; s/"$//; s/\\\(["$\\]\)/\1/g'
+}
+# A path in a line that is printed for copying: quoted, so that a space in it does not cut it in two.
+q() { printf '%q' "$1"; }
 
 port_free() {
+  # Knock first: lsof does not see a port that a program of another user (Docker) has.
+  if (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; then return 1; fi
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
-  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep -q LISTEN
-  else ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; fi
+  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep LISTEN >/dev/null; fi
 }
 free_port() { local p="$1"; while ! port_free "$p"; do p=$((p + 1)); done; echo "$p"; }
 disk_free_mb() { df -Pm "${1:-.}" 2>/dev/null | awk 'NR==2{print $4}'; }
-version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -1)" = "$2" ]; }  # version_ge HAVE NEED
+version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | sed -n 1p)" = "$2" ]; }  # version_ge HAVE NEED
 open_url() { if have open; then open "$1" >/dev/null 2>&1 || true; elif have xdg-open; then xdg-open "$1" >/dev/null 2>&1 || true; else say "   $1"; fi; }
 
 # After a good install: one question, never silent, never repeated, nothing sent anywhere.
@@ -126,7 +136,7 @@ star_prompt() {
 }
 
 # Run a step, show it, stop with a clear message when it fails.
-step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run) $*"; return 0; fi; "$@" || die "Step failed: $msg"; }
+step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run)$(printf ' %q' "$@")"; return 0; fi; "$@" || die "Step failed: $msg"; }
 
 common_usage() {
 cat <<USAGE
@@ -170,8 +180,13 @@ hdr "Updating LinkHop"
 BEFORE="$(git describe --tags --always 2>/dev/null || git rev-parse --short HEAD)"
 BEFORE_SHA="$(git rev-parse HEAD)"
 if [ -n "$(git status --porcelain --untracked-files=no)" ] && [ "$FORCE" = 0 ]; then
-  git status --short --untracked-files=no | head -10
+  git status --short --untracked-files=no | sed -n 1,10p
   die "You changed files here (listed above). Commit or stash them, or run ./update.sh --force."
+fi
+# Without its file the migrations would make an empty database in its place, and nobody would find their account.
+if [ "$(get_env .env DB_CONNECTION)" = sqlite ]; then
+  DBF="$(get_env .env DB_DATABASE)"; [ -n "$DBF" ] || DBF="$SELF_DIR/database/database.sqlite"
+  [ -f "$DBF" ] || die "The database $DBF is not there, so nothing was changed. If it is on another disk, connect that disk first. If LinkHop was never installed completely, run ./install.sh."
 fi
 confirm "Update now? (a copy of the database is saved first)" y || { say "Nothing was changed."; exit 0; }
 
@@ -199,8 +214,9 @@ backup_sqlite() {
     warn "No consistent copy possible (sqlite3 is not installed and VACUUM INTO failed): copying the file as it is. Stop the queue worker first if the site is busy."
     (umask 077; cp -p "$dbf" "$out"; [ ! -f "$dbf-wal" ] || cp -p "$dbf-wal" "$out-wal") || { no_backup "Copying the SQLite file failed."; return 0; }
   fi
-  chmod 600 "$out" 2>/dev/null || true
-  RESTORE_HINT="cp $out '$dbf'   (stop the queue worker first)"
+  chmod 600 "$out" 2>/dev/null || true; [ ! -f "$out-wal" ] || chmod 600 "$out-wal"
+  # -wal and -shm next to the database belong to the state of now, not to the copy
+  RESTORE_HINT="rm -f $(q "$dbf-wal") $(q "$dbf-shm") && cp $out $(q "$dbf")$([ ! -f "$out-wal" ] || echo " && cp $out-wal $(q "$dbf-wal")")   (stop the queue worker first)"
   ok "Database copied to $out"
 }
 backup_mysql() {
@@ -232,7 +248,7 @@ backup_mysql() {
   done
   if [ "$done_" = 1 ]; then
     chmod 600 "$out" 2>/dev/null || true
-    RESTORE_HINT="mysql '$name' < $out   (with the same user as in .env)"
+    RESTORE_HINT="mysql $(q "$name") < $out   (with the same user as in .env)"
     ok "Database dumped to $out"
   else
     rm -f "$out"
@@ -245,8 +261,7 @@ if [ "$DRY" = 1 ]; then
 elif [ "$NOBACKUP" = 1 ]; then
   no_backup "Database copy skipped (--no-backup)."
 elif [ "$DBC" = sqlite ]; then
-  DBF="$(get_env .env DB_DATABASE)"; [ -n "$DBF" ] || DBF="$SELF_DIR/database/database.sqlite"
-  if [ -f "$DBF" ]; then backup_sqlite "$DBF"; fi
+  backup_sqlite "$DBF"
 elif [ "$DBC" = mysql ] || [ "$DBC" = mariadb ]; then
   backup_mysql
 else
@@ -272,12 +287,13 @@ restore_previous() {
 manual_steps() {
   say ""; bad "The site stays in maintenance mode. Nothing more was changed after the failure."
   say "  To go back to the version before this update ($BEFORE):"
+  say "    0. cd $(q "$SELF_DIR")"
   say "    1. Restore the database:  ${RESTORE_HINT:-(restore your own backup)}"
   say "    2. git reset --hard $BEFORE_SHA"
-  say "    3. $PHP_BIN \$(command -v composer) install --no-dev --optimize-autoloader"
+  say "    3. $(q "$PHP_BIN") \$(command -v composer) install --no-dev --optimize-autoloader"
   say "    4. npm ci && npm run build"
-  say "    5. $PHP_BIN artisan optimize:clear && $PHP_BIN artisan up"
-  if [ "$STATE" = migrating ]; then say "  Or, if you can fix the cause: fix it, run  $PHP_BIN artisan migrate --force  and then  $PHP_BIN artisan up."; fi
+  say "    5. $(q "$PHP_BIN") artisan optimize:clear && $(q "$PHP_BIN") artisan up"
+  if [ "$STATE" = migrating ]; then say "  Or, if you can fix the cause: fix it, run  $(q "$PHP_BIN") artisan migrate --force  and then  $(q "$PHP_BIN") artisan up."; fi
   [ -n "$LOCAL_PATCH" ] && say "  Your own changes to tracked files were saved in $LOCAL_PATCH."
   return 0
 }
@@ -324,6 +340,27 @@ if [ "$DRY" = 0 ] && [ -n "$HUB_DIR_ENV" ] && [ -f "$HUB_DIR_ENV/.env" ] && [ -z
   HUB_APP_KEY="$(get_env "$HUB_DIR_ENV/.env" APP_KEY)"
   [ -n "$HUB_APP_KEY" ] && set_env .env HOP_HUB_APP_KEY "$HUB_APP_KEY" && ok "Copied the hub's APP_KEY to HOP_HUB_APP_KEY in .env"
 fi
+# .env.example held made-up Turnstile keys, and older installs copied them: Cloudflare refused every guest link and report.
+no_made_up_keys() {
+  [ "$(get_env .env TURNSTILE_SECRET_KEY)" = your-turnstile-secret-key ] || return 0
+  set_env .env TURNSTILE_SITE_KEY ""; set_env .env TURNSTILE_SECRET_KEY ""; set_env .env TURNSTILE_ENABLED false
+  ok "Took the made-up Turnstile keys out of .env: the guest form works, with rate limits only"
+}
+[ "$DRY" = 1 ] || no_made_up_keys
+# Older installers wrote these two for everybody, installed or not. Now an app shows up when it is installed, and "false"
+# leaves it out on purpose. Without DB_QUEUE this .env is still from an older installer.
+old_hidden_apps() {
+  [ -z "$(get_env .env DB_QUEUE)" ] && [ "$(get_env .env BIOHOP_ENABLED)" = false ] && [ "$(get_env .env PIXELHOP_ENABLED)" = false ] || return 0
+  set_env .env BIOHOP_ENABLED true; set_env .env PIXELHOP_ENABLED true
+  ok "BioHop and PixelHop are in the app menu when they are installed here (BIOHOP_ENABLED=false or PIXELHOP_ENABLED=false in .env leaves one out)"
+}
+[ "$DRY" = 1 ] || old_hidden_apps
+# The hub, LinkHop and BioHop share one jobs table. Older installs all used the queue "default", so one app's worker took
+# the jobs of another; now each app has its own.
+if [ "$DRY" = 0 ] && [ -z "$(get_env .env DB_QUEUE)" ]; then
+  set_env .env DB_QUEUE linkhop && ok "Set DB_QUEUE=linkhop in .env"
+  NEW_QUEUE=1
+fi
 upd "Updating the database tables" "$PHP_BIN" artisan migrate --force
 upd "Linking the storage folder" "$PHP_BIN" artisan storage:link --force
 # The /changelog page reads storage/app/changelog.json when it exists (else the snapshot in the repository). It is
@@ -337,11 +374,22 @@ fi
 upd "Clearing and warming caches" "$PHP_BIN" artisan optimize:clear
 upd "Warming caches" "$PHP_BIN" artisan optimize
 upd "Telling queue workers to restart" "$PHP_BIN" artisan queue:restart
+upd "Taking over jobs that wait in the old queue" "$PHP_BIN" artisan queue:claim
 [ "$DRY" = 1 ] || STATE=finished
 AFTER="$(git describe --tags --always 2>/dev/null || git rev-parse --short HEAD)"
 hdr "Done"
 ok "LinkHop updated: $BEFORE → $AFTER"
-say "  If it runs as a service (systemd, supervisor), restart it. With ./start.sh, stop it (Ctrl+C) and start it again."
+if [ "$(get_env .env APP_ENV)" = production ] && [ "$(get_env .env TURNSTILE_ENABLED)" != false ] && [ -z "$(get_env .env TURNSTILE_SECRET_KEY)" ]; then
+  warn "No guest can make a link or send a report: the check against bots (Cloudflare Turnstile) has no keys. Set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without it. Then run: $PHP_BIN artisan optimize"
+fi
+# queue:restart ended the worker. A service starts it again by itself; start.sh does not.
+OLD_PORT=''; if [ -f start.sh ]; then OLD_PORT="$(sed -n 's/.* serve .*--port=\([0-9]*\).*/\1/p' start.sh | sed -n 1p)"; fi
+if [ "$DRY" = 0 ] && [ -n "$OLD_PORT" ] && ! port_free "$OLD_PORT"; then
+  warn "The copy that ran before this update still answers on port $OLD_PORT, and its queue worker has stopped. With ./start.sh, stop it (Ctrl+C in its window) and start it again. As a service (systemd, supervisor), restart it."
+else
+  say "  If it runs as a service (systemd, supervisor), restart it. With ./start.sh, stop it (Ctrl+C) and start it again."
+fi
+[ -z "${NEW_QUEUE:-}" ] || say "  LinkHop's jobs are now in the queue \"linkhop\". If your service runs queue:work with --queue=default, change that to --queue=linkhop."
 
 }
 main "$@"; exit $?

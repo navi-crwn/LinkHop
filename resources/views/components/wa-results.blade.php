@@ -13,7 +13,7 @@
     @endphp
     <section {{ $attributes->class(['glass-card' => $card]) }} data-wa-results>
         <h2 class="section-title">{{ __('WhatsApp numbers') }}</h2>
-        <p class="mt-1 text-xs text-muted">{{ $weighted ? __('Visits are shared between the numbers by weight.') : __('Visits take the numbers in turn.') }}</p>
+        <p class="mt-1 text-xs text-muted">{{ $weighted ? __('Visits are shared between the numbers by weight.') : __('Visits take the numbers in turn.') }} {{ __('Clicks of the last :days days.', ['days' => (int) config('shortener.analytics_days')]) }}</p>
         <ul class="mt-3 space-y-1.5">
             @foreach ($numbers as $i => $n)
                 @php
@@ -27,7 +27,7 @@
                         <span class="chip-blue shrink-0">{{ $i + 1 }}</span>
                         <span class="min-w-0 flex-1 basis-40 truncate font-mono text-ink" dir="ltr">+{{ $n['number'] }}</span>
                         <span class="shrink-0 text-xs text-muted">{{ __('Share :share', ['share' => $planned.'%']) }}</span>
-                        <span class="shrink-0 font-semibold tabular-nums text-ink">{{ number_format($count) }} <span class="font-normal text-muted">({{ $actual }}%)</span></span>
+                        <span class="shrink-0 font-semibold tabular-nums text-ink">{{ num($count) }} <span class="font-normal text-muted">({{ $actual }}%)</span></span>
                     </div>
                 </li>
             @endforeach

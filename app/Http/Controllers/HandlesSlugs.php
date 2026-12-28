@@ -10,14 +10,15 @@ use Illuminate\Validation\ValidationException;
 
 trait HandlesSlugs
 {
-    protected function prepareSlug(?string $slug, ?Link $ignore = null): string
+    /** @param  ?int  $ownerId  whose link it is: a member may take back a name they freed themselves */
+    protected function prepareSlug(?string $slug, ?Link $ignore = null, ?int $ownerId = null): string
     {
-        $normalized = $this->ensureSlugAvailable($slug, $ignore);
+        $normalized = $this->ensureSlugAvailable($slug, $ignore, $ignore?->user_id ?? $ownerId);
 
         return $normalized ?? $this->generateUniqueSlug();
     }
 
-    protected function ensureSlugAvailable(?string $slug, ?Link $ignore = null): ?string
+    protected function ensureSlugAvailable(?string $slug, ?Link $ignore = null, ?int $ownerId = null): ?string
     {
         $slug = $this->normalizeSlug($slug);
         if (! $slug) {
@@ -33,10 +34,13 @@ trait HandlesSlugs
             ->where('slug', $slug)
             ->when($ignore, fn ($query) => $query->where('id', '!=', $ignore->id))
             ->exists();
-        if ($exists || RetiredSlug::isBlocked($slug)) {
+        if ($exists) {
             throw ValidationException::withMessages([
                 'slug' => __('This slug is already taken.'),
             ]);
+        }
+        if ($slug !== $ignore?->slug && RetiredSlug::isBlocked($slug, $ownerId)) {
+            throw ValidationException::withMessages(['slug' => RetiredSlug::message()]);
         }
 
         return $slug;

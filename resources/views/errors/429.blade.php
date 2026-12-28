@@ -31,7 +31,7 @@
     <div class="mx-auto max-w-xl px-4 py-20 text-center sm:px-6 sm:py-28">
         <h1 class="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl dark:text-white">{{ __('429: Too many requests') }}</h1>
         <p class="mt-4 text-lg text-slate-600 dark:text-white/70">{{ __('Too many requests or attempts came from your connection in a short time. This helps keep LinkHop stable for everyone.') }}</p>
-        <p class="mt-3 text-sm text-slate-500 dark:text-white/60">
+        <p class="mt-3 text-sm text-slate-600 dark:text-white/60">
             {{ __('Please wait a moment, then refresh this page or open it again.') }}
             <span data-retry-message>{!! __('You can try again in :seconds seconds.', ['seconds' => '<strong data-retry-seconds>'.$retryAfter.'</strong>']) !!}</span>
         </p>

@@ -3,13 +3,7 @@
     @php
         $topCountryCode = $countries->keys()->first();
         $topDevice = collect($devices)->sortDesc()->keys()->first();
-        $domainBreakdown = [];
-        foreach ($referers as $ref => $total) {
-            $host = $ref === '(direct)' ? '(direct)' : parse_url($ref, PHP_URL_HOST);
-            $domainBreakdown[$host ?: $ref] = ($domainBreakdown[$host ?: $ref] ?? 0) + $total;
-        }
-        arsort($domainBreakdown);
-        $rows = fn ($data, $flagKey = null) => collect($data)->map(fn ($v, $k) => ['label' => $k, 'value' => (int) $v])->values();
+        $rows = fn ($data, $flagKey = null) => collect($data)->map(fn ($v, $k) => ['label' => click_label($k), 'value' => (int) $v])->values();
         $tabBtn = 'tab';
         $tabOn = 'bg-slate-900/5 text-ink dark:bg-white/10';
         $tabOff = 'text-muted hover:text-ink';
@@ -73,8 +67,8 @@
             {{-- Period: a segmented control on wide screens, a compact select on a phone; "Custom" opens two date fields.
                  All of them write the same ?range= (and ?from= / ?to=) and submit at once. --}}
             @php
-                $rangeLabels = ['24h' => __('24 hours'), '7d' => __('7 days'), '30d' => __('30 days'), '90d' => __('90 days')];
-                $rangeLong = ['24h' => __('Last 24 hours'), '7d' => __('Last 7 days'), '30d' => __('Last 30 days'), '90d' => __('Last 90 days')];
+                $rangeLabels = ['24h' => __('24 hours'), '7d' => __('7 days'), '30d' => __('30 days')];
+                $rangeLong = ['24h' => __('Last 24 hours'), '7d' => __('Last 7 days'), '30d' => __('Last 30 days')];
             @endphp
             <input type="hidden" name="range" value="{{ $range }}">
             <div class="relative flex items-center gap-2" x-data="{
@@ -99,10 +93,10 @@
                 </select>
                 <div x-show="custom" x-cloak class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Custom range') }}">
                     <label class="sr-only" for="analytics-from">{{ __('From') }}</label>
-                    <input id="analytics-from" type="date" name="from" value="{{ $from }}" max="{{ now()->toDateString() }}" class="input w-auto" :disabled="!custom">
+                    <input id="analytics-from" type="date" name="from" value="{{ $from }}" min="{{ now()->subDays($keptDays)->toDateString() }}" max="{{ now()->toDateString() }}" class="input w-auto" :disabled="!custom">
                     <span class="text-sm text-muted" aria-hidden="true">–</span>
                     <label class="sr-only" for="analytics-to">{{ __('To') }}</label>
-                    <input id="analytics-to" type="date" name="to" value="{{ $to }}" max="{{ now()->toDateString() }}" class="input w-auto" :disabled="!custom">
+                    <input id="analytics-to" type="date" name="to" value="{{ $to }}" min="{{ now()->subDays($keptDays)->toDateString() }}" max="{{ now()->toDateString() }}" class="input w-auto" :disabled="!custom">
                     <button type="button" @click="apply()" class="btn-soft btn-sm">{{ __('Show') }}</button>
                 </div>
             </div>
@@ -120,8 +114,8 @@
                         <label class="label" for="analytics-country">{{ __('Location') }}</label>
                         <select id="analytics-country" name="country" data-autosubmit class="input" aria-label="{{ __('Location') }}">
                             <option value="all" @selected($countryFilter === 'all')>{{ __('All locations') }}</option>
-                            @foreach ($availableCountries as $country)
-                                <option value="{{ $country->country ?? 'unknown' }}" @selected(($country->country ?? 'unknown') === $countryFilter)>{{ $country->label }}</option>
+                            @foreach ($availableCountries->sortBy(fn ($c) => country_name($c->country)) as $country)
+                                <option value="{{ $country->country ?? 'unknown' }}" @selected(($country->country ?? 'unknown') === $countryFilter)>{{ country_name($country->country) }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -130,7 +124,7 @@
                         <select id="analytics-device" name="device" data-autosubmit class="input" aria-label="{{ __('Device') }}">
                             <option value="all" @selected($deviceFilter === 'all')>{{ __('All devices') }}</option>
                             @foreach ($availableDevices as $device)
-                                <option value="{{ strtolower($device) }}" @selected(strtolower($device) === $deviceFilter)>{{ $device }}</option>
+                                <option value="{{ strtolower($device) }}" @selected(strtolower($device) === $deviceFilter)>{{ click_label($device) }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -140,6 +134,7 @@
                 <a href="{{ route('analytics') }}" class="btn-ghost">{{ __('Reset') }}</a>
             @endif
         </form>
+        <p class="px-2 text-xs text-muted">{{ __('The details of a click are kept for :days days. The total of each link is kept for good; you find it in your links.', ['days' => $keptDays]) }}</p>
 
         {{-- Key metrics and the chart: one column below 1280 px; from 1280 px they share a row (the chart takes two
              thirds, the four numbers a 2 x 2 card beside it). --}}
@@ -148,17 +143,17 @@
         <div class="glass grid grid-cols-2 rounded-2xl md:grid-cols-4 xl:order-2 xl:grid-cols-2 xl:grid-rows-2">
             <div class="p-4">
                 <p class="stat-label">{{ __('Clicks') }}</p>
-                <p class="stat-value">{{ number_format($totalClicks) }}</p>
+                <p class="stat-value">{{ num($totalClicks) }}</p>
                 @if ($previousClicks > 0)
                     @php $delta = (int) round(($totalClicks - $previousClicks) / $previousClicks * 100); @endphp
-                    <p class="mt-0.5 text-xs {{ $delta >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500' }}">{{ $delta >= 0 ? '+' : '' }}{{ $delta }}% {{ __('against the period before') }}</p>
+                    <p class="mt-0.5 text-xs {{ $delta >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">{{ $delta >= 0 ? '+' : '' }}{{ $delta }}% {{ __('against the period before') }}</p>
                 @else
                     <p class="mt-0.5 text-xs text-muted" title="{{ __('Nothing before this period to compare with') }}">—</p>
                 @endif
             </div>
             <div class="border-l border-slate-500/15 p-4">
                 <p class="stat-label">{{ __('Unique visitors') }}</p>
-                <p class="stat-value">{{ number_format($insights['unique']) }}</p>
+                <p class="stat-value">{{ num($insights['unique']) }}</p>
                 <p class="mt-0.5 text-xs text-muted" title="{{ __('Counted once per day') }}">{{ __('Counted once per day') }}</p>
             </div>
             <div class="border-t border-slate-500/15 p-4 md:border-t-0 xl:border-t">
@@ -167,11 +162,11 @@
                     @if ($topCountryCode)<span class="[&_img]:rounded-xs">{!! country_flag($topCountryCode) !!}</span>@endif
                     <p class="stat-value truncate">{{ $topCountryCode ? country_name($topCountryCode) : '—' }}</p>
                 </div>
-                <p class="mt-0.5 text-xs text-muted">{{ __(':count countries', ['count' => number_format($countryCount)]) }}</p>
+                <p class="mt-0.5 text-xs text-muted">{{ counted(':count country|:count countries', $countryCount) }}</p>
             </div>
             <div class="border-l border-t border-slate-500/15 p-4 md:border-t-0 xl:border-t">
                 <p class="stat-label">{{ __('Top device') }}</p>
-                <p class="stat-value">{{ $topDevice ?? '—' }}
+                <p class="stat-value">{{ $topDevice ? click_label($topDevice) : '—' }}
                     @if ($topDevice && $totalClicks)
                         <span class="text-xs font-normal text-muted">{{ round($devices[$topDevice] / $totalClicks * 100) }}%</span>
                     @endif
@@ -246,13 +241,13 @@
                     </div>
                     <div class="min-w-0 order-1 lg:order-2 lg:col-span-2">
                         <div x-show="sub === 'countries'">
-                            <x-analytics.rank-list :limit="5" :items="collect($countries)->take(50)->map(fn ($v, $k) => ['label' => country_name($k), 'value' => (int) $v, 'flag' => $k])" :empty="__('No location data yet.')" />
+                            <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="collect($countries)->take(50)->map(fn ($v, $k) => ['label' => country_name($k), 'value' => (int) $v, 'flag' => $k])" :empty="__('No location data yet.')" />
                         </div>
                         <div x-show="sub === 'cities'" x-cloak>
-                            <x-analytics.rank-list :limit="5" :items="collect($cities)->take(50)->map(fn ($c) => ['label' => $c['city'], 'sub' => country_name($c['country']), 'value' => (int) $c['total'], 'flag' => $c['country']])" :empty="__('No city data yet.')" />
+                            <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="collect($cities)->take(50)->map(fn ($c) => ['label' => $c['city'], 'sub' => country_name($c['country']), 'value' => (int) $c['total'], 'flag' => $c['country']])" :empty="__('No city data yet.')" />
                         </div>
                         <div x-show="sub === 'regions'" x-cloak>
-                            <x-analytics.rank-list :limit="5" :items="collect($regions)->take(50)->map(fn ($r) => ['label' => $r['region'], 'sub' => country_name($r['country']), 'value' => (int) $r['total'], 'flag' => $r['country']])" :empty="__('No region data yet.')" />
+                            <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="collect($regions)->take(50)->map(fn ($r) => ['label' => $r['region'], 'sub' => country_name($r['country']), 'value' => (int) $r['total'], 'flag' => $r['country']])" :empty="__('No region data yet.')" />
                         </div>
                     </div>
                 </div>
@@ -268,10 +263,10 @@
                             <button type="button" @click="sub = 'urls'" :aria-pressed="(sub === 'urls').toString()" data-ctl="tab" class="subtab" :class="sub === 'urls' ? '{{ $subOn }}' : '{{ $subOff }}'">{{ __('URLs') }}</button>
                         </div>
                         <div x-show="sub === 'domains'">
-                            <x-analytics.rank-list :limit="5" :items="$rows($domainBreakdown)" color="bg-sky-500/70" :empty="__('No referrers yet.')" />
+                            <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($domains)" color="bg-sky-500/70" :empty="__('No referrers yet.')" />
                         </div>
                         <div x-show="sub === 'urls'" x-cloak>
-                            <x-analytics.rank-list :limit="5" :items="$rows($referers)" color="bg-sky-500/70" :empty="__('No referrers yet.')" />
+                            <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($referers)" color="bg-sky-500/70" :empty="__('No referrers yet.')" />
                         </div>
                     </div>
                     <div class="min-w-0">
@@ -281,7 +276,7 @@
                             $src = $insights['sources'];
                             $sourceRows = array_sum($src) === 0 ? [] : [__('Direct clicks') => $src['direct'], __('QR scans') => $src['qr']] + ($src['other'] > 0 ? [__('NFC taps') => $src['other']] : []);
                         @endphp
-                        <x-analytics.rank-list :limit="5" :items="$rows($sourceRows)" color="bg-teal-500/70" :empty="__('No clicks in this range.')" />
+                        <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($sourceRows)" color="bg-teal-500/70" :empty="__('No clicks in this range.')" />
                     </div>
                 </div>
             </div>
@@ -293,12 +288,12 @@
                         <button type="button" @click="sub = '{{ $key }}'" :aria-pressed="(sub === '{{ $key }}').toString()" data-ctl="tab" class="subtab" :class="sub === '{{ $key }}' ? '{{ $subOn }}' : '{{ $subOff }}'">{{ $label }}</button>
                     @endforeach
                 </div>
-                <div x-show="sub === 'devices'"><x-analytics.rank-list :limit="5" :items="$rows($devices)" color="bg-emerald-500/70" :empty="__('No device data.')" /></div>
-                <div x-show="sub === 'browsers'" x-cloak><x-analytics.rank-list :limit="5" :items="$rows($browserStats)" color="bg-violet-500/70" :empty="__('No browser data.')" /></div>
-                <div x-show="sub === 'os'" x-cloak><x-analytics.rank-list :limit="5" :items="$rows($osStats)" color="bg-amber-500/70" :empty="__('No OS data.')" /></div>
+                <div x-show="sub === 'devices'"><x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($devices)" color="bg-emerald-500/70" :empty="__('No device data.')" /></div>
+                <div x-show="sub === 'browsers'" x-cloak><x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($browserStats)" color="bg-violet-500/70" :empty="__('No browser data.')" /></div>
+                <div x-show="sub === 'os'" x-cloak><x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($osStats)" color="bg-amber-500/70" :empty="__('No OS data.')" /></div>
                 <div x-show="sub === 'inapp'" x-cloak>
-                    <p class="mb-2 text-xs text-muted">{{ __('Visits opened inside another app, such as Instagram or WeChat: :count of :total.', ['count' => number_format($insights['in_app_total']), 'total' => number_format($totalClicks)]) }}</p>
-                    <x-analytics.rank-list :limit="5" :items="$rows($insights['in_app'])" color="bg-fuchsia-500/70" :empty="__('No in-app browser visits.')" />
+                    <p class="mb-2 text-xs text-muted">{{ __('Visits opened inside another app, such as Instagram or WeChat: :count of :total.', ['count' => num($insights['in_app_total']), 'total' => num($totalClicks)]) }}</p>
+                    <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($insights['in_app'])" color="bg-fuchsia-500/70" :empty="__('No in-app browser visits.')" />
                 </div>
             </div>
 
@@ -310,14 +305,14 @@
                     @endforeach
                 </div>
                 <div x-show="sub === 'links'">
-                    <x-analytics.rank-list :limit="5" :items="collect($topLinks)->filter(fn ($r) => $r->link)->map(fn ($r) => ['label' => '/'.$r->link->slug, 'sub' => $r->link->target_url, 'value' => (int) $r->total, 'href' => route('links.show', $r->link)])" :empty="__('No clicks in this range.')" />
+                    <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="collect($topLinks)->filter(fn ($r) => $r->link)->map(fn ($r) => ['label' => '/'.$r->link->slug, 'sub' => $r->link->target_url, 'value' => (int) $r->total, 'href' => route('links.show', $r->link)])" :empty="__('No clicks in this range.')" />
                 </div>
                 <div x-show="sub === 'dest'" x-cloak>
-                    <x-analytics.rank-list :limit="5" :items="$rows($topDestinations)" :empty="__('No destination data.')" />
+                    <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="$rows($topDestinations)" :empty="__('No destination data.')" />
                 </div>
                 <div x-show="sub === 'ended'" x-cloak>
                     <p class="mb-2 text-xs text-muted">{{ __('Expired or disabled links that still got clicks in this range.') }}</p>
-                    <x-analytics.rank-list :limit="5" :items="collect($endedLinks)->filter(fn ($r) => $r->link)->map(fn ($r) => ['label' => '/'.$r->link->slug, 'sub' => $r->link->target_url, 'value' => (int) $r->total, 'href' => route('links.show', $r->link)])" color="bg-slate-400/60" :empty="__('No clicks on expired links.')" />
+                    <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="collect($endedLinks)->filter(fn ($r) => $r->link)->map(fn ($r) => ['label' => '/'.$r->link->slug, 'sub' => $r->link->target_url, 'value' => (int) $r->total, 'href' => route('links.show', $r->link)])" color="bg-slate-400/60" :empty="__('No clicks on expired links.')" />
                 </div>
             </div>
 
@@ -344,11 +339,11 @@
             <div x-show="tab === 'networks'" x-cloak>
                 <div class="mb-3 flex items-center justify-between gap-2">
                     <h3 class="section-title">{{ __('Internet providers') }}</h3>
-                    @if (($proxyStats['total'] ?? 0) > 0)
-                        <span class="chip-amber" title="{{ __('Clicks from VPN / proxy / hosting networks') }}">{{ __(':count via proxy/VPN', ['count' => number_format($proxyStats['total'])]) }}</span>
+                    @if ($insights['proxy'] > 0)
+                        <span class="chip-amber" title="{{ __('Clicks from VPN / proxy / hosting networks') }}">{{ __(':count via proxy/VPN', ['count' => num($insights['proxy'])]) }}</span>
                     @endif
                 </div>
-                <x-analytics.rank-list :limit="5" :items="collect($isps)->take(20)->map(fn ($i) => ['label' => ((object) $i)->isp, 'value' => (int) ((object) $i)->total])" color="bg-rose-500/60" :empty="__('No network data.')" />
+                <x-analytics.rank-list :total="$totalClicks" :limit="5" :items="collect($isps)->take(20)->map(fn ($i) => ['label' => $i->isp, 'value' => (int) $i->total])" color="bg-rose-500/60" :empty="__('No network data.')" />
             </div>
         </section>
 
@@ -365,7 +360,7 @@
                         @forelse ($recentIps as $hit)
                             <tr>
                                 <td class="text-ink"><span class="inline-flex items-center gap-2 [&_img]:rounded-xs">{!! country_flag($hit->country) !!} {{ country_name($hit->country) }}</span></td>
-                                <td class="text-right text-xs text-muted">{{ \Carbon\Carbon::parse($hit->created_at)->diffForHumans() }}</td>
+                                <td class="text-right text-xs text-muted">{{ \Carbon\Carbon::parse($hit->clicked_at)->diffForHumans() }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="2" class="text-center text-sm text-muted">{{ __('No visitors for this filter.') }}</td></tr>
@@ -390,11 +385,11 @@
             }
         </style>
         <script nonce="{{ Vite::cspNonce() }}">
+            const clicksLabel = (n) => (n === 1 ? @js(trans_choice(':count click|:count clicks', 1)) : @js(__(':count clicks'))).replace(':count', n.toLocaleString(document.documentElement.lang));
             (function () {
                 const dark = () => document.documentElement.classList.contains('dark');
-                const labels = @json(array_values($timeline->keys()->toArray()));
-                const dataset = @json(array_values($timeline->values()->toArray()));
-                const clicksWord = @js(__('clicks'));
+                const labels = @json($timeline->pluck('label'));
+                const dataset = @json($timeline->pluck('total'));
                 const ctx = document.getElementById('analyticsChart');
                 const grad = ctx.getContext('2d').createLinearGradient(0, 0, 0, 260);
                 grad.addColorStop(0, 'rgba(99,102,241,0.35)');
@@ -403,11 +398,11 @@
                     type: 'line',
                     data: { labels, datasets: [{ label: @js(__('Clicks')), data: dataset, borderColor: '#6366f1', backgroundColor: grad, fill: true, tension: 0.35, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, pointBackgroundColor: '#6366f1' }] },
                     options: {
-                        responsive: true, maintainAspectRatio: false,
+                        responsive: true, maintainAspectRatio: false, locale: document.documentElement.lang,
                         interaction: { mode: 'index', intersect: false },
                         plugins: {
                             legend: { display: false },
-                            tooltip: { displayColors: false, padding: 10, callbacks: { label: c => c.parsed.y + ' ' + clicksWord } },
+                            tooltip: { displayColors: false, padding: 10, callbacks: { label: c => clicksLabel(c.parsed.y) } },
                             zoom: { zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' }, pan: { enabled: true, mode: 'x' } }
                         },
                         scales: {
@@ -437,7 +432,12 @@
                 return iso3To2[upper] || upper;
             };
             const countryLayers = {};
-            const clicksLabel = @js(__(':count clicks'));
+            // The shapes come with English names; the browser has them in the reader's language.
+            let regionNames = null;
+            try { regionNames = new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'region' }); } catch (e) {}
+            const countryNameOf = (code, fallback) => {
+                try { return regionNames?.of(code) || fallback; } catch (e) { return fallback; }
+            };
             const noClicksYet = @js(__('No clicks yet'));
             window.focusCountry = (countryCode) => {
                 if (!map) return;
@@ -446,13 +446,13 @@
                     map.fitBounds(countryLayers[normalized].getBounds());
                     countryLayers[normalized].openPopup();
                     const clicks = mapData[normalized] || 0;
-                    const name = countryLayers[normalized].feature?.properties?.name || normalized;
+                    const name = countryNameOf(normalized, countryLayers[normalized].feature?.properties?.name || normalized);
                     setSelectedCountry(name, clicks);
                 }
             };
             const setSelectedCountry = (name, clicks) => {
                 document.getElementById('map-country-name').textContent = name;
-                document.getElementById('map-country-clicks').textContent = clicks ? clicksLabel.replace(':count', clicks.toLocaleString()) : noClicksYet;
+                document.getElementById('map-country-clicks').textContent = clicks ? clicksLabel(clicks) : noClicksYet;
             };
             let map;
             // A request cut short because the visitor is already moving to another page is not a map error.
@@ -513,12 +513,12 @@
                             function onEachFeature(feature, layer) {
                                 const countryCode = normalizeCountryCode(feature.id || feature.properties?.iso_a2);
                                 const clicks = mapData[countryCode] || 0;
-                                const countryName = feature.properties.name;
+                                const countryName = countryNameOf(countryCode, feature.properties.name);
                                 countryLayers[countryCode] = layer;
                                 layer.bindPopup(`
                                     <div class="text-center p-1" style="width: 110px;">
                                         <p class="font-bold text-sm">${countryName}</p>
-                                        <p class="text-xs text-slate-600">${clicksLabel.replace(':count', clicks.toLocaleString())}</p>
+                                        <p class="text-xs text-slate-600">${clicksLabel(clicks)}</p>
                                     </div>
                                 `);
                                 layer.on({

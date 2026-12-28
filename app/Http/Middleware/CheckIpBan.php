@@ -12,9 +12,7 @@ class CheckIpBan
     public function handle(Request $request, Closure $next): Response
     {
         $ip = $request->ip();
-        $ban = cache()->remember(IpBan::cacheKey($ip), 60, function () use ($ip) {
-            return IpBan::where('ip_address', $ip)->first();
-        });
+        $ban = cache()->remember(IpBan::cacheKey($ip), 60, fn () => IpBan::covering($ip));
         if ($ban) {
             if ($ban->isExpired()) {
                 $ban->delete();

@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\User;
+
 /*
 | Pages that follow the visitor's cookies (language, sign-in) say so with `Vary: Cookie` (family contract,
 | KONTRAK-SEO-BAHASA rule 6). `Cache-Control` stays `no-cache, private`. Public assets keep their own policy and
@@ -27,3 +29,12 @@ it('leaves a public asset without Vary and with its own policy', function () {
     expect($response->headers->get('Cache-Control'))->toContain('public')
         ->and($response->headers->has('Vary'))->toBeFalse();
 });
+
+it('sets no cookie on images and health checks, signed in or not', function (string $path) {
+    $as = [fn () => $this, fn () => $this->actingAs(User::factory()->create(['email_verified_at' => now()]))];
+    foreach ($as as $visitor) {
+        $response = $visitor()->get($path);
+        expect($response->headers->getCookies())->toBe([])->and($response->getStatusCode())->toBeIn([200, 503]);
+    }
+    expect($this->get('/brand/missing.png')->status())->toBe(404);
+})->with(['/brand/logo.png', '/brand/aaaaaaaa/favicon.png', '/brand/aaaaaaaa/linkhop-mark.svg', '/up', '/health/queue']);

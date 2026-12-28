@@ -3,7 +3,7 @@
     <div x-data="linksManager()" class="space-y-4">
         <x-page-header :title="__('My links')">
             {{-- Kept current by the script after a delete, so it never says "4 short links" above 3 rows. --}}
-            <x-slot name="sub"><span class="tabular-nums" x-text="countLabel()">{{ $links->total() === 1 ? __('1 short link') : __(':count short links', ['count' => number_format($links->total())]) }}</span></x-slot>
+            <x-slot name="sub"><span class="tabular-nums" x-text="countLabel()">{{ $links->total() === 1 ? __('1 short link') : __(':count short links', ['count' => num($links->total())]) }}</span></x-slot>
         </x-page-header>
 
         @if (session('status'))
@@ -18,7 +18,7 @@
                     <a href="{{ $newLink->short_url }}" target="_blank" class="block truncate font-mono text-base font-semibold text-indigo-600 dark:text-indigo-300">{{ $newLink->short_url }}</a>
                 </div>
                 <button type="button" class="btn-primary btn-sm" @click="navigator.clipboard.writeText(@js($newLink->short_url)); copied = true; setTimeout(() => copied = false, 2000)">
-                    <span x-text="copied ? 'Copied' : 'Copy'">Copy</span>
+                    <span x-text="copied ? @js(__('Copied')) : @js(__('Copy'))">{{ __('Copy') }}</span>
                 </button>
             </div>
         @endif
@@ -55,7 +55,7 @@
             <div class="flex gap-2">
                 <button type="button" class="btn-ghost btn-sm sm:hidden" @click="more = !more" :aria-expanded="more.toString()">{{ __('Filters') }}</button>
                 {{-- The folder, tag and sort lists apply as soon as they change; Enter in the search field searches. --}}
-                <button class="sr-only">{{ __('Search') }}</button>
+                <button class="sr-only focus:not-sr-only">{{ __('Search') }}</button>
             </div>
         </form>
 
@@ -87,7 +87,7 @@
         <section class="glass overflow-hidden rounded-2xl">
             @if ($links->count())
                 <div class="hidden items-center gap-3 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted md:flex">
-                    <input type="checkbox" aria-label="{{ __('Select all links') }}" x-model="selectAll" @change="toggleSelectAll()" class="border-slate-400/50 bg-transparent text-indigo-500">
+                    <input type="checkbox" aria-label="{{ __('Select all links') }}" x-model="selectAll" @change="toggleSelectAll()" class="text-indigo-600">
                     <span class="flex-1">{{ __('Link') }}</span>
                     <span class="w-20 text-right">{{ __('Clicks') }}</span>
                     <span class="w-24 text-right">{{ __('Created') }}</span>
@@ -97,25 +97,27 @@
             <div class="divide-glass">
                 @forelse ($links as $link)
                     <div class="list-row flex-wrap md:flex-nowrap" x-show="!deletedLinks.includes('{{ $link->id }}')">
-                        <input type="checkbox" aria-label="{{ __('Select :slug', ['slug' => $link->slug]) }}" value="{{ $link->id }}" x-model="selectedLinks" class="border-slate-400/50 bg-transparent text-indigo-500">
+                        <input type="checkbox" aria-label="{{ __('Select :slug', ['slug' => $link->slug]) }}" value="{{ $link->id }}" x-model="selectedLinks" class="text-indigo-600">
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <a href="{{ route('links.show', $link) }}" class="truncate text-sm font-semibold text-ink hover:text-indigo-600 dark:hover:text-indigo-300">/l/{{ $link->slug }}</a>
                                 @if ($link->isExpired())
                                     <span class="chip-red">{{ __('Expired') }}</span>
+                                @elseif ($link->status !== 'active' && isset($moderated[$link->id]))
+                                    <span class="chip-red whitespace-nowrap" title="{{ $moderated[$link->id] }}">{{ __('Switched off by moderation') }}</span>
                                 @elseif ($link->status !== 'active')
                                     <span class="chip-gray">{{ ucfirst($link->status) }}</span>
                                 @endif
                                 @if ($link->expires_at && ! $link->isExpired())
-                                    <span class="chip-gray whitespace-nowrap" title="{{ $link->expires_at }}">{{ __('Ends in :when', ['when' => $link->expires_at->diffForHumans(null, \Carbon\CarbonInterface::DIFF_ABSOLUTE, true)]) }}</span>
+                                    <span class="chip-gray whitespace-nowrap" title="{{ $link->expires_at }} UTC">{{ __('Ends in :when', ['when' => $link->expires_at->diffForHumans(null, \Carbon\CarbonInterface::DIFF_ABSOLUTE, true)]) }}</span>
                                 @endif
                                 @if ($link->isNotStarted())
-                                    <span class="chip-gray whitespace-nowrap" title="{{ $link->starts_at }}">{{ __('Starts in :when', ['when' => $link->starts_at->diffForHumans(null, \Carbon\CarbonInterface::DIFF_ABSOLUTE, true)]) }}</span>
+                                    <span class="chip-gray whitespace-nowrap" title="{{ $link->starts_at }} UTC">{{ __('Starts in :when', ['when' => $link->starts_at->diffForHumans(null, \Carbon\CarbonInterface::DIFF_ABSOLUTE, true)]) }}</span>
                                 @endif
                                 @if ($link->isLimitReached())
                                     <span class="chip-red whitespace-nowrap">{{ __('Limit reached') }}</span>
                                 @elseif ($link->max_clicks)
-                                    <span class="chip-gray whitespace-nowrap">{{ number_format($link->clicks) }}/{{ number_format($link->max_clicks) }}</span>
+                                    <span class="chip-gray whitespace-nowrap">{{ num($link->clicks) }}/{{ num($link->max_clicks) }}</span>
                                 @endif
                                 @if ($link->routing_rules)
                                     <span class="chip-blue whitespace-nowrap" title="{{ __('Routing rules') }}">{{ count($link->routing_rules) === 1 ? __('1 rule') : __(':count rules', ['count' => count($link->routing_rules)]) }}</span>
@@ -134,7 +136,7 @@
                                 @endif
                                 <x-link-loop-chip :link="$link" />
                                 @if ($link->requiresPassword())
-                                    <span class="chip-blue" title="Password protected">🔒</span>
+                                    <span class="chip-blue" title="{{ __('Password protected') }}">🔒</span>
                                 @endif
                                 @foreach ($link->tags as $tag)
                                     <span class="chip-gray">{{ $tag->name }}</span>
@@ -147,13 +149,13 @@
                         </div>
                         <x-spark :values="$sparks[$link->id] ?? []" class="hidden lg:block" />
                         <div class="w-20 text-right">
-                            <p class="text-sm font-semibold tabular-nums text-ink">{{ number_format($link->clicks) }}</p>
-                            <p class="text-[11px] text-muted md:hidden">{{ __('clicks') }}</p>
+                            <p class="text-sm font-semibold tabular-nums text-ink">{{ num($link->clicks) }}</p>
+                            <p class="text-[11px] text-muted md:hidden">{{ trans_choice('click|clicks', $link->clicks) }}</p>
                         </div>
-                        <p class="hidden w-24 text-right text-xs text-muted md:block" title="{{ $link->created_at }}">{{ $link->created_at->format('M d, Y') }}</p>
+                        <p class="hidden w-28 whitespace-nowrap text-right text-xs text-muted md:block" title="{{ $link->created_at }}">{{ $link->created_at->isoFormat('ll') }}</p>
                         {{-- Wide screens: the five buttons in a row. Phones: Copy stays visible, the rest sit in a "⋯" menu with words. --}}
                         <div class="flex w-full shrink-0 items-center justify-end md:w-40">
-                            <span class="mr-auto text-[11px] text-muted md:hidden" title="{{ $link->created_at }}">{{ $link->created_at->format('M d, Y') }}</span>
+                            <span class="mr-auto text-[11px] text-muted md:hidden" title="{{ $link->created_at }}">{{ $link->created_at->isoFormat('ll') }}</span>
                             <span class="hidden md:contents"><x-link-visit :link="$link" /></span>
                             <button type="button" class="icon-btn" title="{{ __('Copy link') }}" aria-label="{{ __('Copy link') }}" data-copied="{{ __('Copied') }}" data-failed="{{ __('Copy failed') }}" x-data @click="hopCopy(@js($link->short_url), $el)">
                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
@@ -207,7 +209,7 @@
                 total: {{ (int) $links->total() }},
                 countLabel() {
                     const n = Math.max(0, this.total - this.deletedLinks.length);
-                    return n === 1 ? @js(__('1 short link')) : @js(__(':count short links')).replace(':count', n.toLocaleString());
+                    return n === 1 ? @js(__('1 short link')) : @js(__(':count short links')).replace(':count', n.toLocaleString(document.documentElement.lang));
                 },
                 toggleSelectAll() {
                     if (this.selectAll) {
@@ -287,7 +289,7 @@
                             this.busy = false;
                             return this.failed(@js(__('Could not change the selected links')));
                         }
-                        if (data.locked > 0) {
+                        if (data.message) {
                             await window.hopDialog.alert({ title: @js(__('Some links stay off')), message: data.message });
                         }
                         window.location.reload();

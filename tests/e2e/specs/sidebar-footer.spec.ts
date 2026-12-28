@@ -20,7 +20,8 @@ async function open(browser: import('@playwright/test').Browser, width: number, 
   expect((await context.request.post('/_e2e/login', { form: { email: me.email } })).ok()).toBe(true);
   const page = await context.newPage();
   await page.goto('/dashboard');
-  if (mobile) { await page.getByRole('button', { name: 'Open menu' }).click(); }
+  // By what it does, not by its name: the name is in the page's language.
+  if (mobile) { await page.locator('button[\\@click="nav = true"]').click(); }
   await expect(page.locator('[data-sidebar-footer]')).toBeVisible();
   return { page, context };
 }

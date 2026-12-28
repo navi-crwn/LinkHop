@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LinkHop · Kurzlinks, QR-Codes & Klick-Statistiken</title>
-  <meta name="description" content="Schneller, datenschutzfreundlicher Link-Kürzer mit eigenen Kurznamen, QR-Codes, ausführlichen Statistiken und Bedrohungsprüfung. Teil der HOP-Familie.">
+  <meta name="description" content="Link-Kürzer mit eigenen Kurznamen, QR-Codes, Klick-Statistiken und Link-Prüfung. Die IP-Adresse der Besucher wird nicht mit dem Klick gespeichert. Teil der HOP-Familie.">
   <link rel="canonical" href="https://navi-crwn.github.io/LinkHop/de/">
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css">
@@ -23,7 +23,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkHop">
   <meta property="og:title" content="LinkHop · HOP-Link-Kürzer">
-  <meta property="og:description" content="Schneller, datenschutzfreundlicher Link-Kürzer mit eigenen Kurznamen, QR-Codes, ausführlichen Statistiken und Bedrohungsprüfung. Teil der HOP-Familie.">
+  <meta property="og:description" content="Link-Kürzer mit eigenen Kurznamen, QR-Codes, Klick-Statistiken und Link-Prüfung. Die IP-Adresse der Besucher wird nicht mit dem Klick gespeichert. Teil der HOP-Familie.">
   <meta property="og:url" content="https://navi-crwn.github.io/LinkHop/de/">
   <meta property="og:image" content="https://navi-crwn.github.io/LinkHop/og.png">
   <meta property="og:image:width" content="1200">
@@ -80,14 +80,14 @@
     <section id="features" aria-labelledby="features-h">
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Funktionen</h2>
       <ul class="features">
-        <li><strong>Blitzschnelles Kürzen</strong><p>Eigene, einprägsame Kurznamen oder zufällige IDs, sofort ausgeliefert unter hel.ink/l/{slug} mit schnellen Weiterleitungen.</p></li>
-        <li><strong>Dynamische QR-Codes</strong><p>Erzeuge hochauflösende QR-Codes als SVG/PNG für Druck, Verpackung und digitales Teilen.</p></li>
-        <li><strong>Detaillierte Klick-Statistiken</strong><p>Sieh, woher Klicks kommen: Land (GeoIP), Gerät, Browser, Betriebssystem und Verweis. Wähle 24 Stunden, 7, 30 oder 90 Tage oder eigene Daten bis zu einem Jahr.</p></li>
-        <li><strong>Automatischer Schutz vor Bedrohungen</strong><p>Ziele werden mit hop/safety und einer gemeinsamen Liste gesperrter Domains geprüft, und ein Link auf einen anderen Kurzlink wird abgelehnt.</p></li>
-        <li><strong>Fein einstellbare Link-Regeln</strong><p>Lege Ablaufdaten, maximale Klickzahlen und Passwortschutz für sensible Ziele fest.</p></li>
-        <li><strong>Ordnung & Tags</strong><p>Ordne Links in Ordner und versieh sie mit Tags. Wähle mehrere Links aus, um sie in einem Schritt in einen Ordner zu verschieben, zu taggen oder ein- und auszuschalten.</p></li>
-        <li><strong>Single Sign-on mit HOP ID</strong><p>Melde dich einmal mit deiner zentralen HOP ID an: keine doppelten Konten, keine zerstückelten Sitzungen.</p></li>
-        <li><strong>REST-API für Entwickler</strong><p>Vollständige API mit Token-Authentifizierung, um Links per Programm zu erstellen und zu überwachen.</p></li>
+        <li><strong>Kurzlinks</strong><p>Eigener Kurzname oder ein zufälliger, unter hel.ink/l/{slug}. Es geht ohne Konto: Ein Gast-Link bleibt bis zu 30 Tage.</p></li>
+        <li><strong>QR-Codes</strong><p>Ein QR-Code für jeden Link, als PNG, SVG oder JPG. Du kannst das Ziel später ändern, der gedruckte Code funktioniert weiter.</p></li>
+        <li><strong>Klick-Statistiken</strong><p>Sieh, woher Klicks kommen: Land (GeoIP), Gerät, Browser, Betriebssystem und Verweis. Wähle 24 Stunden, 7 oder 30 Tage oder eigene Daten aus den letzten 30 Tagen.</p></li>
+        <li><strong>Automatische Prüfung der Ziele</strong><p>Ziele werden mit hop/safety und einer gemeinsamen Liste gesperrter Domains geprüft, und ein Link auf einen anderen Kurzlink wird abgelehnt.</p></li>
+        <li><strong>Einstellungen pro Link</strong><p>Start- und Ablaufdatum, Klicklimit, Passwort und Ersatzadresse. Regeln schicken Besucher nach Land, Sprache, Gerät oder Browser woandershin oder teilen sie auf mehrere Seiten auf.</p></li>
+        <li><strong>Ordner und Tags</strong><p>Ordne Links in Ordner und versieh sie mit Tags. Wähle mehrere Links aus, um sie in einem Schritt in einen Ordner zu verschieben, zu taggen oder ein- und auszuschalten.</p></li>
+        <li><strong>Single Sign-on mit HOP ID</strong><p>Melde dich einmal mit deiner HOP ID an. Dasselbe Konto gilt in allen HOP-Apps.</p></li>
+        <li><strong>REST-API für Entwickler</strong><p>Links mit Tokens mit Berechtigungsbereichen erstellen, auflisten, lesen und löschen. Signierte Webhooks melden deinem Server, wenn sich ein Link ändert.</p></li>
       </ul>
     </section>
 
@@ -105,15 +105,15 @@
       <h2 id="faq-h">Häufig gestellte Fragen</h2>
       <details>
         <summary>Was ist aus den Link-in-Bio-Seiten geworden?</summary>
-        <p>Bio-Seiten sind zu BioHop (bio.hel.ink) umgezogen, einer eigenen, funktionsreichen App. Bestehende Bio-Links leiten nahtlos weiter.</p>
+        <p>Bio-Seiten entstehen in BioHop (bio.hel.ink), einer eigenen App mit demselben Konto. Ihre Links, hel.ink/b/ und ein Name, bleiben gleich.</p>
       </details>
       <details>
         <summary>Kann ich eigene Kurznamen verwenden?</summary>
-        <p>Ja, angemeldete Nutzer können für jeden Link einen eigenen Kurznamen wählen, solange er frei und erlaubt ist.</p>
+        <p>Ja, mit oder ohne Konto, solange der Kurzname frei und erlaubt ist. Löschst du einen Link, wird sein Name 90 Tage für dich freigehalten.</p>
       </details>
       <details>
         <summary>Wie schützt das Klick-Tracking die Privatsphäre?</summary>
-        <p>Klicks werden zusammengefasst, ohne rohe personenbezogene Daten zu speichern oder Nutzerprofile zu verkaufen, und Protokolle werden regelmäßig gelöscht.</p>
+        <p>Ein Klick wird ohne die IP-Adresse gespeichert, die Einzelheiten werden nach 30 Tagen gelöscht. Die Adresse geht nicht an fremde Abfragedienste, außer der Betreiber des Servers schaltet einen ein. Ohne sie werden weniger Besuche als VPN oder Proxy erkannt.</p>
       </details>
       <details>
         <summary>Ist LinkHop kostenlos und Open Source?</summary>

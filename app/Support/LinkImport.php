@@ -123,10 +123,7 @@ class LinkImport
         $out = [];
         foreach ($rows as $row) {
             $problems = isset($row['unclosed_quote']) ? [__('A quote in this row is not closed.')] : [];
-            $url = $row['destination'];
-            if ($url !== '' && ! preg_match('/^https?:\/\//i', $url)) {
-                $url = LinkRouting::address($url);
-            }
+            $url = LinkRouting::address($row['destination']);
             $slug = strtolower($row['slug']);
             $tags = array_values(array_unique(array_filter(array_map('trim', preg_split('/[,;|]/', $row['tags']) ?: []), fn ($t) => $t !== '')));
             $max = $row['max_clicks'] === '' ? null : $row['max_clicks'];
@@ -154,20 +151,28 @@ class LinkImport
                     'folder.max' => __('The folder name is too long (120 characters at most).'),
                 ],
             );
+            if (! $validator->errors()->has('expires_at') && $problem = LinkLimits::dateProblem($row['expires_at'])) {
+                $problems[] = $problem;
+            }
             foreach ($validator->errors()->all() as $message) {
                 $problems[] = $message;
             }
             if ($slug !== '' && ! $validator->errors()->has('slug')) {
                 if (ReservedSlugs::isReserved($slug)) {
                     $problems[] = __('This slug is reserved.');
-                } elseif (isset($taken[$slug]) || RetiredSlug::isBlocked($slug)) {
+                } elseif (isset($taken[$slug])) {
                     $problems[] = __('The slug is already taken.');
+                } elseif (RetiredSlug::isBlocked($slug, (int) $user->id)) {
+                    $problems[] = RetiredSlug::message();
                 } elseif (isset($seenSlugs[$slug])) {
                     $problems[] = __('The slug is used twice in this file (first on row :line).', ['line' => $seenSlugs[$slug]]);
                 }
             }
             if ($url !== '' && ! $validator->errors()->has('target_url') && ! $problems && LinkLimits::pointsAtShortLinks($url)) {
                 $problems[] = __('This is already a short link. Paste the final page address instead.');
+            }
+            if ($url !== '' && ! $validator->errors()->has('target_url') && ! $problems && $problem = LinkLimits::hostProblem($url)) {
+                $problems[] = __($problem);
             }
             if ($url !== '' && ! $validator->errors()->has('target_url') && ! $problems) {
                 $reason = $safety->rejectionReason($url, $slug);

@@ -30,18 +30,21 @@
                     @case('bio')
                         <p class="text-xs font-semibold uppercase tracking-wider text-white/70">{{ __('Link in Bio page') }}</p>
                         <p class="mt-2 text-lg font-semibold">{{ $result['page']->title }}</p>
-                        <p class="text-sm text-white/60">{{ __(':path · :count links', ['path' => $host.'/b/'.$result['page']->slug, 'count' => $result['page']->links_count]) }}</p>
+                        <p class="text-sm text-white/60">{{ counted(':path · :count link|:path · :count links', $result['page']->links_count, ['path' => $host.'/b/'.$result['page']->slug]) }}</p>
                         <a href="{{ public_url('b/'.$result['page']->slug) }}" rel="noopener" class="mt-4 inline-block rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-900">{{ __('Open page') }}</a>
                         @break
 
                     @case('link')
-                        @php $link = $result['link']; @endphp
+                        @php
+                            $link = $result['link'];
+                            $stateName = __(['suspended' => 'Suspended', 'inactive' => 'Inactive', 'scheduled' => 'Not live yet', 'expired' => 'Expired', 'limit' => 'Limit reached'][$result['state']] ?? 'Active');
+                        @endphp
                         <div class="flex flex-wrap items-center gap-2">
                             <p class="font-mono text-sm text-white/70">{{ $host }}/l/{{ $link->slug }}</p>
                             @if ($result['state'] === 'active')
                                 <span class="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">{{ __('Active') }}</span>
                             @else
-                                <span class="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-white/70">{{ __(['suspended' => 'Suspended', 'inactive' => 'Inactive', 'expired' => 'Expired'][$result['state']] ?? ucfirst($result['state'])) }}</span>
+                                <span class="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-white/70">{{ $stateName }}</span>
                             @endif
                             @if ($link->isAdult())
                                 <span class="rounded-full bg-rose-500/20 px-2 py-0.5 text-[11px] font-semibold text-rose-300 ring-1 ring-rose-500/30">{{ __('18+ Adult') }}</span>
@@ -50,7 +53,7 @@
                             @endif
                         </div>
 
-                        @if ($link->warning_reason)
+                        @if ($link->warning_reason && ! $result['protected'] && empty($result['hidden']))
                             <p class="mt-2 text-xs text-amber-200/90 bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/20">
                                 <strong class="uppercase text-[10px] tracking-wider text-amber-300/80">{{ __('Creator Note:') }}</strong> {{ $link->warning_reason }}
                             </p>
@@ -60,14 +63,25 @@
                             <p class="mt-4 font-medium">{{ __('This link is password protected.') }}</p>
                             <p class="mt-1 text-sm text-white/60">{{ __('Its destination is only shown after entering the password.') }}</p>
                         @elseif (! empty($result['hidden']))
-                            <p class="mt-4 font-medium">{{ __('This link no longer works.') }}</p>
-                            <p class="mt-1 text-sm text-white/70">{{ __('Its destination is not shown. Status: :state.', ['state' => __(['suspended' => 'Suspended', 'inactive' => 'Inactive', 'expired' => 'Expired'][$result['state']] ?? $result['state'])]) }}</p>
+                            <p class="mt-4 font-medium">{{ $result['state'] === 'scheduled' ? __('This link does not work yet.') : __('This link no longer works.') }}</p>
+                            <p class="mt-1 text-sm text-white/70">{{ __('Its destination is not shown. Status: :state.', ['state' => $stateName]) }}</p>
+                            @if ($result['fallback'] ?? null)
+                                <p class="mt-1 text-sm text-white/70">{{ __('Visitors are sent to another page instead, on :host.', ['host' => $result['fallback']]) }}</p>
+                            @endif
                         @else
                             <p class="mt-4 text-xs font-semibold uppercase tracking-wider text-white/70">{{ __('Destination') }}</p>
                             <p class="mt-1 break-all text-[15px] text-white" x-data>
                                 {{ $link->target_url }}
                             </p>
                             <p class="mt-1 text-sm text-white/70">{{ __('Domain:') }} <span class="font-medium text-white/80">{{ $result['host'] }}</span></p>
+                            @if ($result['others'])
+                                <p class="mt-4 text-sm text-white/70">{{ __('Some visitors go to another page, for example by country, device or chance:') }}</p>
+                                <ul class="mt-1 space-y-1">
+                                    @foreach ($result['others'] as $address)
+                                        <li class="break-all text-sm text-white/80">{{ $address }}</li>
+                                    @endforeach
+                                </ul>
+                            @endif
 
                             @if ($result['blocked'])
                                 <div class="mt-4 rounded-2xl bg-rose-500/15 p-3 text-sm text-rose-100 ring-1 ring-rose-400/30">
@@ -95,7 +109,7 @@
                         @endif
                         <p class="mt-5 border-t border-white/10 pt-4 text-xs text-white/70">
                             {{ $link->user_id ? __('Created :time.', ['time' => $link->created_at?->diffForHumans()]) : __('Created :time by a guest.', ['time' => $link->created_at?->diffForHumans()]) }}
-                            {{ __('Something wrong?') }} <a href="{{ route('report.create', ['slug' => $link->slug]) }}" class="underline hover:text-white">{{ __('Report this link') }}</a>.
+                            {{ __('Something wrong?') }} <a href="{{ route('report.create', ['url' => $link->short_url]) }}" class="underline hover:text-white">{{ __('Report this link') }}</a>.
                         </p>
                         @break
                 @endswitch

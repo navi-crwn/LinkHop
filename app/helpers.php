@@ -1,5 +1,6 @@
 <?php
 
+use Hop\Ui\Format;
 use Illuminate\Support\Facades\DB;
 
 if (! function_exists('public_url')) {
@@ -75,13 +76,14 @@ if (! function_exists('bio_enabled')) {
     }
 }
 if (! function_exists('country_flag')) {
-    function country_flag(?string $countryCode): string
+    /** $alt only where the country's name does not stand next to the flag. */
+    function country_flag(?string $countryCode, string $alt = ''): string
     {
         if (! $countryCode || strlen($countryCode) !== 2) {
-            return '<span class="inline-block w-5 h-4" title="Unknown">🌍</span>';
+            return '<span class="inline-block w-5 h-4" title="'.e(__('Unknown')).'">🌍</span>';
         }
         $code = strtolower($countryCode);
-        $countryName = country_name(strtoupper($countryCode));
+        $countryName = e(country_name(strtoupper($countryCode)));
         $localPath = public_path("images/flags/{$code}.svg");
         if (file_exists($localPath)) {
             $url = asset("images/flags/{$code}.svg");
@@ -89,46 +91,36 @@ if (! function_exists('country_flag')) {
             return '<img src="'.$url.'" 
                          width="20" 
                          height="15"
-                         alt="'.$countryName.'" 
+                         alt="'.e($alt).'"
                          title="'.$countryName.'"
                          class="inline-block rounded-sm"
                          style="border-radius: 2px;">';
         }
 
         // No flag file for this country: the code itself, never a picture from another host.
-        return '<span class="inline-block rounded-sm bg-slate-200 px-1 text-[10px] font-semibold leading-4 text-slate-600 dark:bg-slate-700 dark:text-slate-200" title="'.e($countryName).'">'.e(strtoupper($code)).'</span>';
+        return '<span class="inline-block rounded-sm bg-slate-200 px-1 text-[10px] font-semibold leading-4 text-slate-600 dark:bg-slate-700 dark:text-slate-200" title="'.$countryName.'">'.e(strtoupper($code)).'</span>';
     }
 }
 if (! function_exists('country_name')) {
     function country_name(?string $countryCode): string
     {
-        if (! $countryCode) {
-            return 'Unknown';
+        if (! $countryCode || $countryCode === 'Unknown') {
+            return __('Unknown');
         }
-        $countries = [
-            'US' => 'United States',
-            'ID' => 'Indonesia',
-            'GB' => 'United Kingdom',
-            'CA' => 'Canada',
-            'AU' => 'Australia',
-            'DE' => 'Germany',
-            'FR' => 'France',
-            'JP' => 'Japan',
-            'CN' => 'China',
-            'IN' => 'India',
-            'BR' => 'Brazil',
-            'RU' => 'Russia',
-            'SG' => 'Singapore',
-            'MY' => 'Malaysia',
-            'TH' => 'Thailand',
-            'PH' => 'Philippines',
-            'VN' => 'Vietnam',
-            'NL' => 'Netherlands',
-            'IT' => 'Italy',
-            'ES' => 'Spain',
-        ];
+        // The names ICU has for every country, in the reader's language ("Tyskland" is not in a list of twenty).
+        $name = preg_match('/^[A-Za-z]{2}$/', $countryCode) ? Locale::getDisplayRegion('-'.strtoupper($countryCode), app()->getLocale()) : false;
 
-        return $countries[strtoupper($countryCode)] ?? $countryCode;
+        return $name ?: $countryCode;
+    }
+}
+
+if (! function_exists('click_label')) {
+    /** A word our own click records use for a device, browser or source, in the reader's language; names stay as they are. */
+    function click_label(int|string|null $value): string
+    {
+        $words = ['Mobile', 'Desktop', 'Tablet', 'Bot', 'Unknown', 'HTTP tool', 'Link preview', 'Other app', 'Other', '(direct)'];
+
+        return in_array($value, $words, true) ? __($value) : (string) $value;
     }
 }
 
@@ -158,5 +150,54 @@ if (! function_exists('csv_safe')) {
     function csv_safe(array $row): array
     {
         return array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'".$v : $v, $row);
+    }
+}
+
+if (! function_exists('local_date')) {
+    /** A date without its year, in the order the reader's language uses: "28 Dez.", "12月28日 10:36". Parts are ICU letters (MMMd, MMMdHm). */
+    function local_date(DateTimeInterface $date, string $parts = 'MMMd'): string
+    {
+        $locale = app()->getLocale();
+        $pattern = (new IntlDatePatternGenerator($locale))->getBestPattern($parts);
+
+        return IntlDateFormatter::formatObject(IntlCalendar::fromDateTime(DateTime::createFromInterface($date), $locale), $pattern, $locale);
+    }
+}
+
+if (! function_exists('default_mailbox')) {
+    /**
+     * The address config/mail.php uses when .env names none. hel.ink's own servers use the mailboxes at hel.ink. No other
+     * server may write there or send its visitors there: its notices go to the owner, and visitors see the sender address.
+     */
+    function default_mailbox(string $name): string
+    {
+        $host = strtolower((string) parse_url((string) env('APP_URL', ''), PHP_URL_HOST));
+        if ($host === 'hel.ink' || str_ends_with($host, '.hel.ink')) {
+            return $name.'@hel.ink';
+        }
+        $sender = (string) env('MAIL_FROM_ADDRESS', 'hello@example.com');
+
+        return $name === 'support' ? $sender : (string) (env('ADMIN_EMAIL') ?: env('SUPERADMIN_EMAIL') ?: $sender);
+    }
+}
+if (! function_exists('with_support_address')) {
+    /** A translated text that names support@hel.ink, with this install's own address in it. */
+    function with_support_address(string $html): string
+    {
+        return str_replace('support@hel.ink', e((string) config('mail.addresses.support')), $html);
+    }
+}
+if (! function_exists('num')) {
+    /** A whole number the way the reader's language writes it: 1,200 in English, 1.200 in German, 1 200 in French. */
+    function num(int|float|string|null $value): string
+    {
+        return Format::number($value);
+    }
+}
+if (! function_exists('counted')) {
+    /** A counted text with its number: counted(':count link|:count links', 1200) is "1.200 Links" in German. */
+    function counted(string $key, int $count, array $replace = []): string
+    {
+        return trans_choice($key, $count, ['count' => num($count), ...$replace]);
     }
 }

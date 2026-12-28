@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\Tag;
+use App\Services\QuotaService;
 use App\Support\EncryptedNoteLink;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class TagController extends Controller
@@ -29,7 +31,11 @@ class TagController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate($this->nameRules($request), $this->nameMessages());
-        $tag = $request->user()->tags()->create($data);
+        $quotas = app(QuotaService::class);
+        $tag = $quotas->addWithinCap($request->user()->id, 'tags', fn () => $request->user()->tags()->create($data));
+        if (! $tag) {
+            throw ValidationException::withMessages(['name' => $quotas->collectionMessage('tags')]);
+        }
         ActivityLog::log('created', 'Tag', $tag->id, "Created tag: {$tag->name}");
         if ($request->wantsJson()) {
             return response()->json([
@@ -99,9 +105,13 @@ class TagController extends Controller
     /** Two tags with the same name could not be told apart in the lists and filters. */
     private function nameRules(Request $request, ?Tag $ignore = null): array
     {
-        $unique = Rule::unique('tags', 'name')->where('user_id', $request->user()->id);
+        $rules = ['required', 'string', 'max:60', EncryptedNoteLink::rule()];
+        // Saving the name it already has is fine, also for one of two tags that share a name from before this rule.
+        if ($ignore === null || $request->input('name') !== $ignore->name) {
+            $rules[] = Rule::unique('tags', 'name')->where('user_id', $request->user()->id)->ignore($ignore?->id);
+        }
 
-        return ['name' => ['required', 'string', 'max:60', EncryptedNoteLink::rule(), $ignore ? $unique->ignore($ignore->id) : $unique]];
+        return ['name' => $rules];
     }
 
     private function nameMessages(): array

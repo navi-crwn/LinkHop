@@ -24,7 +24,7 @@
         <div x-ref="dialog" role="dialog" aria-modal="true" aria-label="{{ __('Search and commands') }}"
              @keydown.tab="trap($event)"
              class="glass-strong relative flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl">
-            <div class="flex items-center gap-2 border-b border-slate-500/15 px-3">
+            <div class="palette-head flex items-center gap-2 border-b border-slate-500/15 px-3">
                 <svg class="h-4 w-4 shrink-0 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
                 <input x-ref="input" x-model="query" @input="onInput()" type="text" autocomplete="off" spellcheck="false"
                        role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list"
@@ -45,7 +45,7 @@
                         class="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm"
                         :class="i === active ? 'bg-indigo-500/15 text-ink' : 'text-ink'">
                         <span class="min-w-0 flex-1 truncate" :class="item.kind === 'link' && 'font-mono text-xs'" x-text="item.label"></span>
-                        <span class="hidden max-w-[45%] truncate text-xs text-muted sm:block" x-text="item.hint"></span>
+                        <span class="hidden max-w-[45%] truncate text-xs text-slate-600 dark:text-slate-300 sm:block" x-text="item.hint"></span>
                     </li>
                 </template>
             </ul>

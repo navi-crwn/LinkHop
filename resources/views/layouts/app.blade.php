@@ -8,7 +8,7 @@
         <meta name="robots" content="noindex, nofollow">
         @php $docTitle = trim((string) ($pageTitle ?? '')) ?: trim($__env->yieldContent('title')); @endphp
         <title>{{ $docTitle !== '' ? $docTitle.' · LinkHop' : config('app.name').' · '.__('Your destination is a hop away') }}</title>
-        <meta name="description" content="Manage every short link, analytics card, and quota from the LinkHop workspace.">
+        <meta name="description" content="LinkHop">
         <link rel="icon" href="{{ route('brand.favicon') }}">
         {{-- Apply the saved style and theme before first paint (no light flash in dark mode) --}}
         <script nonce="{{ Vite::cspNonce() }}">if (/(^|; )hop_ui=clean/.test(document.cookie)) document.documentElement.dataset.ui = 'clean';</script>
@@ -51,21 +51,22 @@
                     : 0;
                 $sectionTitle = $docTitle !== '' ? $docTitle : 'LinkHop';
             @endphp
-            <div x-data="{ nav: false }" @keydown.escape.window="nav = false" class="lg:pl-68">
+            <div x-data="{ nav: false }" x-init="$watch('nav', open => $nextTick(() => (open ? $refs.navClose : $refs.navOpen).focus({ preventScroll: true })))" @keydown.escape.window="nav = false" class="lg:pl-68">
                 {{-- Sidebar: floating glass panel on desktop, drawer on mobile --}}
                 <div x-show="nav" x-cloak x-transition.opacity @click="nav = false" class="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-xs lg:hidden"></div>
-                <aside class="fixed inset-y-0 left-0 z-50 w-68 p-3 transition-transform duration-300 lg:translate-x-0"
-                       :class="nav ? 'translate-x-0' : '-translate-x-full'"
+                {{-- Closed on phones from the first paint: Alpine takes the two classes off when the menu opens. --}}
+                <aside class="fixed inset-y-0 left-0 z-50 w-68 p-3 transition-[translate,visibility] duration-300 -translate-x-full max-lg:invisible lg:translate-x-0"
+                       :class="{ '-translate-x-full max-lg:invisible': ! nav }"
                        @click="if ($event.target.closest('a')) nav = false">
                     <div class="glass flex h-full flex-col rounded-3xl">
                         <div class="flex h-16 items-center justify-between px-5">
                             <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
                                 <x-wordmark class="h-11 w-auto" />
                                 @if ($isAdmin)
-                                    <span class="chip-blue">Admin</span>
+                                    <span class="chip-blue">{{ __('Admin') }}</span>
                                 @endif
                             </a>
-                            <button type="button" class="icon-btn lg:hidden" @click="nav = false" aria-label="Close menu">
+                            <button type="button" x-ref="navClose" class="icon-btn lg:hidden" @click="nav = false" aria-label="{{ __('Close menu') }}">
                                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
                             </button>
                         </div>
@@ -120,7 +121,7 @@
                 {{-- Top bar --}}
                 <header class="sticky top-0 z-30 px-3 pt-3 sm:px-5">
                     <div class="glass flex h-14 items-center gap-2 rounded-2xl px-2 sm:px-3">
-                        <button type="button" class="icon-btn lg:hidden" @click="nav = true" aria-label="Open menu">
+                        <button type="button" x-ref="navOpen" class="icon-btn lg:hidden" @click="nav = true" :aria-expanded="nav.toString()" aria-label="{{ __('Open menu') }}">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h10"/></svg>
                         </button>
                         <p class="truncate pl-1 text-sm font-semibold text-ink">{{ $sectionTitle }}</p>
@@ -128,17 +129,17 @@
                             @if (request()->routeIs('bio.*'))
                                 <a href="{{ route('bio.create') }}" aria-label="{{ __('New bio page') }}" class="btn-primary btn-sm">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
-                                    <span class="hidden sm:inline">New bio</span>
+                                    <span class="hidden sm:inline">{{ __('New bio') }}</span>
                                 </a>
                             @elseif (request()->routeIs('folders.index'))
                                 <button type="button" data-call="openFolderModal" aria-label="{{ __('New folder') }}" class="btn-primary btn-sm">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
-                                    <span class="hidden sm:inline">New folder</span>
+                                    <span class="hidden sm:inline">{{ __('New folder') }}</span>
                                 </button>
                             @elseif (request()->routeIs('tags.index'))
                                 <button type="button" data-call="openTagModal" aria-label="{{ __('New tag') }}" class="btn-primary btn-sm">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
-                                    <span class="hidden sm:inline">New tag</span>
+                                    <span class="hidden sm:inline">{{ __('New tag') }}</span>
                                 </button>
                             @else
                                 {{-- Create: the main button opens the lean create dialog; the caret offers the presets
@@ -171,7 +172,7 @@
                                 </div>
                             @endif
                             <x-hop::language-switcher />
-                            <button type="button" data-call="toggleTheme" id="theme-toggle-button" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">
+                            <button type="button" data-call="toggleTheme" id="theme-toggle-button" class="icon-btn" aria-label="{{ __('Switch light or dark theme') }}" title="{{ __('Switch light or dark theme') }}">
                                 <svg class="h-[18px] w-[18px] dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>
                                 <svg class="hidden h-[18px] w-[18px] dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
                             </button>

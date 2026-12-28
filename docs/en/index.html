@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LinkHop · Short links, QR codes & click analytics</title>
-  <meta name="description" content="Fast, privacy-respecting link shortener with custom slugs, QR codes, deep analytics, and threat scanning. Part of the HOP family.">
+  <meta name="description" content="Link shortener with your own slugs, QR codes, click analytics and link checks. It does not store the IP address of visitors with a click. Part of the HOP family.">
   <link rel="canonical" href="https://navi-crwn.github.io/LinkHop/en/">
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css">
@@ -23,7 +23,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkHop">
   <meta property="og:title" content="LinkHop · HOP Link Shortener">
-  <meta property="og:description" content="Fast, privacy-respecting link shortener with custom slugs, QR codes, deep analytics, and threat scanning. Part of the HOP family.">
+  <meta property="og:description" content="Link shortener with your own slugs, QR codes, click analytics and link checks. It does not store the IP address of visitors with a click. Part of the HOP family.">
   <meta property="og:url" content="https://navi-crwn.github.io/LinkHop/en/">
   <meta property="og:image" content="https://navi-crwn.github.io/LinkHop/og.png">
   <meta property="og:image:width" content="1200">
@@ -80,14 +80,14 @@
     <section id="features" aria-labelledby="features-h">
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Features</h2>
       <ul class="features">
-        <li><strong>Fast link shortening</strong><p>Custom memorable slugs or random IDs served instantly at hel.ink/l/{slug} with low-latency redirects.</p></li>
-        <li><strong>Dynamic QR Codes</strong><p>Generate high-resolution SVG/PNG QR codes for print, packaging, and digital sharing.</p></li>
-        <li><strong>Click analytics</strong><p>See where clicks come from: country (GeoIP), device, browser, operating system and referrer. Pick 24 hours, 7, 30 or 90 days, or your own dates up to a year.</p></li>
+        <li><strong>Short links</strong><p>Your own slug or a random one, at hel.ink/l/{slug}. No account needed: a guest link stays for up to 30 days.</p></li>
+        <li><strong>QR codes</strong><p>A QR code for every link, as PNG, SVG or JPG. Change the destination later and the printed code still works.</p></li>
+        <li><strong>Click analytics</strong><p>See where clicks come from: country (GeoIP), device, browser, operating system and referrer. Pick 24 hours, 7 or 30 days, or your own dates in the last 30 days.</p></li>
         <li><strong>Automated threat checks</strong><p>Destinations are checked with hop/safety and a shared list of blocked domains, and a link that points at another short link is refused.</p></li>
-        <li><strong>Link controls</strong><p>Set expiration dates, maximum click counts, and password protection for sensitive destinations.</p></li>
+        <li><strong>Link controls</strong><p>A start and expiry date, a click limit, a password and a fallback address. Rules send visitors elsewhere by country, language, device or browser, or split them between pages.</p></li>
         <li><strong>Folders and tags</strong><p>Put links in folders and tag them. Select several links to move them to a folder, tag them, or turn them on or off in one step.</p></li>
-        <li><strong>HOP ID single sign-on</strong><p>Sign in once with your central HOP ID; no duplicate accounts or fragmented sessions.</p></li>
-        <li><strong>Developer REST API</strong><p>Full API with scoped token authentication to programmatically create and monitor links.</p></li>
+        <li><strong>HOP ID single sign-on</strong><p>Sign in once with your HOP ID. The same account works in every HOP app.</p></li>
+        <li><strong>Developer REST API</strong><p>Create, list, read and delete links with scoped tokens. Signed webhooks tell your own server when a link changes.</p></li>
       </ul>
     </section>
 
@@ -105,15 +105,15 @@
       <h2 id="faq-h">Frequently asked questions</h2>
       <details>
         <summary>What happened to link-in-bio pages?</summary>
-        <p>Bio pages have moved to the dedicated BioHop app (bio.hel.ink). Existing bio links redirect to BioHop.</p>
+        <p>Bio pages are made in BioHop (bio.hel.ink), a separate app on the same account. Their links, hel.ink/b/ and a name, stay the same.</p>
       </details>
       <details>
         <summary>Can I use custom slugs?</summary>
-        <p>Yes, authenticated users can pick custom slugs for any link as long as they are available and allowed.</p>
+        <p>Yes, with or without an account, as long as the slug is free and allowed. When you delete a link, its name is held for you for 90 days.</p>
       </details>
       <details>
         <summary>How does click tracking protect privacy?</summary>
-        <p>Clicks are aggregated without storing raw personal data or selling user profiles, and logs are routinely pruned.</p>
+        <p>A click is stored without the IP address, and its details are deleted after 30 days. The address is not sent to outside lookup services unless the owner of the server switches one on. Without them, fewer visits are recognised as VPN or proxy.</p>
       </details>
       <details>
         <summary>Is LinkHop free and open source?</summary>

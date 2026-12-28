@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LinkHop · Liens courts, codes QR et statistiques de clics</title>
-  <meta name="description" content="Réducteur de liens rapide et respectueux de la vie privée avec slugs personnalisés, codes QR, analyses détaillées et sécurité proactive.">
+  <meta name="description" content="Réducteur de liens avec slugs personnalisés, QR codes, statistiques de clics et vérification des liens. L’adresse IP des visiteurs n’est pas enregistrée avec le clic. Membre de la famille HOP.">
   <link rel="canonical" href="https://navi-crwn.github.io/LinkHop/fr/">
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css">
@@ -23,7 +23,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkHop">
   <meta property="og:title" content="LinkHop · Réducteur de liens HOP">
-  <meta property="og:description" content="Réducteur de liens rapide et respectueux de la vie privée avec slugs personnalisés, codes QR, analyses détaillées et sécurité proactive.">
+  <meta property="og:description" content="Réducteur de liens avec slugs personnalisés, QR codes, statistiques de clics et vérification des liens. L’adresse IP des visiteurs n’est pas enregistrée avec le clic. Membre de la famille HOP.">
   <meta property="og:url" content="https://navi-crwn.github.io/LinkHop/fr/">
   <meta property="og:image" content="https://navi-crwn.github.io/LinkHop/og.png">
   <meta property="og:image:width" content="1200">
@@ -80,14 +80,14 @@
     <section id="features" aria-labelledby="features-h">
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Fonctionnalités</h2>
       <ul class="features">
-        <li><strong>Raccourcissement ultra-rapide</strong><p>Slugs sur mesure ou identifiants générés servis instantanément sur hel.ink/l/{slug} avec une latence minimale.</p></li>
-        <li><strong>Codes QR dynamiques</strong><p>Générez des codes QR en haute résolution SVG/PNG adaptés à l'impression comme au partage web.</p></li>
-        <li><strong>Statistiques détaillées des clics</strong><p>Voyez d'où viennent les clics : pays (GeoIP), appareil, navigateur, système et site référent. Choisissez 24 heures, 7, 30 ou 90 jours, ou vos propres dates, jusqu'à un an.</p></li>
-        <li><strong>Sécurité proactive intégrée</strong><p>Les destinations sont vérifiées par hop/safety et une liste partagée de domaines bloqués, et un lien qui pointe vers un autre lien court est refusé.</p></li>
-        <li><strong>Contrôles d'accès précis</strong><p>Définissez une date d'expiration, un nombre maximum de clics et un mot de passe pour vos liens sensibles.</p></li>
+        <li><strong>Liens courts</strong><p>Un slug choisi ou aléatoire, sur hel.ink/l/{slug}. Aucun compte requis : un lien d’invité reste jusqu’à 30 jours.</p></li>
+        <li><strong>QR codes</strong><p>Un QR code pour chaque lien, en PNG, SVG ou JPG. Vous pouvez changer la destination plus tard, le code imprimé fonctionne toujours.</p></li>
+        <li><strong>Statistiques de clics</strong><p>Voyez d'où viennent les clics : pays (GeoIP), appareil, navigateur, système et site référent. Choisissez 24 heures, 7 ou 30 jours, ou vos propres dates parmi les 30 derniers jours.</p></li>
+        <li><strong>Vérification automatique des destinations</strong><p>Les destinations sont vérifiées par hop/safety et une liste partagée de domaines bloqués, et un lien qui pointe vers un autre lien court est refusé.</p></li>
+        <li><strong>Réglages de chaque lien</strong><p>Dates de début et d’expiration, limite de clics, mot de passe et adresse de secours. Des règles envoient les visiteurs ailleurs selon le pays, la langue, l’appareil ou le navigateur, ou les répartissent entre plusieurs pages.</p></li>
         <li><strong>Dossiers et étiquettes</strong><p>Rangez vos liens dans des dossiers et ajoutez des tags. Sélectionnez plusieurs liens pour les déplacer dans un dossier, leur ajouter un tag, ou les activer et les désactiver en une fois.</p></li>
-        <li><strong>Authentification unique HOP ID</strong><p>Connectez-vous avec votre HOP ID central sans multiplier les comptes.</p></li>
-        <li><strong>API REST pour développeurs</strong><p>API complète avec jetons d'accès pour créer et suivre vos liens par programmation.</p></li>
+        <li><strong>Authentification unique HOP ID</strong><p>Connectez-vous une fois avec votre HOP ID. Le même compte sert dans toutes les applications HOP.</p></li>
+        <li><strong>API REST pour développeurs</strong><p>Créez, listez, lisez et supprimez des liens avec des jetons à portée limitée. Des webhooks signés préviennent votre serveur quand un lien change.</p></li>
       </ul>
     </section>
 
@@ -105,15 +105,15 @@
       <h2 id="faq-h">Foire aux questions</h2>
       <details>
         <summary>Où sont passées les pages link-in-bio ?</summary>
-        <p>Les pages de profil bio ont été séparées pour former BioHop (bio.hel.ink), une application dédiée et enrichie. Les anciens liens redirigent automatiquement.</p>
+        <p>Les pages bio se créent dans BioHop (bio.hel.ink), une application à part avec le même compte. Leurs liens, hel.ink/b/ et un nom, ne changent pas.</p>
       </details>
       <details>
         <summary>Puis-je personnaliser l'adresse de mon lien ?</summary>
-        <p>Oui, les utilisateurs connectés peuvent choisir le slug personnalisé de leur choix lorsqu'il est disponible.</p>
+        <p>Oui, avec ou sans compte, tant que le slug est libre et autorisé. Si vous supprimez un lien, son nom vous est réservé pendant 90 jours.</p>
       </details>
       <details>
         <summary>Comment les statistiques protègent-elles la vie privée ?</summary>
-        <p>Les données sont agrégées sans stocker d'informations personnelles brutes ni profiler les internautes, et les journaux sont purgés régulièrement.</p>
+        <p>Un clic est enregistré sans l’adresse IP, et ses détails sont supprimés après 30 jours. L’adresse n’est pas envoyée à des services de recherche externes, sauf si le propriétaire du serveur en active un. Sans eux, moins de visites sont reconnues comme VPN ou proxy.</p>
       </details>
       <details>
         <summary>LinkHop est-il open source ?</summary>

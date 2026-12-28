@@ -6,6 +6,7 @@ use App\Http\Middleware\CheckIpBan;
 use App\Http\Middleware\CheckLinkQuota;
 use App\Http\Middleware\CheckSuspended;
 use App\Http\Middleware\ContentSecurityPolicyMiddleware;
+use App\Http\Middleware\NoCookieInSharedCaches;
 use App\Http\Middleware\NoStoreWhenSignedIn;
 use App\Http\Middleware\RemoveWwwPrefix;
 use App\Http\Middleware\RequireHopAdminClient;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Global middleware to remove www prefix
         $middleware->prepend(RemoveWwwPrefix::class);
+        $middleware->append(NoCookieInSharedCaches::class);
         $middleware->appendToGroup('web', [
             SetLocale::class,
             AutoLogout::class,

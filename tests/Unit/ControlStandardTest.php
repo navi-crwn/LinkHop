@@ -24,9 +24,10 @@ it('gives inputs the control height, radius and a width cap', function () use ($
     expect($css)->toContain('max-width: var(--hop-field-max)');
 });
 
+// One height as long as the text fits; a text wider than its box wraps (German, French and Russian labels on narrow screens).
 it('gives every button variant one height and radius, sized to its text', function () use ($css) {
     $button = ruleBody($css, '.btn, .btn-primary, .btn-ghost, .btn-soft, .btn-outline, .btn-danger, .btn-danger-outline');
-    expect($button)->toContain('height: var(--hop-ctl-h)')->toContain('border-radius: var(--hop-ctl-radius)')->toContain('width: auto')->toContain('white-space: nowrap');
+    expect($button)->toContain('height: var(--hop-ctl-h)')->toContain('border-radius: var(--hop-ctl-radius)')->toContain('width: auto')->toContain('max-width: 100%')->not->toContain('white-space: nowrap');
 });
 
 it('uses 16px fields and 44px targets on a phone', function () use ($css) {
