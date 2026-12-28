@@ -90,7 +90,7 @@ Looking for one page for all your links? That is [BioHop](https://github.com/nav
 | API reference | [REST API documentation](#api) |
 | Release history | [Changelog](CHANGELOG.md) |
 
-On your own development install, `php artisan db:seed --class=ExampleBioSeeder` creates the example bio page and the short-link slugs `github`, `website`, `selfhost`, `documentation`, and `changelog`. These are seeded examples, not built-in routes or guaranteed public links. Publishing this README does not create them on a running server.
+On your own development install, `php artisan db:seed --class=ExampleBioSeeder` creates example short links with the slugs `github`, `website`, `selfhost`, `documentation` and `changelog`. These are seeded examples, not built-in routes or guaranteed public links. Publishing this README does not create them on a running server.
 
 <br clear="right">
 
