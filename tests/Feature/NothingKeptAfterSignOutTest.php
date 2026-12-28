@@ -17,7 +17,8 @@ test('no page or answer for a signed-in person may be kept by the browser', func
     $checked = 0;
     $kept = [];
     foreach (Route::getRoutes() as $route) {
-        if (! in_array('GET', $route->methods()) || str_contains($route->uri(), 'logout') || str_starts_with($route->uri(), 'brand/')) {
+        // brand images and the sitemap are the same for everybody and know no session (NoCookieInSharedCachesTest)
+        if (! in_array('GET', $route->methods()) || str_contains($route->uri(), 'logout') || str_starts_with($route->uri(), 'brand/') || $route->uri() === 'sitemap.xml') {
             continue;
         }
         $path = '/'.preg_replace_callback('/\{(\w+)\??\}/', fn ($m) => (string) ($values[$m[1]] ?? 'x'), $route->uri());

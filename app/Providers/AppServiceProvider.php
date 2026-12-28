@@ -17,6 +17,7 @@ use App\Services\UserDeletion;
 use App\Support\ClientNetwork;
 use App\Support\EncryptedNoteLink;
 use App\Support\FamilyApps;
+use App\Support\SqliteConnector;
 use Hop\Auth\HopEvents;
 use Hop\Bio\Contracts\GeoLookup;
 use Hop\Bio\Contracts\ShortlinkCreator;
@@ -40,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Every `throttle` counts a guest by network: one IPv6 connection has 2^64 addresses.
         $this->app->bind(ThrottleRequests::class, ThrottleByNetwork::class);
+        $this->app->bind('db.connector.sqlite', SqliteConnector::class);
         // What the hop/bio package may call in this app (Hop\Bio\Contracts); nothing else.
         // URL safety is the family's one LinkSafety (hop/safety), scoped per request; LinkHop adds its own rules on top.
         $this->app->scoped(EncryptedNoteLink::class);

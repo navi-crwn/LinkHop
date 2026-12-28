@@ -13,10 +13,15 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
-            'journal_mode' => null,
-            'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            // Several programs use this file at once: the web server, the queue worker and the scheduler, of the hub, LinkHop
+            // and BioHop. WAL: readers and the writer do not wait for each other. With it, NORMAL is safe against a crash of
+            // the program and against a damaged file; after a power cut the last moments can be missing. IMMEDIATE: a
+            // transaction asks for its turn at the start and waits (App\Support\SqliteConnector does it on PHP 8.3).
+            // The waiting time is PHP's own, 60 seconds, unless DB_BUSY_TIMEOUT (milliseconds) says otherwise.
+            'busy_timeout' => env('DB_BUSY_TIMEOUT'),
+            'journal_mode' => env('DB_JOURNAL_MODE', 'WAL'),
+            'synchronous' => env('DB_SYNCHRONOUS', 'NORMAL'),
+            'transaction_mode' => 'IMMEDIATE',
         ],
         'mysql' => [
             'driver' => 'mysql',
