@@ -150,3 +150,14 @@ if (! function_exists('csv_safe')) {
         return array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'".$v : $v, $row);
     }
 }
+
+if (! function_exists('local_date')) {
+    /** A date without its year, in the order the reader's language uses: "28 Dez.", "12月28日 10:36". Parts are ICU letters (MMMd, MMMdHm). */
+    function local_date(DateTimeInterface $date, string $parts = 'MMMd'): string
+    {
+        $locale = app()->getLocale();
+        $pattern = (new IntlDatePatternGenerator($locale))->getBestPattern($parts);
+
+        return IntlDateFormatter::formatObject(IntlCalendar::fromDateTime(DateTime::createFromInterface($date), $locale), $pattern, $locale);
+    }
+}

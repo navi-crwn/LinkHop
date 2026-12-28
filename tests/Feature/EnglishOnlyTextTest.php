@@ -278,3 +278,12 @@ test('a country is named in the language of the page', function () {
     app()->setLocale('en');
     expect(country_name('US'))->toBe('United States');
 });
+
+test('a short date has the order of the language of the page', function () {
+    $date = now()->setDateTime(2026, 12, 28, 10, 36);
+    foreach (['en' => 'Dec 28', 'id' => '28 Des', 'ja' => '12月28日', 'zh-CN' => '12月28日', 'pt-BR' => '28 de dez.'] as $code => $text) {
+        app()->setLocale($code);
+        expect(local_date($date))->toBe($text);
+    }
+    expect(local_date($date, 'MMMdHm'))->toContain('10:36');
+});
