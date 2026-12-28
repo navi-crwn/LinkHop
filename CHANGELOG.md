@@ -8,6 +8,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **QR code of a link, logo.** "Change colours" on a link's page has a "Remove the logo" box when the code has a logo. Until now a logo only went away by accident, when you saved the edit form.
+- **Your data at the hub.** The LinkHop part of the export now holds everything you set on a link: schedule, click limit, fallback address, routing rules, split test, app links, WhatsApp numbers, social preview, content warning, QR colours and comments, and also your webhooks. Link passwords and webhook secrets stay out.
+
+### Changed
+
+- **Visitor addresses.** LinkHop no longer gives the IP address of your visitors to outside lookup services. The country comes from Cloudflare or from a file on the server, the city and the network from that file. If you run LinkHop yourself you can switch each service on in .env (SEND_VISITOR_IP_TO_…); all of them are off, and the log never holds a full address. The VPN and proxy numbers in Analytics will be lower, because home connections used as a proxy are no longer recognised.
+- **Analytics, period.** You can pick 24 hours, 7 or 30 days, or your own dates in the last 30 days. The page also offered 90 days and a year, but the details of a click are deleted after 30 days, so those showed the same clicks under a longer name. Old addresses with 90 days open 30 days. The comparison with the period before appears only when that period is still there.
+- **Split test and WhatsApp results.** Both now say that they count the clicks of the last 30 days.
+- **QR codes page.** It lists all your short links. Imported links and links made by BioHop were missing.
+- **Settings, activity log.** The text says 90 days, which is how long the log is kept. It said one month.
+- **Help page.** The steps for guests no longer promise a password or an expiry date. You can set those once you are signed in.
+
+### Fixed
+
+- **Click totals.** The CSV export, the API (GET /api/links/…) and the export through the hub give every click since the link was made. They counted only what was left of the last 30 days, so an older link could show 0 clicks and "Never" as its last click. Totals of links you already have are right again. Unique visitors can only be counted for the last 30 days, and the CSV column now says so.
+- **Edit link, QR design.** Saving the edit form keeps the colours and the logo of the QR code. Every save used to set them back to black on white without a logo.
+- **Edit link, social image.** An image address of up to 500 characters is saved. One longer than 255 ended in an error page.
+- **Clicks with a long referrer.** A visit from a page with a very long address is counted. The database refused it, and the click was lost.
+- **Check a link.** The page no longer shows where a link goes, or the note of its maker, when the link has not started, has used up its clicks, has ended, is switched off or needs a password. For an open link it also lists the other addresses that routing rules or a split test can send you to, and checks those as well.
+- **Guest links under review.** A guest link that is held because many connections made links to the same address at once stays behind the warning page until an admin has looked at it. The next hourly scan used to let it go.
+- **Guest links, adding them to your account.** A report that an admin has closed no longer stops you from adding the link to your account.
+- **Imperium, "Scan again".** The button scans the link at once and switches it off when it is harmful. It did nothing before. Imperium also shows how long guest links are kept; those two values were empty.
+- **Deleted links.** The stored QR picture goes with the link in every case, also when the clean-up job deletes it or the link gets a new name.
+- **Bio pages inside LinkHop.** Deleting an account or a page no longer removes a picture that another account's page still uses. This concerns only installs that run bio pages in LinkHop itself, without BioHop.
+
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
 You can now change several links in one step, pick the period you want in Analytics, and edit a link in tabs.
