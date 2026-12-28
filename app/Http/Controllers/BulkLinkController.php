@@ -75,7 +75,7 @@ class BulkLinkController extends Controller
             'locked' => $locked,
             'over_limit' => $overLimit,
             'message' => implode(' ', array_filter([
-                $locked > 0 ? trans_choice('{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.', $locked, ['count' => $locked]) : null,
+                $locked > 0 ? counted('{1} 1 link stays off: moderation switched it off.|[0,*] :count links stay off: moderation switched them off.', $locked) : null,
                 $overLimit > 0 ? $this->quotas->activeMessage() : null,
             ])),
         ]);

@@ -1461,7 +1461,7 @@
     "Turn off": "Désactiver",
     "Could not change the selected links": "Impossible de modifier les liens sélectionnés",
     "Some links stay off": "Certains liens restent désactivés",
-    "{1} 1 link stays off: moderation switched it off.|[2,*] :count links stay off: moderation switched them off.": "{1} 1 lien reste désactivé : la modération l’a désactivé.|[2,*] :count liens restent désactivés : la modération les a désactivés.",
+    "{1} 1 link stays off: moderation switched it off.|[0,*] :count links stay off: moderation switched them off.": "{1} 1 lien reste désactivé : la modération l’a désactivé.|[0,*] :count liens restent désactivés : la modération les a désactivés.",
     "More actions for :slug": "Plus d’actions pour :slug",
     "Filters": "Filtres",
     "Newest": "Plus récents",
@@ -1481,9 +1481,9 @@
     "Permanent, keeps form data": "Permanente, garde les données du formulaire",
     "We haven't checked this site yet. Only continue if you trust who sent it.": "Nous n’avons pas encore vérifié ce site. Continuez seulement si vous faites confiance à la personne qui vous l’a envoyé.",
     "Create a link first; each link gets its own QR code.": "Créez d’abord un lien ; chaque lien a son propre code QR.",
-    "{1} Move or delete the 1 link in :folder first: select it in My links and use \"Move to folder\".|[2,*] Move or delete the :count links in :folder first: select them in My links and use \"Move to folder\".": "{1} Déplacez ou supprimez d’abord le lien de :folder : sélectionnez-le dans Mes liens et utilisez « Déplacer vers un dossier ».|[2,*] Déplacez ou supprimez d’abord les :count liens de :folder : sélectionnez-les dans Mes liens et utilisez « Déplacer vers un dossier ».",
+    "{1} Move or delete the 1 link in :folder first: select it in My links and use \"Move to folder\".|[0,*] Move or delete the :count links in :folder first: select them in My links and use \"Move to folder\".": "{1} Déplacez ou supprimez d’abord le lien de :folder : sélectionnez-le dans Mes liens et utilisez « Déplacer vers un dossier ».|[0,*] Déplacez ou supprimez d’abord les :count liens de :folder : sélectionnez-les dans Mes liens et utilisez « Déplacer vers un dossier ».",
     "You have reached today's limit of :max new links. You can make more tomorrow.": "Vous avez atteint la limite du jour de :max nouveaux liens. Vous pourrez en créer d’autres demain.",
-    "{1} You can make 1 more link today.|[2,*] You can make :count more links today.": "{1} Vous pouvez encore créer 1 lien aujourd’hui.|[2,*] Vous pouvez encore créer :count liens aujourd’hui.",
+    "{1} You can make 1 more link today.|[0,*] You can make :count more links today.": "{1} Vous pouvez encore créer 1 lien aujourd’hui.|[0,*] Vous pouvez encore créer :count liens aujourd’hui.",
     "Type": "Type",
     "Back": "Précédent",
     "Next": "Suivant",
@@ -1826,6 +1826,6 @@
     ":count unique visitor|:count unique visitors": ":count visiteur unique|:count visiteurs uniques",
     ":count click so far.|:count clicks so far.": ":count clic jusqu’ici.|:count clics jusqu’ici.",
     ":path · :count link|:path · :count links": ":path · :count lien|:path · :count liens",
-    "Also create the duplicate row|Also create the :count duplicate rows": "Créer aussi la ligne en doublon|Créer aussi les :count lignes en doublon",
+    "Also create the duplicate row|Also create the :count duplicate rows": "{1} Créer aussi la ligne en doublon|[0,*] Créer aussi les :count lignes en doublon",
     "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.": "Ce formulaire ne peut pas encore être envoyé : la vérification contre les robots est activée, mais ses clés manquent. Si vous gérez ce site, renseignez TURNSTILE_SITE_KEY et TURNSTILE_SECRET_KEY dans .env, ou TURNSTILE_ENABLED=false pour vous en passer."
 }

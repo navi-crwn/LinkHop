@@ -13,7 +13,7 @@
         // The daily limit only matters close to it: say how many are left once a fifth (or fewer) remain.
         $left = max(0, (int) $quota['daily']['limit'] - (int) $quota['daily']['used']);
         $quotaLine = $quota['daily']['limit'] > 0 && $left <= max(1, (int) floor($quota['daily']['limit'] / 5))
-            ? ($left === 0 ? __('You have reached today\'s limit of :max new links. You can make more tomorrow.', ['max' => $quota['daily']['limit']]) : trans_choice('{1} You can make 1 more link today.|[2,*] You can make :count more links today.', $left, ['count' => $left]))
+            ? ($left === 0 ? __('You have reached today\'s limit of :max new links. You can make more tomorrow.', ['max' => $quota['daily']['limit']]) : counted('{1} You can make 1 more link today.|[0,*] You can make :count more links today.', $left))
             : null;
     @endphp
     <div x-data x-init="const h = new Date().getHours(); $el.querySelector('h1').textContent = h < 11 ? @js(__('Good morning, :name', ['name' => $firstName])) : h < 18 ? @js(__('Good afternoon, :name', ['name' => $firstName])) : @js(__('Good evening, :name', ['name' => $firstName]))">
