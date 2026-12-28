@@ -7,7 +7,7 @@ This document lists all open-source libraries, services, and tools that power **
 ## Core Framework & Language
 
 - **Laravel 12** - PHP Framework (MIT)
-- **PHP 8.2+** - Programming Language
+- **PHP 8.3+** - Programming Language
 
 ---
 
@@ -72,7 +72,7 @@ This document lists all open-source libraries, services, and tools that power **
   - Source: `https://unpkg.com/leaflet`
 - **Heroicons** - Beautiful hand-crafted SVG icons (MIT)
   - Source: Inline SVG in templates
-- **Simple Icons** - 150+ brand icons for Link in Bio (CC0 1.0)
+- **Simple Icons** - 150+ brand icons, for the bundled bio code that is off by default (CC0 1.0)
   - Source: `https://simpleicons.org`
   - Usage: Social media and brand icons in bio pages
   - Location: `public/images/brands/`
@@ -81,7 +81,7 @@ This document lists all open-source libraries, services, and tools that power **
 
 ## Inspiration & Design References
 
-The Link in Bio feature was inspired by these amazing open-source projects:
+The bundled bio code (`packages/bio`, off by default; bio pages are made in BioHop) was inspired by these projects:
 
 - **LinkStack** - Self-hosted link management platform (AGPL-3.0)
   - Repository: `https://github.com/LinkStackOrg/LinkStack`

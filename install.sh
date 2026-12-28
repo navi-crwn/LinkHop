@@ -370,7 +370,7 @@ PROBLEMS=0
 need() { bad "$1"; say "     ${D}$2${Z}"; PROBLEMS=$((PROBLEMS + 1)); }
 if have "$PHP_BIN"; then
   PHPV="$("$PHP_BIN" -r 'echo PHP_VERSION;')"
-  if version_ge "$PHPV" "8.2"; then ok "PHP $PHPV ($PHP_BIN)"; else need "PHP $PHPV is too old (need 8.2 or newer)" "macOS: brew install php   ·   Debian/Ubuntu: https://deb.sury.org   ·   Windows: use WSL"; fi
+  if version_ge "$PHPV" "8.3"; then ok "PHP $PHPV ($PHP_BIN)"; else need "PHP $PHPV is too old (need 8.3 or newer)" "macOS: brew install php   ·   Debian/Ubuntu: https://deb.sury.org   ·   Windows: use WSL"; fi
   MISSING=''
   MODS="$("$PHP_BIN" -m 2>/dev/null)"
   for e in mbstring openssl pdo tokenizer xml ctype fileinfo curl dom intl; do printf '%s\n' "$MODS" | grep -qi "^$e\$" || MISSING="$MISSING $e"; done

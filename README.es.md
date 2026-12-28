@@ -1,6 +1,6 @@
 <p align="center">🌐 <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.de.md">Deutsch</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <b>Español</b> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a></p>
 
-# LinkHop — LinkHop · Enlaces cortos, códigos QR y analítica de clics
+# LinkHop · Enlaces cortos, códigos QR y analítica de clics
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
@@ -31,20 +31,22 @@ Desde un clon: `./install.sh` · actualizar: `./update.sh` · quitar: `./uninsta
 
 ## El acortador de HOP
 
-Acortador de enlaces rápido y respetuoso con la privacidad con slugs personalizados, códigos QR y análisis profundo. Parte de HOP.
+Acortador de enlaces con slugs personalizados, códigos QR, analítica de clics y comprobación de enlaces. La dirección IP de los visitantes no se guarda con el clic. Parte de la familia HOP.
 
 <a id="features"></a>
 
 ## Características
 
-- **Acortamiento ultrarrápido**: Slugs personalizados o identificadores aleatorios servidos en hel.ink/l/{slug} con baja latencia.
-- **Códigos QR dinámicos**: Genera códigos QR en SVG/PNG de alta resolución para imprimir o compartir en línea.
-- **Analítica profunda de clics**: Monitorea países (GeoIP), dispositivos, navegadores, sistemas operativos y referentes en tiempo real.
-- **Seguridad automatizada**: Escaneo proactivo a través de hop/safety y listas negras compartidas para proteger a tu audiencia.
-- **Controles detallados**: Configura fecha de caducidad, límite de clics y contraseña para enlaces sensibles.
-- **Carpetas y etiquetas**: Organiza tus enlaces en carpetas y etiqueta campañas para una gestión ordenada.
-- **Inicio de sesión con HOP ID**: Inicia sesión con tu cuenta central HOP ID sin credenciales redundantes.
-- **API REST para desarrolladores**: API completa con tokens de autenticación por ámbitos para automatizar tus flujos.
+- **Enlaces cortos**: Un slug propio o aleatorio, en hel.ink/l/{slug}. No hace falta cuenta: un enlace de invitado dura hasta 30 días.
+- **Códigos QR**: Un código QR para cada enlace, en PNG, SVG o JPG. Puedes cambiar el destino después y el código impreso sigue funcionando.
+- **Analítica de clics**: Mira de dónde vienen los clics: país (GeoIP), dispositivo, navegador, sistema operativo y origen. Elige 24 horas, 7 o 30 días, o tus propias fechas dentro de los últimos 30 días.
+- **Revisión automática de los destinos**: Los destinos se revisan con hop/safety y una lista compartida de dominios bloqueados, y se rechaza un enlace que apunta a otro enlace corto.
+- **Opciones de cada enlace**: Fecha de inicio y de caducidad, límite de clics, contraseña y dirección alternativa. Las reglas llevan a los visitantes a otra dirección según país, idioma, dispositivo o navegador, o los reparten entre varias páginas.
+- **Carpetas y etiquetas**: Ordena los enlaces en carpetas y ponles etiquetas. Selecciona varios enlaces para moverlos a una carpeta, etiquetarlos o activarlos y desactivarlos de una vez.
+- **Inicio de sesión con HOP ID**: Inicia sesión una vez con tu HOP ID. La misma cuenta sirve en todas las apps HOP.
+- **API REST para desarrolladores**: Crea, lista, lee y elimina enlaces con tokens por permisos. Los webhooks firmados avisan a tu servidor cuando cambia un enlace.
+
+Más funciones (reglas, enlace a tiendas de apps, números de WhatsApp, importación CSV, webhooks) en el [README](README.md#features) en inglés.
 
 <a id="run"></a>
 
@@ -67,13 +69,13 @@ php artisan serve
 ## Preguntas frecuentes
 
 **¿Qué pasó con las páginas link-in-bio?**
-Las páginas bio se han trasladado a BioHop (bio.hel.ink) como una aplicación dedicada. Los enlaces antiguos redirigen automáticamente.
+Las páginas bio se crean en BioHop (bio.hel.ink), una app aparte con la misma cuenta. Sus enlaces, hel.ink/b/ y un nombre, siguen igual.
 
 **¿Puedo usar slugs personalizados?**
-Sí, los usuarios registrados pueden elegir slugs propios siempre que estén disponibles.
+Sí, con o sin cuenta, siempre que el slug esté libre y permitido. Si eliminas un enlace, su nombre se reserva para ti durante 90 días.
 
 **¿Cómo se protege la privacidad en las estadísticas?**
-Los datos se agregan sin almacenar información personal ni vender perfiles, y los registros se limpian periódicamente.
+El clic se guarda sin la dirección IP y sus detalles se borran después de 30 días. La dirección no se envía a servicios de consulta externos, salvo que el dueño del servidor active alguno. Sin ellos se reconocen menos visitas como VPN o proxy.
 
 **¿Es LinkHop gratuito y de código abierto?**
 Sí, LinkHop se distribuye bajo la licencia permisiva MIT.
@@ -119,7 +121,7 @@ LinkHop forma parte de la familia de herramientas web abiertas HOP.
 
 ## Ayuda y soporte
 
-¿Encontraste un error o necesitas ayuda? Abre una incidencia en <a href="https://github.com/navi-crwn/LinkHop/issues">GitHub Issues</a>o envía un pull request.
+¿Encontraste un error o necesitas ayuda? Abre una incidencia en <a href="https://github.com/navi-crwn/LinkHop/issues">GitHub Issues</a>  o envía un pull request.
 
 ---
 

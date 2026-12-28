@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LinkHop · 短链接、二维码与点击统计</title>
-  <meta name="description" content="快速且保护隐私的短链接工具，支持自定义别名、二维码、深度点击分析和威胁扫描。属于 HOP 家族。">
+  <meta name="description" content="短链接工具：支持自定义后缀、二维码、点击统计和链接检查。点击记录中不保存访客的 IP 地址。属于 HOP 家族。">
   <link rel="canonical" href="https://navi-crwn.github.io/LinkHop/zh-CN/">
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css">
@@ -23,7 +23,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LinkHop">
   <meta property="og:title" content="LinkHop · HOP 短链接">
-  <meta property="og:description" content="快速且保护隐私的短链接工具，支持自定义别名、二维码、深度点击分析和威胁扫描。属于 HOP 家族。">
+  <meta property="og:description" content="短链接工具：支持自定义后缀、二维码、点击统计和链接检查。点击记录中不保存访客的 IP 地址。属于 HOP 家族。">
   <meta property="og:url" content="https://navi-crwn.github.io/LinkHop/zh-CN/">
   <meta property="og:image" content="https://navi-crwn.github.io/LinkHop/og.png">
   <meta property="og:image:width" content="1200">
@@ -80,19 +80,19 @@
     <section id="features" aria-labelledby="features-h">
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">功能特性</h2>
       <ul class="features">
-        <li><strong>极速缩短链接</strong><p>自定义易记别名或随机标识，通过 hel.ink/l/{slug} 提供低延迟即时跳转。</p></li>
-        <li><strong>动态二维码</strong><p>生成高质量 SVG/PNG 二维码，适用于印刷、包装与线上分享。</p></li>
-        <li><strong>深度点击分析</strong><p>查看点击来源：国家（GeoIP）、设备、浏览器、操作系统和来源网站。时间范围可选 24 小时、7 天、30 天，或最近 30 天内的自选日期。</p></li>
-        <li><strong>自动威胁防护</strong><p>目标地址会经过 hop/safety 和共享的域名黑名单检查，指向另一个短链接的链接会被拒绝。</p></li>
-        <li><strong>细粒度链接控制</strong><p>为敏感链接设置有效期、最大点击次数以及访问密码保护。</p></li>
-        <li><strong>文件夹与标签整理</strong><p>用文件夹和标签整理链接。可以一次选中多个链接，统一移入文件夹、添加标签，或开启和关闭。</p></li>
-        <li><strong>HOP ID 单点登录</strong><p>使用统一的 HOP ID 登录，无需重复注册或维护多套会话。</p></li>
-        <li><strong>开发者 REST API</strong><p>提供带有权限范围的完整 API，便于自动化创建与监控链接。</p></li>
+        <li><strong>短链接</strong><p>自定义后缀或随机后缀，地址为 hel.ink/l/{slug}。无需账号：访客链接最长保留 30 天。</p></li>
+        <li><strong>二维码</strong><p>每个链接都有二维码，支持 PNG、SVG 和 JPG。以后更改目标地址，已印刷的二维码仍然有效。</p></li>
+        <li><strong>点击统计</strong><p>查看点击来源：国家（GeoIP）、设备、浏览器、操作系统和来源网站。时间范围可选 24 小时、7 天、30 天，或最近 30 天内的自选日期。</p></li>
+        <li><strong>自动安全检查</strong><p>目标地址会经过 hop/safety 和共享的域名黑名单检查，指向另一个短链接的链接会被拒绝。</p></li>
+        <li><strong>链接设置</strong><p>开始和到期日期、点击上限、密码和备用地址。还可以用规则按国家、语言、设备或浏览器把访客送往其他地址，或把访客分流到不同页面。</p></li>
+        <li><strong>文件夹与标签</strong><p>用文件夹和标签整理链接。可以一次选中多个链接，统一移入文件夹、添加标签，或开启和关闭。</p></li>
+        <li><strong>HOP ID 单点登录</strong><p>用 HOP ID 登录一次，同一个账号可用于所有 HOP 应用。</p></li>
+        <li><strong>开发者 REST API</strong><p>用带权限范围的令牌创建、列出、读取和删除链接。链接有变化时，签名 Webhook 会通知你自己的服务器。</p></li>
       </ul>
     </section>
 
     <section id="run" class="source-card" aria-labelledby="run-h">
-      <div><span class="section-number" aria-hidden="true">02 / OPEN SOURCE</span><h2 id="run-h">自建您的 LinkHop</h2><p>基于 MIT 许可证的免费开源软件。需要个人主页？请体验 BioHop。</p></div>
+      <div><span class="section-number" aria-hidden="true">02 / OPEN SOURCE</span><h2 id="run-h">自建你的 LinkHop</h2><p>基于 MIT 许可证的免费开源软件。需要个人主页？请体验 BioHop。</p></div>
       <div class="cta-row"><a class="btn" href="https://github.com/navi-crwn/LinkHop/blob/main/README.md">自建部署 ↗</a><a class="btn" href="https://github.com/navi-crwn/LinkHop">在 GitHub 查看 ↗</a></div>
     </section>
 
@@ -105,15 +105,15 @@
       <h2 id="faq-h">常见问题</h2>
       <details>
         <summary>Link-in-bio 页面去哪儿了？</summary>
-        <p>个人主页功能已独立升级为 BioHop (bio.hel.ink)。旧版 bio 链接仍会自动跳转。</p>
+        <p>Bio 页面现在在 BioHop (bio.hel.ink) 中制作，这是使用同一账号的独立应用。原有的 bio 链接（hel.ink/b/ 加名称）地址不变。</p>
       </details>
       <details>
         <summary>我可以使用自定义短网址吗？</summary>
-        <p>可以，登录用户可以为可用范围内的任意链接指定自定义后缀。</p>
+        <p>可以，有没有账号都行，只要该后缀未被占用且允许使用。删除链接后，其名称会为你保留 90 天。</p>
       </details>
       <details>
         <summary>点击统计如何保护用户隐私？</summary>
-        <p>系统只对统计数据进行匿名聚合，绝不记录原始敏感数据或出售访客画像，日志也会定期清理。</p>
+        <p>点击记录中不保存 IP 地址，详细信息在 30 天后删除。除非服务器所有者主动开启，否则不会把该地址发送给外部查询服务。不使用这类服务时，被识别为 VPN 或代理的访问会变少。</p>
       </details>
       <details>
         <summary>LinkHop 是开源的吗？</summary>
