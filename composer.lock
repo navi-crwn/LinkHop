@@ -1385,12 +1385,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/navi-crwn/hop-safety.git",
-                "reference": "5d9bc3f434e6f6536e84404212f8aefb132f4021"
+                "reference": "016498121b86f1769a1d697569c1f4d37310a56e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/navi-crwn/hop-safety/zipball/5d9bc3f434e6f6536e84404212f8aefb132f4021",
-                "reference": "5d9bc3f434e6f6536e84404212f8aefb132f4021",
+                "url": "https://api.github.com/repos/navi-crwn/hop-safety/zipball/016498121b86f1769a1d697569c1f4d37310a56e",
+                "reference": "016498121b86f1769a1d697569c1f4d37310a56e",
                 "shasum": ""
             },
             "require": {
