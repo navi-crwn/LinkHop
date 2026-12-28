@@ -107,6 +107,8 @@ get_env() {
   [ -f "$1" ] || return 0
   sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1 | sed -e '/^"/!b' -e 's/^"//; s/"$//; s/\\\(["$\\]\)/\1/g'
 }
+# A path in a line that is printed for copying: quoted, so that a space in it does not cut it in two.
+q() { printf '%q' "$1"; }
 
 port_free() {
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
@@ -164,7 +166,7 @@ hop_leave_hub() {
     done
   fi
   if [ -n "$hd" ] && [ -f "$hd/artisan" ]; then
-    if [ "$DRY" = 1 ]; then say "   (dry run) cd $hd && $php artisan hop:app-remove $HOP_SLUG"
+    if [ "$DRY" = 1 ]; then say "   (dry run) cd $(q "$hd") && $(q "$php") artisan hop:app-remove $HOP_SLUG"
     elif (cd "$hd" && "$php" artisan hop:app-remove "$HOP_SLUG" >/dev/null 2>&1); then ok "Taken off the hub in $hd: its launcher and start-all.sh no longer list $APP"
     else warn "Could not take $APP off the hub in $hd. There, run:  php artisan hop:app-remove $HOP_SLUG"; fi
   elif grep -qE "^$HUB_KEY=.+" .env 2>/dev/null; then
@@ -192,7 +194,11 @@ hdr "Uninstalling LinkHop from $SELF_DIR"
 DBF="$(get_env .env DB_DATABASE 2>/dev/null || true)"
 say "  Will remove:     vendor/  node_modules/  public/build  public/storage (link)  start.sh  cached files"
 if [ "$PURGE" = 1 ]; then
-  say "  ${R}Will also delete your data:${Z}  .env and its copies  storage/ (uploads, logs)  backups/"
+  case "$DBF" in "$SELF_DIR"/storage/*|"$SELF_DIR"/backups/*|storage/*|./storage/*|backups/*|./backups/*)
+    die "The database ($DBF) is in a folder that --purge empties, and it is the hub's too. Move it first, or run this without --purge. Nothing was changed." ;; esac
+  say "  ${R}Will also delete your data:${Z}  .env and its copies"
+  say "                   storage/app/public, storage/app/private (uploads, nightly backups)  storage/logs  storage/framework (sessions, cache)"
+  say "                   the copies update.sh made in backups/"
   say "  Will keep:       the database${DBF:+ ($DBF)}. It is the hub's too; the tables of LinkHop stay in it, unused."
 else
   say "  Will keep:       .env  database  uploads  logs  (run with --purge to remove them too)"
@@ -209,19 +215,24 @@ rm_() { for p in "$@"; do if [ -e "$p" ] || [ -L "$p" ]; then if [ "$DRY" = 1 ];
 [ "$DRY" = 1 ] || "$PHP_BIN" artisan queue:restart >/dev/null 2>&1 || true
 rm_ vendor node_modules public/build public/hot public/storage start.sh bootstrap/cache/*.php
 if [ "$PURGE" = 1 ]; then
-  rm_ .env .env.backup-* backups
+  rm_ .env .env.backup-* backups/database-*.sqlite backups/database-*.sql backups/local-changes-*.patch storage/app/changelog.json storage/app/GeoLite2-*.mmdb
+  [ "$DRY" = 1 ] || rmdir backups 2>/dev/null || true
   # The .gitignore files in these folders belong to the program: without them update.sh sees a changed copy and stops.
-  for d in storage/app storage/logs storage/framework/sessions storage/framework/cache; do
+  for d in storage/app/public storage/app/private storage/app/backup-temp storage/logs storage/framework/sessions storage/framework/cache; do
     [ -d "$d" ] || continue
+    if [ -L "$d" ] || { have mountpoint && mountpoint -q "$d"; }; then warn "Left alone: $SELF_DIR/$d is a link or a disk of its own. Delete what is in it yourself."; continue; fi
     if [ "$DRY" = 1 ]; then say "   (dry run) empty $d"; continue; fi
-    find "$d" -mindepth 1 ! -type d ! -name .gitignore -exec rm -f {} +
-    find "$d" -mindepth 1 -depth -type d -exec rmdir {} + 2>/dev/null || true
+    find "$d" -xdev -mindepth 1 ! -type d ! -name .gitignore -exec rm -f {} +
+    find "$d" -xdev -mindepth 1 -depth -type d -exec rmdir {} + 2>/dev/null || true
     ok "Emptied $d"
   done
+  [ "$DRY" = 1 ] || rmdir storage/app/backup-temp 2>/dev/null || true
+  LEFT="$(find storage/app backups -mindepth 1 -maxdepth 1 ! -name .gitignore ! -name public ! -name private 2>/dev/null || true)"
+  [ -z "$LEFT" ] || { say "  Not made by LinkHop, so still there:"; printf '%s\n' "$LEFT" | while IFS= read -r p; do say "    $SELF_DIR/$p"; done; }
 fi
 hdr "Done"
 if [ "$DRY" = 1 ]; then ok "Dry run finished: nothing was removed"; else ok "LinkHop was removed from this folder."; fi
-say "  The folder itself ($SELF_DIR) is still here: delete it yourself when you are sure:  rm -rf $SELF_DIR"
+say "  The folder itself ($SELF_DIR) is still here: delete it yourself when you are sure:  rm -rf $(q "$SELF_DIR")"
 say "  Services you created by hand (systemd, supervisor, nginx, cron lines) are not touched: remove those yourself."
 
 }
