@@ -1826,5 +1826,6 @@
     ":count unique visitor|:count unique visitors": ":count pengunjung unik",
     ":count click so far.|:count clicks so far.": ":count klik sejauh ini.",
     ":path · :count link|:path · :count links": ":path · :count tautan",
-    "Also create the duplicate row|Also create the :count duplicate rows": "Buat juga :count baris duplikat"
+    "Also create the duplicate row|Also create the :count duplicate rows": "Buat juga :count baris duplikat",
+    "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.": "Formulir ini belum bisa dikirim: pemeriksaan bot aktif, tetapi kuncinya belum diisi. Kalau kamu pengelola situs ini, isi TURNSTILE_SITE_KEY dan TURNSTILE_SECRET_KEY di .env, atau TURNSTILE_ENABLED=false untuk berjalan tanpa pemeriksaan itu."
 }

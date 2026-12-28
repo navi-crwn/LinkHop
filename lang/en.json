@@ -1826,5 +1826,6 @@
     ":count unique visitor|:count unique visitors": ":count unique visitor|:count unique visitors",
     ":count click so far.|:count clicks so far.": ":count click so far.|:count clicks so far.",
     ":path · :count link|:path · :count links": ":path · :count link|:path · :count links",
-    "Also create the duplicate row|Also create the :count duplicate rows": "Also create the duplicate row|Also create the :count duplicate rows"
+    "Also create the duplicate row|Also create the :count duplicate rows": "Also create the duplicate row|Also create the :count duplicate rows",
+    "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.": "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check."
 }

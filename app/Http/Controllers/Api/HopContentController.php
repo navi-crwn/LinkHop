@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Services\GuestLinkPolicy;
 use App\Services\HubAccounts;
 use App\Services\LinkService;
+use App\Services\TurnstileService;
 use App\Support\ClientNetwork;
 use App\Support\GuestDigest;
 use App\Support\LinkLimits;
@@ -628,7 +629,7 @@ class HopContentController extends Controller
             'retired_slug_days' => config('shortener.retired_slug_days'), 'bio_slug_min_length' => config('bio.slug_min_length'),
             'abuse.threshold_disable' => config('safety.thresholds.disable'), 'abuse.threshold_suspend_user' => config('safety.thresholds.suspend_user'),
             'abuse.register_per_ip_per_hour' => config('safety.register_per_ip_per_hour'),
-            'turnstile' => (bool) config('services.turnstile.site_key'), 'safe_browsing' => (bool) config('safety.providers.safe_browsing_key'),
+            'turnstile' => TurnstileService::siteKey() !== null && ! TurnstileService::missing(), 'safe_browsing' => (bool) config('safety.providers.safe_browsing_key'),
             'urlhaus' => (bool) config('safety.providers.urlhaus_auth_key'), 'google_login' => (bool) config('services.google.client_id'),
             'session_lifetime_min' => config('session.lifetime'),
         ];

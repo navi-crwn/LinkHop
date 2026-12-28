@@ -2,8 +2,11 @@
 
 use App\Models\HopApp;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use App\Support\FamilyApps;
 use Hop\Ui\Apps;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 
 /** An install on somebody's own server, with the apps that were added to its hub. */
 function ownServer(array $installed = []): void
@@ -84,4 +87,17 @@ it('names every setting in .env.example that the README and the changelog point 
     foreach (glob(base_path('README*.md')) as $readme) {
         expect(file_get_contents($readme))->toContain('schedule:work');
     }
+});
+
+test('an install in production on a plain http address keeps its links on http', function () {
+    $scheme = function (string $address) {
+        config(['app.env' => 'production', 'app.url' => $address]);
+        URL::forceScheme(null);
+        URL::setRequest(Request::create($address));
+        (new AppServiceProvider(app()))->boot();
+
+        return parse_url(url('/about'), PHP_URL_SCHEME);
+    };
+    expect($scheme('http://192.168.1.20:8010'))->toBe('http')->and($scheme('https://links.example.test'))->toBe('https');
+    URL::forceScheme(null);
 });

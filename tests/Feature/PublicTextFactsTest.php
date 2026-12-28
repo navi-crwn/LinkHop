@@ -38,7 +38,7 @@ test('the periods and limits on the pages follow the settings', function () {
 
 test('the Turnstile line is there only when the forms use Turnstile', function () {
     $this->get('/privacy')->assertDontSee('Cloudflare Turnstile');
-    config(['services.turnstile.secret' => 'test']);
+    config(['services.turnstile.secret' => 'test', 'services.turnstile.site_key' => 'test']);
     $this->get('/privacy')->assertSee('Cloudflare Turnstile');
 });
 

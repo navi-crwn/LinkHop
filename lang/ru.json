@@ -1826,5 +1826,6 @@
     ":count unique visitor|:count unique visitors": ":count уникальный посетитель|:count уникальных посетителя|:count уникальных посетителей",
     ":count click so far.|:count clicks so far.": "Пока :count клик.|Пока :count клика.|Пока :count кликов.",
     ":path · :count link|:path · :count links": ":path · :count ссылка|:path · :count ссылки|:path · :count ссылок",
-    "Also create the duplicate row|Also create the :count duplicate rows": "Также создать :count повторяющуюся строку|Также создать :count повторяющиеся строки|Также создать :count повторяющихся строк"
+    "Also create the duplicate row|Also create the :count duplicate rows": "Также создать :count повторяющуюся строку|Также создать :count повторяющиеся строки|Также создать :count повторяющихся строк",
+    "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.": "Эту форму пока нельзя отправить: проверка от ботов включена, но её ключи не заданы. Если вы управляете этим сайтом, укажите TURNSTILE_SITE_KEY и TURNSTILE_SECRET_KEY в .env или TURNSTILE_ENABLED=false, чтобы работать без проверки."
 }

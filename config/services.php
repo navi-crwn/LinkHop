@@ -40,7 +40,10 @@ return [
         'url' => env('CITADEL_URL'),
         'sso_secret' => env('CITADEL_SSO_SECRET'),
     ],
+    // The check against bots on the guest link form and the abuse report. Without keys those forms are refused in production,
+    // so that a lost key never switches it off by itself; TURNSTILE_ENABLED=false goes without it on purpose.
     'turnstile' => [
+        'enabled' => (bool) env('TURNSTILE_ENABLED', true),
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret' => env('TURNSTILE_SECRET_KEY'),
     ],

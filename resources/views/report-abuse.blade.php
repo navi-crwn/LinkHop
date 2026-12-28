@@ -30,7 +30,7 @@
                         </ul>
                     </div>
                 @endif
-                <form method="POST" action="{{ route('report.store') }}" class="mt-6 space-y-4" x-data="turnstileForm(@js(config('services.turnstile.site_key')))" x-on:submit="handleSubmit($event)">
+                <form method="POST" action="{{ route('report.store') }}" class="mt-6 space-y-4" x-data="turnstileForm(@js(\App\Services\TurnstileService::siteKey()))" x-on:submit="handleSubmit($event)">
                     @csrf
                     <div>
                         <label for="freport-1" class="label">{{ __('Page address') }}</label>

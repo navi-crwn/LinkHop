@@ -31,7 +31,7 @@ class AbuseReportController extends Controller
         $request->merge(EncryptedNoteLink::scrubInput($request->all()));
         if (! $this->turnstile->verify($request->input('cf-turnstile-response'), $request->ip())) {
             return back()
-                ->withErrors(['turnstile' => __('Security verification failed. Please try again.')])
+                ->withErrors(['turnstile' => TurnstileService::message()])
                 ->withInput();
         }
         $data = $request->validate([

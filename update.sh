@@ -86,14 +86,16 @@ rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 
 _ENV_TMP=''
 cleanup_env_tmp() { [ -n "$_ENV_TMP" ] && rm -f "$_ENV_TMP"; _ENV_TMP=''; return 0; }
 set_env() {
-  local f="$1" k="$2" v="$3"
-  case "$v" in *[[:space:]\#\"\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
+  local f="$1" k="$2" v="$3" pat
+  case "$v" in *[[:space:]\#\"\'\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
   _ENV_TMP="$(umask 077; mktemp "$f.XXXXXX")" || return 1
   # cp -p carries over mode and group (and the owner when allowed); its content is replaced next
   if [ -f "$f" ]; then cp -p "$f" "$_ENV_TMP" 2>/dev/null || chmod 600 "$_ENV_TMP"; fi
-  if grep -qE "^#?[[:space:]]*${k}=" "$f" 2>/dev/null; then
+  # A line in use comes before one behind a #: that one can be a sentence about the setting.
+  pat="^#?[[:space:]]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
+  if grep -qE "$pat" "$f" 2>/dev/null; then
     # through the environment: awk -v would read the backslashes in the value as escapes
-    K="$k" V="$v" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]} { if (!d && $0 ~ "^#?[ \t]*" k "=") { print k "=" v; d=1 } else print }' "$f" >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
+    K="$k" V="$v" P="$pat" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]; p=ENVIRON["P"]} { if (!d && $0 ~ p) { print k "=" v; d=1 } else print }' "$f" >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
   else
     { cat "$f" 2>/dev/null || true; printf '%s=%s\n' "$k" "$v"; } >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
   fi
@@ -329,6 +331,13 @@ if [ "$DRY" = 0 ] && [ -n "$HUB_DIR_ENV" ] && [ -f "$HUB_DIR_ENV/.env" ] && [ -z
   HUB_APP_KEY="$(get_env "$HUB_DIR_ENV/.env" APP_KEY)"
   [ -n "$HUB_APP_KEY" ] && set_env .env HOP_HUB_APP_KEY "$HUB_APP_KEY" && ok "Copied the hub's APP_KEY to HOP_HUB_APP_KEY in .env"
 fi
+# .env.example held made-up Turnstile keys, and older installs copied them: Cloudflare refused every guest link and report.
+no_made_up_keys() {
+  [ "$(get_env .env TURNSTILE_SECRET_KEY)" = your-turnstile-secret-key ] || return 0
+  set_env .env TURNSTILE_SITE_KEY ""; set_env .env TURNSTILE_SECRET_KEY ""; set_env .env TURNSTILE_ENABLED false
+  ok "Took the made-up Turnstile keys out of .env: the guest form works, with rate limits only"
+}
+[ "$DRY" = 1 ] || no_made_up_keys
 # The hub, LinkHop and BioHop share one jobs table. Older installs all used the queue "default", so one app's worker took
 # the jobs of another; now each app has its own.
 if [ "$DRY" = 0 ] && [ -z "$(get_env .env DB_QUEUE)" ]; then
@@ -353,6 +362,9 @@ upd "Taking over jobs that wait in the old queue" "$PHP_BIN" artisan queue:claim
 AFTER="$(git describe --tags --always 2>/dev/null || git rev-parse --short HEAD)"
 hdr "Done"
 ok "LinkHop updated: $BEFORE → $AFTER"
+if [ "$(get_env .env APP_ENV)" = production ] && [ "$(get_env .env TURNSTILE_ENABLED)" != false ] && [ -z "$(get_env .env TURNSTILE_SECRET_KEY)" ]; then
+  warn "No guest can make a link or send a report: the check against bots (Cloudflare Turnstile) has no keys. Set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without it. Then run: $PHP_BIN artisan optimize"
+fi
 say "  If it runs as a service (systemd, supervisor), restart it. With ./start.sh, stop it (Ctrl+C) and start it again."
 [ -z "${NEW_QUEUE:-}" ] || say "  LinkHop's jobs are now in the queue \"linkhop\". If your service runs queue:work with --queue=default, change that to --queue=linkhop."
 

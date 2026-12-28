@@ -104,5 +104,15 @@ for f in install update uninstall; do   # the three scripts carry the same two f
   sed -n '/^cleanup_env_tmp()/p; /^set_env()/,/^}/p; /^get_env()/,/^}/p' "$root/$f.sh" >"$tmp/fn"; rm -f "$tmp/x"
   r="$(cd "$tmp" && P="$pass" bash -c 'set -eu; set -o pipefail; _ENV_TMP=""; . ./fn; v="$(get_env x A)"; [ -z "$v" ]; printf "DB_PASSWORD=\n" >x; set_env x DB_PASSWORD "$P"; [ "$(get_env x DB_PASSWORD)" = "$P" ]; cat x' 2>&1 || true)"
   echo "$r" >"$tmp/log"; check "$f.sh: no .env yet is no error, and the password goes in and out whole" "$([ "$r" = "$line" ] && echo 1 || echo 0)"
+  printf '# MODE=off goes without it.\nMODE=on\n#OTHER=\n' >"$tmp/x"   # a sentence about a setting is not the setting
+  (cd "$tmp" && bash -c 'set -eu; _ENV_TMP=""; . ./fn; set_env x MODE off; set_env x OTHER yes; set_env x NEW 1') 2>/dev/null; cp "$tmp/x" "$tmp/log"
+  check "$f.sh: changes the line in use, not a comment above it" "$([ "$(cat "$tmp/x")" = "$(printf '# MODE=off goes without it.\nMODE=off\nOTHER=yes\nNEW=1')" ] && echo 1 || echo 0)"
 done
+
+# the check against bots: off without keys, on with them, and the made-up keys of older installs go
+fresh; inst --hub existing --hub-dir "$tmp/hub"; check "without captcha keys the check is switched off on purpose" "$(all TURNSTILE_ENABLED=false 'TURNSTILE_SITE_KEY=')"
+sed -i.bak 's/^TURNSTILE_ENABLED=.*//; s/^TURNSTILE_SITE_KEY=.*/TURNSTILE_SITE_KEY=your-turnstile-site-key/; s/^TURNSTILE_SECRET_KEY=.*/TURNSTILE_SECRET_KEY=your-turnstile-secret-key/' "$tmp/app/.env"; inst
+check "the made-up keys of an older install are taken out" "$([ "$rc" = 0 ] && ! grep -q your-turnstile "$tmp/app/.env" && has TURNSTILE_ENABLED=false && echo 1 || echo 0)"
+sed -i.bak 's/^TURNSTILE_ENABLED=.*/TURNSTILE_ENABLED=true/; s/^TURNSTILE_SITE_KEY=.*/TURNSTILE_SITE_KEY=mine/; s/^TURNSTILE_SECRET_KEY=.*/TURNSTILE_SECRET_KEY=mine2/' "$tmp/app/.env"; inst
+check "real keys stay" "$(all TURNSTILE_ENABLED=true TURNSTILE_SITE_KEY=mine TURNSTILE_SECRET_KEY=mine2)"
 exit "$bad"
