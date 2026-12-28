@@ -522,6 +522,7 @@ if [ "$KEEP_ENV" = 0 ] && [ "$DRY" = 0 ]; then
 fi
 if [ "$DRY" = 0 ]; then
   set_env .env HOP_APP linkhop
+  set_env .env DB_QUEUE linkhop   # its own queue: the hub and BioHop use the same jobs table
   set_env .env HOP_HUB_URL "$HUB_URL"
   set_env .env HOP_SSO_SECRET "$HUB_SECRET"
   if [ -n "$HUB_DIR" ]; then set_env .env HOP_HUB_DIR "$HUB_DIR"; fi   # for update.sh and uninstall.sh
