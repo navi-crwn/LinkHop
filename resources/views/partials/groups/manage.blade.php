@@ -8,7 +8,7 @@
     $isDefault = $kind === 'folder' && $group->is_default;
 @endphp
 
-<x-page-header :title="$group->name" subtitle="{{ __($kind === 'folder' ? 'Folder · Links: :links · Created :when' : 'Tag · Links: :links · Created :when', ['links' => number_format($links->total()), 'when' => optional($group->created_at)->diffForHumans()]) }}">
+<x-page-header :title="$group->name" subtitle="{{ __($kind === 'folder' ? 'Folder · Links: :links · Created :when' : 'Tag · Links: :links · Created :when', ['links' => num($links->total()), 'when' => optional($group->created_at)->diffForHumans()]) }}">
     <x-slot name="actions">
         <a href="{{ route($plural.'.index') }}" class="btn-ghost btn-sm">{{ $kind === 'folder' ? __('All folders') : __('All tags') }}</a>
         <a href="{{ route('links.index', [$kind => $group->id]) }}" class="btn-soft btn-sm">{{ __('Open in My links') }}</a>
@@ -66,7 +66,7 @@
                                 <a href="{{ route('links.show', $link) }}" class="block truncate text-sm font-semibold text-ink hover:underline">/l/{{ $link->slug }}</a>
                                 <p class="truncate text-xs text-muted" title="{{ $link->target_url }}">{{ $link->target_url }}</p>
                             </td>
-                            <td class="text-right tabular-nums text-ink">{{ number_format($link->clicks) }}</td>
+                            <td class="text-right tabular-nums text-ink">{{ num($link->clicks) }}</td>
                             <td class="hidden sm:table-cell">
                                 <div class="flex flex-wrap gap-1">
                                     @if ($link->isExpired())

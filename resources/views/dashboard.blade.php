@@ -82,13 +82,13 @@
             <div class="flex flex-1 flex-wrap items-stretch justify-between gap-x-6 gap-y-3">
                 <div>
                     <p id="week-title" class="stat-label">{{ __('Clicks this week') }}</p>
-                    <p class="mt-1 text-3xl font-semibold tabular-nums text-ink">{{ number_format($week['total']) }}</p>
+                    <p class="mt-1 text-3xl font-semibold tabular-nums text-ink">{{ num($week['total']) }}</p>
                     @if ($week['delta'] !== null)
                         <p class="mt-0.5 text-xs {{ $week['delta'] >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">{{ $week['delta'] >= 0 ? '+' : '' }}{{ $week['delta'] }}% {{ __('against last week') }}</p>
                     @else
                         <p class="mt-0.5 text-xs text-muted">{{ __('No clicks last week to compare with') }}</p>
                     @endif
-                    <p class="mt-0.5 text-xs text-muted">{{ __(':count unique visitors', ['count' => number_format($week['unique'])]) }}</p>
+                    <p class="mt-0.5 text-xs text-muted">{{ counted(':count unique visitor|:count unique visitors', $week['unique']) }}</p>
                 </div>
                 {{-- Its own row on a narrow screen (basis-full), so seven day labels never share 100px next to the total. --}}
                 <div class="flex min-h-24 min-w-0 basis-full items-stretch gap-1.5 sm:flex-1 sm:basis-auto sm:max-w-md" role="img" aria-label="{{ __('Clicks per day, last seven days') }}">
@@ -104,9 +104,9 @@
                 </div>
             </div>
             <dl class="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
-                <div class="glass-inset rounded-xl py-2"><dt class="text-[11px] text-muted">{{ __('Total clicks') }}</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ number_format($stats['total_clicks'] ?? 0) }}</dd></div>
-                <div class="glass-inset rounded-xl py-2"><dt class="text-[11px] text-muted">{{ __('Links') }}</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ number_format($stats['total_links'] ?? 0) }}</dd></div>
-                <div class="glass-inset rounded-xl py-2 max-sm:hidden"><dt class="text-[11px] text-muted">{{ __('Active') }}</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ number_format($stats['active_links'] ?? 0) }}</dd></div>
+                <div class="glass-inset rounded-xl py-2"><dt class="text-[11px] text-muted">{{ __('Total clicks') }}</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ num($stats['total_clicks'] ?? 0) }}</dd></div>
+                <div class="glass-inset rounded-xl py-2"><dt class="text-[11px] text-muted">{{ __('Links') }}</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ num($stats['total_links'] ?? 0) }}</dd></div>
+                <div class="glass-inset rounded-xl py-2 max-sm:hidden"><dt class="text-[11px] text-muted">{{ __('Active') }}</dt><dd class="text-sm font-semibold tabular-nums text-ink">{{ num($stats['active_links'] ?? 0) }}</dd></div>
                 <div class="glass-inset rounded-xl py-2"><dt class="text-[11px] text-muted">{{ __('Top location') }}</dt>
                     <dd class="flex items-center justify-center gap-1.5 text-sm font-semibold text-ink">
                         @if ($topCountry && $flag($topCountry->country))<img src="{{ $flag($topCountry->country) }}" alt="" class="h-3.5 w-5 rounded-xs object-cover">@endif
@@ -167,7 +167,7 @@
                                 @if ($link->isLimitReached())
                                     <span class="chip-red whitespace-nowrap">{{ __('Limit reached') }}</span>
                                 @elseif ($link->max_clicks)
-                                    <span class="chip-gray whitespace-nowrap">{{ number_format($link->clicks) }}/{{ number_format($link->max_clicks) }}</span>
+                                    <span class="chip-gray whitespace-nowrap">{{ num($link->clicks) }}/{{ num($link->max_clicks) }}</span>
                                 @endif
                                 @if ($link->isBroken())
                                     <span class="chip-amber whitespace-nowrap" title="{{ __('Since :date', ['date' => $link->broken_since->toDateString()]) }}{{ $link->last_status ? ' · HTTP '.$link->last_status : '' }}">{{ __('Destination not responding') }}</span>
@@ -179,8 +179,8 @@
                         </div>
                         <x-spark :values="$sparks[$link->id] ?? []" class="hidden sm:block" />
                         <div class="w-14 text-right">
-                            <p class="text-sm font-semibold tabular-nums text-ink">{{ number_format($link->clicks) }}</p>
-                            <p class="text-[11px] text-muted">{{ __('clicks') }}</p>
+                            <p class="text-sm font-semibold tabular-nums text-ink">{{ num($link->clicks) }}</p>
+                            <p class="text-[11px] text-muted">{{ trans_choice('click|clicks', $link->clicks) }}</p>
                         </div>
                         <div class="flex items-center">
                             <x-link-visit :link="$link" />
@@ -208,7 +208,7 @@
                     <a href="{{ route('links.show', $highlightTop) }}" class="mt-2 block truncate text-sm font-semibold text-indigo-600 dark:text-indigo-300">/l/{{ $highlightTop->slug }}</a>
                     <x-link-destination :link="$highlightTop" />
                     <div class="mt-2 flex items-end justify-between gap-3">
-                        <p class="min-w-0 text-2xl font-semibold tabular-nums text-ink">{{ number_format($highlightTop->clicks) }} <span class="text-xs font-normal text-muted">{{ __('clicks') }}</span></p>
+                        <p class="min-w-0 text-2xl font-semibold tabular-nums text-ink">{{ num($highlightTop->clicks) }} <span class="text-xs font-normal text-muted">{{ trans_choice('click|clicks', $highlightTop->clicks) }}</span></p>
                         <x-spark :values="$sparks[$highlightTop->id] ?? []" class="h-9 w-28 shrink-0" />
                     </div>
                 @else

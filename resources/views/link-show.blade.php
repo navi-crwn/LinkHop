@@ -46,7 +46,7 @@
                         <span class="chip-green">{{ __('Active') }}</span>
                     @endif
                     @if ($link->max_clicks && ! $link->isLimitReached())
-                        <span class="chip-gray tabular-nums">{{ number_format($link->clicks) }}/{{ number_format($link->max_clicks) }}</span>
+                        <span class="chip-gray tabular-nums">{{ num($link->clicks) }}/{{ num($link->max_clicks) }}</span>
                     @endif
                     @if ($link->requiresPassword())
                         <span class="chip-blue">{{ __('Password') }}</span>
@@ -62,9 +62,9 @@
         </section>
         <div class="stat">
             <p class="stat-label">{{ __('Total clicks') }}</p>
-            <p class="stat-value">{{ number_format($link->clicks) }}</p>
-            <p class="text-xs text-muted">{{ __(':count in :days days', ['count' => number_format($totalClicks), 'days' => $rangeInDays]) }}</p>
-            <p class="mt-1 text-xs text-muted">{{ __(':count unique visitors', ['count' => number_format($insights['unique'])]) }}</p>
+            <p class="stat-value">{{ num($link->clicks) }}</p>
+            <p class="text-xs text-muted">{{ __(':count in :days days', ['count' => num($totalClicks), 'days' => $rangeInDays]) }}</p>
+            <p class="mt-1 text-xs text-muted">{{ counted(':count unique visitor|:count unique visitors', $insights['unique']) }}</p>
         </div>
     </div>
 
@@ -166,7 +166,7 @@
         <div class="flex flex-col gap-2 px-4 pb-2 pt-4 md:flex-row md:items-center">
             <div class="flex-1">
                 <h2 class="section-title">{{ __('Click log') }}</h2>
-                <p class="text-xs text-muted">{{ __('Latest :count clicks', ['count' => $recentClicks->count()]) }}</p>
+                <p class="text-xs text-muted">{{ __('Latest clicks: :count', ['count' => $recentClicks->count()]) }}</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <input x-model="searchQuery" @input="filterClicks" type="search" placeholder="{{ __('Country, device, referrer') }}" aria-label="{{ __('Search clicks') }}" class="input w-52!">
@@ -266,6 +266,7 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    locale: document.documentElement.lang,
                     plugins: { legend: { display: false } },
                     scales: {
                         y: { beginAtZero: true, ticks: { precision: 0 } }

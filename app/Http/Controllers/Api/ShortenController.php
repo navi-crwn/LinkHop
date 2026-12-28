@@ -308,7 +308,14 @@ class ShortenController extends Controller
                 'message' => 'Link created successfully',
             ], 201);
         } catch (ValidationException $e) {
-            return $this->invalid($e->errors());
+            // the shared name check calls the field "slug"; a caller of the API sent "alias"
+            $messages = $e->errors();
+            if (isset($messages['slug'])) {
+                $messages = ['alias' => $messages['slug']] + $messages;
+                unset($messages['slug']);
+            }
+
+            return $this->invalid($messages);
         } catch (\Exception $e) {
             \Log::error('API link creation failed', [
                 'error' => $e->getMessage(),

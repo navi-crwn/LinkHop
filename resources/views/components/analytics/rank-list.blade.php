@@ -34,7 +34,7 @@
                             <span class="block truncate text-[11px] text-muted">{{ $item['sub'] }}</span>
                         @endif
                     </span>
-                    <span class="shrink-0 tabular-nums font-semibold text-ink">{{ number_format($item['value']) }}</span>
+                    <span class="shrink-0 tabular-nums font-semibold text-ink">{{ num($item['value']) }}</span>
                     <span class="w-10 shrink-0 text-right tabular-nums text-[11px] text-muted">{{ $share((int) $item['value']) }}</span>
                 </div>
             </li>

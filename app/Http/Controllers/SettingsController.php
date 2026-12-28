@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LinkClick;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -122,25 +123,27 @@ class SettingsController extends Controller
                 'Expires At',
                 'Last Clicked',
             ]);
-            foreach ($links as $link) {
+            // Five hundred links at a time: one question to the database for all their visitors, not one per link.
+            foreach ($links->chunk(500) as $some) {
                 // Per day, like the link's own page: the hash of a visitor changes every day.
-                $uniqueVisitors = $link->clicks()
-                    ->distinct('visitor_hash')
-                    ->count('visitor_hash');
-                fputcsv($file, csv_safe([
-                    $link->short_url,
-                    $link->target_url,
-                    $link->redirect_type ?? '302',
-                    $link->folder->name ?? 'Default',
-                    $link->tags->pluck('name')->join(', '),
-                    $link->requiresPassword() ? 'Yes' : 'No',
-                    ucfirst($link->status),
-                    (int) $link->clicks,
-                    $uniqueVisitors,
-                    $link->created_at->format('Y-m-d H:i:s'),
-                    $link->expires_at ? $link->expires_at->format('Y-m-d H:i:s') : 'Never',
-                    $link->last_clicked_at?->format('Y-m-d H:i:s') ?? 'Never',
-                ]));
+                $visitors = LinkClick::whereIn('link_id', $some->modelKeys())->groupBy('link_id')
+                    ->selectRaw('link_id, count(distinct visitor_hash) as visitors')->pluck('visitors', 'link_id');
+                foreach ($some as $link) {
+                    fputcsv($file, csv_safe([
+                        $link->short_url,
+                        $link->target_url,
+                        $link->redirect_type ?? '302',
+                        $link->folder->name ?? 'Default',
+                        $link->tags->pluck('name')->join(', '),
+                        $link->requiresPassword() ? 'Yes' : 'No',
+                        ucfirst($link->status),
+                        (int) $link->clicks,
+                        (int) ($visitors[$link->id] ?? 0),
+                        $link->created_at->format('Y-m-d H:i:s'),
+                        $link->expires_at ? $link->expires_at->format('Y-m-d H:i:s') : 'Never',
+                        $link->last_clicked_at?->format('Y-m-d H:i:s') ?? 'Never',
+                    ]));
+                }
             }
             fclose($file);
         };

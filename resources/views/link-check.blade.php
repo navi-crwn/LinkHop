@@ -30,7 +30,7 @@
                     @case('bio')
                         <p class="text-xs font-semibold uppercase tracking-wider text-white/70">{{ __('Link in Bio page') }}</p>
                         <p class="mt-2 text-lg font-semibold">{{ $result['page']->title }}</p>
-                        <p class="text-sm text-white/60">{{ __(':path · :count links', ['path' => $host.'/b/'.$result['page']->slug, 'count' => $result['page']->links_count]) }}</p>
+                        <p class="text-sm text-white/60">{{ counted(':path · :count link|:path · :count links', $result['page']->links_count, ['path' => $host.'/b/'.$result['page']->slug]) }}</p>
                         <a href="{{ public_url('b/'.$result['page']->slug) }}" rel="noopener" class="mt-4 inline-block rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-900">{{ __('Open page') }}</a>
                         @break
 
