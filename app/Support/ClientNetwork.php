@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Hop\Safety\ClientAddress;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -19,18 +20,10 @@ final class ClientNetwork
     {
         $ip = strtolower(trim((string) $ip));
         if (preg_match('#^([0-9a-f]{16})/64$#', $ip, $m)) {
-            $packed = hex2bin($m[1].str_repeat('0', 16));
-        } else {
-            $packed = @inet_pton(preg_replace('#/64$#', '', $ip));
-        }
-        if ($packed === false || strlen($packed) === 4) {
-            return $ip;
-        }
-        if (str_starts_with($packed, str_repeat("\0", 10)."\xFF\xFF")) {
-            return (string) inet_ntop(substr($packed, 12));
+            $ip = (string) inet_ntop((string) hex2bin($m[1].str_repeat('0', 16)));
         }
 
-        return inet_ntop(substr($packed, 0, 8).str_repeat("\0", 8)).'/64';
+        return ClientAddress::group($ip);
     }
 
     /** The key for a counter or a cache entry: keyed like VisitorHash, so no address is written down. The same value as before for IPv4. */

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "af9315c1b2ae620897e4e41b3ade4a30",
+    "content-hash": "b2d8b2400b51232fda4df61b1b8aa207",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1314,12 +1314,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/navi-crwn/hop-auth.git",
-                "reference": "41f2b6cf0899ee91b216cbe82f45ac902635309d"
+                "reference": "b932fc71b011a173bfabf137742da35e329b0039"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/navi-crwn/hop-auth/zipball/41f2b6cf0899ee91b216cbe82f45ac902635309d",
-                "reference": "41f2b6cf0899ee91b216cbe82f45ac902635309d",
+                "url": "https://api.github.com/repos/navi-crwn/hop-auth/zipball/b932fc71b011a173bfabf137742da35e329b0039",
+                "reference": "b932fc71b011a173bfabf137742da35e329b0039",
                 "shasum": ""
             },
             "require": {
@@ -1343,7 +1343,7 @@
                 "MIT"
             ],
             "description": "HOP shared package: auth.",
-            "time": "2026-12-28T05:55:20+00:00"
+            "time": "2026-12-28T11:59:10+00:00"
         },
         {
             "name": "hop/bio",
@@ -1381,16 +1381,16 @@
         },
         {
             "name": "hop/safety",
-            "version": "v0.2.0",
+            "version": "v0.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/navi-crwn/hop-safety.git",
-                "reference": "b9fb85cefa4672c94e43800e5cf244ce9ad1f446"
+                "reference": "962dffb1a0cdc91d01fa8d269f8f81a42460e036"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/navi-crwn/hop-safety/zipball/b9fb85cefa4672c94e43800e5cf244ce9ad1f446",
-                "reference": "b9fb85cefa4672c94e43800e5cf244ce9ad1f446",
+                "url": "https://api.github.com/repos/navi-crwn/hop-safety/zipball/962dffb1a0cdc91d01fa8d269f8f81a42460e036",
+                "reference": "962dffb1a0cdc91d01fa8d269f8f81a42460e036",
                 "shasum": ""
             },
             "require": {
@@ -1416,7 +1416,7 @@
                 "MIT"
             ],
             "description": "HOP shared package: safety.",
-            "time": "2026-11-11T18:47:44+00:00"
+            "time": "2026-12-28T11:54:17+00:00"
         },
         {
             "name": "hop/ui",
