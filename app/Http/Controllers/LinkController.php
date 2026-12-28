@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class LinkController extends Controller
@@ -143,7 +144,7 @@ class LinkController extends Controller
         }
         $links = $linksQuery->paginate(12)->withQueryString();
         $limits = config('limits.user');
-        $todayCount = $user->links()->whereDate('created_at', today())->count();
+        $todayCount = $this->quotas->createdToday($user->id);
         $latestLinks = $user->links()->latest()->limit(5)->get();
         $topLinks = $user->links()->orderByDesc('clicks')->limit(5)->get();
         $topCountry = LinkClick::query()
@@ -293,7 +294,14 @@ class LinkController extends Controller
         $before = $link->getAttributes();
         $originalSlug = $link->slug;
         $originalTags = $link->tags->pluck('id')->toArray();
-        $link->update($this->mapPayload($data, $link));
+        $save = fn () => $link->update($this->mapPayload($data, $link));
+        // Switching a link on takes one of the account's active links; an admin on a member's link is not held to it.
+        if ($data['status'] === Link::STATUS_ACTIVE && $link->status !== Link::STATUS_ACTIVE && (int) $link->user_id === (int) $request->user()->id) {
+            $this->quotas->activateWithinLimits((int) $link->user_id, fn (int $room) => $room > 0
+                ? $save() : throw ValidationException::withMessages(['status' => $this->quotas->activeMessage()]));
+        } else {
+            $save();
+        }
         $this->syncRelations($link, $request);
         if ($originalSlug !== $link->slug) {
             $this->links->generateQr($link);

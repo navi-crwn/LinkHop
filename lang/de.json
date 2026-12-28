@@ -1569,5 +1569,18 @@
     "Daily link quota reached. Try again tomorrow.": "Das Tageslimit für Links ist erreicht. Versuch es morgen wieder.",
     "Link created successfully.": "Link erstellt.",
     "Link updated.": "Link gespeichert.",
-    "Link deleted.": "Link gelöscht."
+    "Link deleted.": "Link gelöscht.",
+    "Your account has reached its limit of :max folders. Delete one you no longer use first.": "Dein Konto hat die Grenze von :max Ordnern erreicht. Lösche zuerst einen, den du nicht mehr brauchst.",
+    "Your account has reached its limit of :max tags. Delete one you no longer use first.": "Dein Konto hat die Grenze von :max Tags erreicht. Lösche zuerst einen, den du nicht mehr brauchst.",
+    "Your account can have :max links switched on. Switch off or delete some first.": "Dein Konto kann höchstens :max eingeschaltete Links haben. Schalte zuerst einige aus oder lösche sie.",
+    "This link already has :max notes, which is the most it can hold.": "Dieser Link hat bereits :max Notizen, mehr sind nicht möglich.",
+    "Skipped: your account has no room for another folder.": "Übersprungen: Dein Konto hat keinen Platz für einen weiteren Ordner.",
+    "Skipped: your account has no room for another tag.": "Übersprungen: Dein Konto hat keinen Platz für einen weiteren Tag.",
+    "This import is still running": "Dieser Import läuft noch",
+    "Links created so far: :count. This page refreshes by itself.": "Bisher erstellte Links: :count. Diese Seite lädt von selbst neu.",
+    "Refresh": "Neu laden",
+    "The import stopped before the end": "Der Import hat vor dem Ende angehalten",
+    "Rows done: :done of :total. Links created: :count. Continue does the rest and makes nothing twice.": "Erledigte Zeilen: :done von :total. Erstellte Links: :count. Mit „Weiter“ wird der Rest erledigt, nichts wird doppelt erstellt.",
+    "Creating the links…": "Links werden erstellt…",
+    "It got to row :line of the file. Links created: :count. Upload the file again for the rest: the links you already have are marked as duplicates.": "Der Import kam bis Zeile :line der Datei. Erstellte Links: :count. Lade die Datei für den Rest erneut hoch: Links, die du schon hast, werden als Duplikate markiert."
 }

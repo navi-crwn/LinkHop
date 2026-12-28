@@ -1569,5 +1569,18 @@
     "Daily link quota reached. Try again tomorrow.": "Limite diário de links atingido. Tente amanhã.",
     "Link created successfully.": "Link criado.",
     "Link updated.": "Link atualizado.",
-    "Link deleted.": "Link excluído."
+    "Link deleted.": "Link excluído.",
+    "Your account has reached its limit of :max folders. Delete one you no longer use first.": "Sua conta chegou ao limite de :max pastas. Exclua antes uma que você não usa mais.",
+    "Your account has reached its limit of :max tags. Delete one you no longer use first.": "Sua conta chegou ao limite de :max tags. Exclua antes uma que você não usa mais.",
+    "Your account can have :max links switched on. Switch off or delete some first.": "Sua conta pode ter no máximo :max links ativados. Desative ou exclua alguns antes.",
+    "This link already has :max notes, which is the most it can hold.": "Este link já tem :max notas, que é o máximo.",
+    "Skipped: your account has no room for another folder.": "Ignorada: sua conta não comporta mais pastas.",
+    "Skipped: your account has no room for another tag.": "Ignorada: sua conta não comporta mais tags.",
+    "This import is still running": "Esta importação ainda está em andamento",
+    "Links created so far: :count. This page refreshes by itself.": "Links criados até agora: :count. Esta página se atualiza sozinha.",
+    "Refresh": "Atualizar",
+    "The import stopped before the end": "A importação parou antes do fim",
+    "Rows done: :done of :total. Links created: :count. Continue does the rest and makes nothing twice.": "Linhas concluídas: :done de :total. Links criados: :count. “Continuar” faz o resto e não cria nada duas vezes.",
+    "Creating the links…": "Criando os links…",
+    "It got to row :line of the file. Links created: :count. Upload the file again for the rest: the links you already have are marked as duplicates.": "Chegou até a linha :line do arquivo. Links criados: :count. Envie o arquivo de novo para o resto: os links que você já tem aparecem como duplicados."
 }

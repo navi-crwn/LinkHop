@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Folders, tags and notes.** An account can have 200 folders and 500 tags, and a link can have 200 notes. If you already have more, you keep all of them and only cannot add another. On your own server the numbers are LIMIT_USER_FOLDERS, LIMIT_USER_TAGS and LIMIT_LINK_COMMENTS in .env.
+
+### Changed
+
+- **Links you make in a day.** The daily allowance counts every link you made that day, also the ones you deleted again. Deleting a link used to give the place back.
+- **Links that are switched on.** The limit of 1,000 active links now also holds when you switch links on, from the edit page or for several links at once. The page says how many you can have. Links that are on stay on, also above the limit.
+
+### Fixed
+
+- **Import links, double click.** Pressing "Create the links" twice, or sending the page again after it broke off, could make every link twice. Each row is now made once. The button is off while the import runs, a second try shows how far the first one is, and an import that stopped halfway has a Continue button for the rest.
+- **Import links, long files.** A long import stops by itself after about 40 seconds and offers to go on, so the web server no longer cuts it off in the middle.
+
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
 You can now change several links in one step, pick the period you want in Analytics, and edit a link in tabs.

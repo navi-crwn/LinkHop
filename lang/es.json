@@ -1569,5 +1569,18 @@
     "Daily link quota reached. Try again tomorrow.": "Llegaste al límite diario de enlaces. Inténtalo mañana.",
     "Link created successfully.": "Enlace creado.",
     "Link updated.": "Enlace actualizado.",
-    "Link deleted.": "Enlace eliminado."
+    "Link deleted.": "Enlace eliminado.",
+    "Your account has reached its limit of :max folders. Delete one you no longer use first.": "Tu cuenta ha llegado al límite de :max carpetas. Elimina primero una que ya no uses.",
+    "Your account has reached its limit of :max tags. Delete one you no longer use first.": "Tu cuenta ha llegado al límite de :max etiquetas. Elimina primero una que ya no uses.",
+    "Your account can have :max links switched on. Switch off or delete some first.": "Tu cuenta puede tener :max enlaces activados como máximo. Desactiva o elimina alguno primero.",
+    "This link already has :max notes, which is the most it can hold.": "Este enlace ya tiene :max notas, que es el máximo.",
+    "Skipped: your account has no room for another folder.": "Omitida: tu cuenta no admite más carpetas.",
+    "Skipped: your account has no room for another tag.": "Omitida: tu cuenta no admite más etiquetas.",
+    "This import is still running": "Esta importación sigue en curso",
+    "Links created so far: :count. This page refreshes by itself.": "Enlaces creados hasta ahora: :count. Esta página se actualiza sola.",
+    "Refresh": "Actualizar",
+    "The import stopped before the end": "La importación se detuvo antes de terminar",
+    "Rows done: :done of :total. Links created: :count. Continue does the rest and makes nothing twice.": "Filas hechas: :done de :total. Enlaces creados: :count. Con «Continuar» se hace el resto y no se crea nada dos veces.",
+    "Creating the links…": "Creando los enlaces…",
+    "It got to row :line of the file. Links created: :count. Upload the file again for the rest: the links you already have are marked as duplicates.": "Llegó hasta la fila :line del archivo. Enlaces creados: :count. Sube el archivo de nuevo para el resto: los enlaces que ya tienes se marcan como duplicados."
 }

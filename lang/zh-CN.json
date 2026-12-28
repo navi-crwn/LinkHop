@@ -1569,5 +1569,18 @@
     "Daily link quota reached. Try again tomorrow.": "已达到每日链接上限，请明天再试。",
     "Link created successfully.": "链接已创建。",
     "Link updated.": "链接已更新。",
-    "Link deleted.": "链接已删除。"
+    "Link deleted.": "链接已删除。",
+    "Your account has reached its limit of :max folders. Delete one you no longer use first.": "你的账号已达到 :max 个文件夹的上限。请先删除不再使用的文件夹。",
+    "Your account has reached its limit of :max tags. Delete one you no longer use first.": "你的账号已达到 :max 个标签的上限。请先删除不再使用的标签。",
+    "Your account can have :max links switched on. Switch off or delete some first.": "你的账号最多可开启 :max 个链接。请先关闭或删除一些。",
+    "This link already has :max notes, which is the most it can hold.": "此链接已有 :max 条备注，已达到上限。",
+    "Skipped: your account has no room for another folder.": "已跳过：你的账号无法再新建文件夹。",
+    "Skipped: your account has no room for another tag.": "已跳过：你的账号无法再新建标签。",
+    "This import is still running": "此次导入仍在进行",
+    "Links created so far: :count. This page refreshes by itself.": "目前已创建链接：:count 个。此页面会自动刷新。",
+    "Refresh": "刷新",
+    "The import stopped before the end": "导入在完成前停止了",
+    "Rows done: :done of :total. Links created: :count. Continue does the rest and makes nothing twice.": "已处理 :done 行，共 :total 行。已创建链接：:count 个。点“继续”会处理剩余的行，不会重复创建。",
+    "Creating the links…": "正在创建链接…",
+    "It got to row :line of the file. Links created: :count. Upload the file again for the rest: the links you already have are marked as duplicates.": "已处理到文件的第 :line 行。已创建链接：:count 个。请重新上传文件以处理其余部分：你已有的链接会标记为重复。"
 }

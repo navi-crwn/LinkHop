@@ -1569,5 +1569,18 @@
     "Daily link quota reached. Try again tomorrow.": "Limite quotidienne de liens atteinte. Réessayez demain.",
     "Link created successfully.": "Lien créé.",
     "Link updated.": "Lien mis à jour.",
-    "Link deleted.": "Lien supprimé."
+    "Link deleted.": "Lien supprimé.",
+    "Your account has reached its limit of :max folders. Delete one you no longer use first.": "Votre compte a atteint sa limite de :max dossiers. Supprimez d’abord un dossier que vous n’utilisez plus.",
+    "Your account has reached its limit of :max tags. Delete one you no longer use first.": "Votre compte a atteint sa limite de :max étiquettes. Supprimez d’abord une étiquette que vous n’utilisez plus.",
+    "Your account can have :max links switched on. Switch off or delete some first.": "Votre compte peut avoir au plus :max liens activés. Désactivez-en ou supprimez-en d’abord.",
+    "This link already has :max notes, which is the most it can hold.": "Ce lien a déjà :max notes, c’est le maximum.",
+    "Skipped: your account has no room for another folder.": "Ignorée : votre compte ne peut pas avoir de dossier de plus.",
+    "Skipped: your account has no room for another tag.": "Ignorée : votre compte ne peut pas avoir d’étiquette de plus.",
+    "This import is still running": "Cette importation est encore en cours",
+    "Links created so far: :count. This page refreshes by itself.": "Liens créés jusqu’ici : :count. Cette page s’actualise toute seule.",
+    "Refresh": "Actualiser",
+    "The import stopped before the end": "L’importation s’est arrêtée avant la fin",
+    "Rows done: :done of :total. Links created: :count. Continue does the rest and makes nothing twice.": "Lignes traitées : :done sur :total. Liens créés : :count. « Continuer » traite le reste et ne crée rien en double.",
+    "Creating the links…": "Création des liens…",
+    "It got to row :line of the file. Links created: :count. Upload the file again for the rest: the links you already have are marked as duplicates.": "L’importation est allée jusqu’à la ligne :line du fichier. Liens créés : :count. Envoyez à nouveau le fichier pour le reste : les liens que vous avez déjà sont marqués comme doublons."
 }

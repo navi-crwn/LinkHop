@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\LinkService;
+use App\Services\QuotaService;
 use App\Support\ClickSource;
 use App\Support\LinkLimits;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -203,6 +204,12 @@ class Link extends Model
         };
         static::saved($forget);
         static::deleted($forget);
+        // The daily allowance counts what was made, so a link deleted later still counts (QuotaService).
+        static::created(function (Link $link) {
+            if ($link->user_id && $link->created_at?->isToday()) {
+                app(QuotaService::class)->countCreated((int) $link->user_id);
+            }
+        });
         // A new destination starts the destination monitor over: nothing is known about it yet.
         static::updating(function (Link $link) {
             if ($link->isDirty('target_url')) {

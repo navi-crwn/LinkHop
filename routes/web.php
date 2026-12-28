@@ -103,7 +103,7 @@ Route::middleware('ip.ban')->group(function () {
             ->name('links.qr.download');
         Route::post('links/{link}/qr', [LinkController::class, 'updateQr'])->name('links.qr.update');
         Route::resource('links', LinkController::class)->except(['index']);
-        Route::post('links/{link}/comments', [LinkCommentController::class, 'store'])->name('links.comments.store');
+        Route::post('links/{link}/comments', [LinkCommentController::class, 'store'])->middleware('throttle:20,1,link-comments')->name('links.comments.store');
         // Profile, password, 2FA and API tokens are the hub's pages now.
         Route::get('/profile', fn () => redirect()->away(hub_url('profile')))->name('profile.edit');
         Route::post('/reminders/dismiss', [ReminderController::class, 'dismiss'])->middleware('throttle:30,1,reminders')->name('reminders.dismiss');
@@ -121,12 +121,12 @@ Route::middleware('ip.ban')->group(function () {
         Route::get('/api-docs', [ApiTokenController::class, 'docs'])->name('api-docs');
         Route::post('/api/sharex-config', [ApiTokenController::class, 'sharexConfig'])->name('api.sharex-config');
         Route::get('/folders', [FolderController::class, 'index'])->name('folders.index');
-        Route::post('/folders', [FolderController::class, 'store'])->name('folders.store');
+        Route::post('/folders', [FolderController::class, 'store'])->middleware('throttle:30,1,folders')->name('folders.store');
         Route::get('/folders/{folder}/manage', [FolderController::class, 'manage'])->name('folders.manage');
         Route::put('/folders/{folder}', [FolderController::class, 'update'])->name('folders.update');
         Route::delete('/folders/{folder}', [FolderController::class, 'destroy'])->name('folders.destroy');
         Route::get('/tags', [TagController::class, 'index'])->name('tags.index');
-        Route::post('/tags', [TagController::class, 'store'])->name('tags.store');
+        Route::post('/tags', [TagController::class, 'store'])->middleware('throttle:30,1,tags')->name('tags.store');
         Route::get('/tags/{tag}/manage', [TagController::class, 'manage'])->name('tags.manage');
         Route::put('/tags/{tag}', [TagController::class, 'update'])->name('tags.update');
         Route::delete('/tags/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');

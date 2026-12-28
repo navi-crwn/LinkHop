@@ -6,6 +6,7 @@ use App\Models\AbuseReport;
 use App\Models\ActivityLog;
 use Hop\Bio\Models\BioClick;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Retention periods promised in the privacy policy (resources/views/marketing/privacy.blade.php).
@@ -36,6 +37,7 @@ class PrunePersonalData extends Command
                 ->where('updated_at', '<', now()->subDays(self::CLOSED_ABUSE_REPORT_DAYS))->delete(),
             'abuse reporter IPs' => AbuseReport::whereNotNull('ip_address')
                 ->where('created_at', '<', now()->subDays(self::ABUSE_REPORT_IP_DAYS))->update(['ip_address' => null]),
+            'daily link counts' => DB::table('link_day_counts')->where('day', '<', today()->subDays(7)->toDateString())->delete(),
         ];
         foreach ($counts as $what => $n) {
             $this->info("{$what}: {$n}");

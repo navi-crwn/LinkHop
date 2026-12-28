@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\AbuseFlag;
+use App\Models\Comment;
 use App\Models\Link;
 use App\Models\RetiredSlug;
 use App\Support\DeepLinks;
@@ -71,7 +72,7 @@ class ManageLinkRequest extends FormRequest
             'tags.*' => [
                 Rule::exists('tags', 'id')->where(fn ($query) => $query->where('user_id', $ownerId)),
             ],
-            'comment' => ['nullable', 'string', 'max:500'],
+            'comment' => ['nullable', 'string', 'max:500', Comment::capRule($this->route('link'))],
             'remove_password' => ['nullable', 'boolean'],
             'qr_fg_color' => ['nullable', 'string', 'max:7'],
             'qr_bg_color' => ['nullable', 'string', 'max:7'],

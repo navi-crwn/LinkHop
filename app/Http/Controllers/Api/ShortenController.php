@@ -224,11 +224,15 @@ class ShortenController extends Controller
                     ->first();
                 if (! $folder) {
                     // Create folder if not exists
-                    $folder = Folder::create([
+                    $quotas = app(QuotaService::class);
+                    $folder = $quotas->addWithinCap($user->id, 'folders', fn () => Folder::create([
                         'user_id' => $user->id,
                         'name' => $request->input('folder'),
                         'is_default' => false,
-                    ]);
+                    ]));
+                    if (! $folder) {
+                        throw ValidationException::withMessages(['folder' => $quotas->collectionMessage('folders')]);
+                    }
                 }
                 $folderId = $folder->id;
             } else {

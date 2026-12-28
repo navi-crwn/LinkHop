@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\Link;
+use App\Models\LinkImportRun;
+use App\Models\User;
 use App\Services\QuotaService;
+use App\Support\ImportTakenOver;
 use App\Support\LinkImport;
 use Hop\Safety\LinkSafety;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -24,18 +27,27 @@ class LinkImportController extends Controller
 
     public function show(Request $request)
     {
-        $preview = null;
-        if (is_string($request->query('preview')) && ($token = $request->query('preview'))) {
+        $preview = $run = $rows = null;
+        $result = session('import_result');
+        if (($token = $this->token($request->query('preview'))) !== '') {
             $rows = Cache::get($this->cacheKey($request, $token));
-            if ($rows === null) {
+            $run = LinkImportRun::of((int) $request->user()->id, $token);
+            if ($rows === null && $run === null) {
                 return redirect()->route('links.import')->withErrors(['file' => __('The preview has expired. Upload the file again.')]);
             }
-            $preview = ['token' => $token, 'rows' => $rows, 'counts' => collect($rows)->countBy('status')->all()];
+            if ($run?->finished_at) {
+                $result = $run->result($rows);
+                $run = null;
+            } elseif ($run === null) {
+                $preview = ['token' => $token, 'rows' => $rows, 'counts' => collect($rows)->countBy('status')->all()];
+            }
         }
 
         return view('links-import', [
             'preview' => $preview,
-            'result' => session('import_result'),
+            'result' => $result,
+            'run' => $run,
+            'runRows' => $run ? $rows : null,
             'maxRows' => LinkImport::MAX_ROWS,
         ]);
     }
@@ -66,88 +78,131 @@ class LinkImportController extends Controller
         return redirect()->route('links.import', ['preview' => $token]);
     }
 
+    /**
+     * Create the links of a checked file. Only one request works on an import at a time, and how far it got is saved
+     * with every link (LinkImportRun), so a second click makes nothing twice and a cut import goes on where it stopped.
+     */
     public function commit(Request $request)
     {
-        $token = is_string($request->input('token')) ? $request->input('token') : '';
-        $rows = Cache::get($this->cacheKey($request, $token));
+        $token = $this->token($request->input('token'));
+        $user = $request->user();
+        $rows = $token === '' ? null : Cache::get($this->cacheKey($request, $token));
         if ($rows === null) {
-            return redirect()->route('links.import')->withErrors(['file' => __('The preview has expired. Upload the file again.')]);
+            // The rows are gone; an import that had started can still say what it did.
+            return $token !== '' && LinkImportRun::of((int) $user->id, $token)
+                ? redirect()->route('links.import', ['preview' => $token])
+                : redirect()->route('links.import')->withErrors(['file' => __('The preview has expired. Upload the file again.')]);
+        }
+        $run = LinkImportRun::claim((int) $user->id, $token, $request->boolean('allow_duplicates'));
+        if ($run === null) {
+            return redirect()->route('links.import', ['preview' => $token]);
         }
         @set_time_limit(120);
-        $user = $request->user();
-        $withDuplicates = $request->boolean('allow_duplicates');
+        // kept long enough to go on with, should this request be cut off
+        Cache::put($this->cacheKey($request, $token), $rows, now()->addMinutes(self::KEEP_MINUTES));
+        $before = $run->created;
+        $finished = false;
+        try {
+            $finished = $this->createLinks($user, $rows, $run);
+        } finally {
+            $run->release($finished);
+            $made = $run->refresh()->created - $before;
+            if ($made > 0) {
+                ActivityLog::log('created', 'Link', null, "Imported {$made} links from a CSV file");
+            }
+        }
+
+        return $finished
+            ? redirect()->route('links.import')->with('import_result', $run->result($rows))
+            : redirect()->route('links.import', ['preview' => $token]);
+    }
+
+    /** Work through the rows after the last finished one. True when the end was reached, false when the time was up or another request took over. */
+    private function createLinks(User $user, array $rows, LinkImportRun $run): bool
+    {
+        $userId = (int) $user->id;
+        $until = now()->addSeconds(max(1, (int) config('limits.import_seconds')));
         $quotas = app(QuotaService::class);
-        $remaining = $quotas->remainingFor($user->id);
         $safety = app(LinkSafety::class);
-        $folders = $user->folders()->get()->keyBy(fn ($f) => mb_strtolower($f->name));
-        $tags = $user->tags()->get()->keyBy(fn ($t) => mb_strtolower($t->name));
-        $defaultFolderId = $folders->first(fn ($f) => $f->is_default)?->id;
-        $created = 0;
-        $skipped = [];
+        $ids = [
+            'folders' => $user->folders()->get()->mapWithKeys(fn ($f) => [mb_strtolower($f->name) => $f->id])->all(),
+            'tags' => $user->tags()->get()->mapWithKeys(fn ($t) => [mb_strtolower($t->name) => $t->id])->all(),
+        ];
+        // An existing name, or a new one while the account has room for it; null when it has not.
+        $named = function (string $what, string $name) use ($user, $userId, $quotas, &$ids): ?int {
+            return $ids[$what][mb_strtolower($name)] ??= $quotas->addWithinCap($userId, $what, fn () => $user->{$what}()->create(['name' => $name]))?->id;
+        };
+        $defaultFolderId = $user->folders()->where('is_default', true)->value('id');
+        // What the account has by now, which can be more than at the preview (the same file uploaded twice).
+        $mine = $run->allow_duplicates ? [] : $user->links()->pluck('target_url')->mapWithKeys(fn ($u) => [Link::normalizeUrl((string) $u) => true])->all();
         foreach ($rows as $row) {
+            if ($row['line'] <= $run->last_line) {
+                continue;
+            }
+            if (now()->gte($until)) {
+                return false;
+            }
             $reason = match (true) {
-                $row['status'] === 'error' => __('Skipped: the row has a problem.'),
-                $row['status'] === 'duplicate' && ! $withDuplicates => __('Skipped: duplicate.'),
-                $remaining <= 0 => __('Skipped: your link allowance is used up.'),
-                default => null,
+                $row['status'] === 'error' => 'Skipped: the row has a problem.',
+                ! $run->allow_duplicates && ($row['status'] === 'duplicate' || isset($mine[Link::normalizeUrl($row['destination'])])) => 'Skipped: duplicate.',
+                $quotas->remainingFor($userId) <= 0 => 'Skipped: your link allowance is used up.',
+                default => $safety->rejectionReason($row['destination'], $row['slug']),
             };
-            if ($reason === null && ($why = $safety->rejectionReason($row['destination'], $row['slug']))) {
-                $reason = __($why);
+            $folderId = $defaultFolderId;
+            if ($reason === null && $row['folder'] !== '' && ($folderId = $named('folders', $row['folder'])) === null) {
+                $reason = 'Skipped: your account has no room for another folder.';
             }
-            if ($reason !== null) {
-                $skipped[] = ['line' => $row['line'], 'destination' => $row['destination'], 'reason' => $reason];
+            $tagIds = $reason === null ? array_map(fn (string $name) => $named('tags', $name), $row['tags']) : [];
+            if (in_array(null, $tagIds, true)) {
+                $reason = 'Skipped: your account has no room for another tag.';
+            }
+            if ($reason === null) {
+                try {
+                    // The link, its tags and the progress are one transaction: a cut leaves all of them or none.
+                    $link = $quotas->createWithinLimits($userId, function () use ($user, $row, $folderId, $tagIds, $run) {
+                        $link = $user->links()->create([
+                            'target_url' => $row['destination'],
+                            'slug' => $row['slug'] !== '' ? $row['slug'] : $this->generateUniqueSlug(),
+                            'status' => Link::STATUS_ACTIVE,
+                            'folder_id' => $folderId,
+                            'redirect_type' => '302',
+                            'content_warning' => 'none',
+                            'expires_at' => LinkImport::parseDate($row['expires_at']),
+                            'max_clicks' => $row['max_clicks'],
+                        ]);
+                        $link->tags()->sync($tagIds);
+                        if (! $run->finishRow($row['line'])) {
+                            throw new ImportTakenOver;
+                        }
 
-                continue;
-            }
-            $folderKey = mb_strtolower($row['folder']);
-            if ($row['folder'] !== '' && ! $folders->has($folderKey)) {
-                $folders[$folderKey] = $user->folders()->create(['name' => $row['folder'], 'is_default' => false]);
-            }
-            $tagIds = [];
-            foreach ($row['tags'] as $name) {
-                if (! $tags->has(mb_strtolower($name))) {
-                    $tags[mb_strtolower($name)] = $user->tags()->create(['name' => $name]);
+                        return $link;
+                    });
+                    // null: the allowance ran out between the check and the insert (another request used it)
+                    $reason = $link ? null : 'Skipped: your link allowance is used up.';
+                } catch (UniqueConstraintViolationException) {
+                    // someone took the slug between the preview and now
+                    $reason = 'Skipped: the slug is already taken.';
+                } catch (ImportTakenOver) {
+                    return false;
                 }
-                $tagIds[] = $tags[mb_strtolower($name)]->id;
             }
-            try {
-                $link = $quotas->createWithinLimits($user->id, fn () => $user->links()->create([
-                    'target_url' => $row['destination'],
-                    'slug' => $row['slug'] !== '' ? $row['slug'] : $this->generateUniqueSlug(),
-                    'status' => Link::STATUS_ACTIVE,
-                    'folder_id' => $row['folder'] !== '' ? $folders[$folderKey]->id : $defaultFolderId,
-                    'redirect_type' => '302',
-                    'content_warning' => 'none',
-                    'expires_at' => LinkImport::parseDate($row['expires_at']),
-                    'max_clicks' => $row['max_clicks'],
-                ]));
-            } catch (UniqueConstraintViolationException) {
-                // someone took the slug between the preview and now
-                $skipped[] = ['line' => $row['line'], 'destination' => $row['destination'], 'reason' => __('Skipped: the slug is already taken.')];
-
-                continue;
+            if ($reason !== null && ! $run->finishRow($row['line'], $reason)) {
+                return false;
             }
-            if (! $link) {
-                // the allowance ran out between the preview and this row (another request used it)
-                $remaining = 0;
-                $skipped[] = ['line' => $row['line'], 'destination' => $row['destination'], 'reason' => __('Skipped: your link allowance is used up.')];
-
-                continue;
-            }
-            $link->tags()->sync($tagIds);
-            $remaining--;
-            $created++;
-        }
-        Cache::forget($this->cacheKey($request, $token));
-        if ($created > 0) {
-            ActivityLog::log('created', 'Link', null, "Imported {$created} links from a CSV file");
+            // Read back what was committed, so a row that was undone never counts.
+            $run->refresh();
         }
 
-        return redirect()->route('links.import')->with('import_result', ['created' => $created, 'skipped' => $skipped]);
+        return true;
+    }
+
+    private function token(mixed $token): string
+    {
+        return is_string($token) ? substr((string) preg_replace('/[^A-Za-z0-9]/', '', $token), 0, 40) : '';
     }
 
     private function cacheKey(Request $request, string $token): string
     {
-        return 'linkimport:'.$request->user()->id.':'.preg_replace('/[^A-Za-z0-9]/', '', $token);
+        return 'linkimport:'.$request->user()->id.':'.$token;
     }
 }

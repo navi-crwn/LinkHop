@@ -1569,5 +1569,18 @@
     "Daily link quota reached. Try again tomorrow.": "Daily link quota reached. Try again tomorrow.",
     "Link created successfully.": "Link created successfully.",
     "Link updated.": "Link updated.",
-    "Link deleted.": "Link deleted."
+    "Link deleted.": "Link deleted.",
+    "Your account has reached its limit of :max folders. Delete one you no longer use first.": "Your account has reached its limit of :max folders. Delete one you no longer use first.",
+    "Your account has reached its limit of :max tags. Delete one you no longer use first.": "Your account has reached its limit of :max tags. Delete one you no longer use first.",
+    "Your account can have :max links switched on. Switch off or delete some first.": "Your account can have :max links switched on. Switch off or delete some first.",
+    "This link already has :max notes, which is the most it can hold.": "This link already has :max notes, which is the most it can hold.",
+    "Skipped: your account has no room for another folder.": "Skipped: your account has no room for another folder.",
+    "Skipped: your account has no room for another tag.": "Skipped: your account has no room for another tag.",
+    "This import is still running": "This import is still running",
+    "Links created so far: :count. This page refreshes by itself.": "Links created so far: :count. This page refreshes by itself.",
+    "Refresh": "Refresh",
+    "The import stopped before the end": "The import stopped before the end",
+    "Rows done: :done of :total. Links created: :count. Continue does the rest and makes nothing twice.": "Rows done: :done of :total. Links created: :count. Continue does the rest and makes nothing twice.",
+    "Creating the links…": "Creating the links…",
+    "It got to row :line of the file. Links created: :count. Upload the file again for the rest: the links you already have are marked as duplicates.": "It got to row :line of the file. Links created: :count. Upload the file again for the rest: the links you already have are marked as duplicates."
 }

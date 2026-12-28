@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\Folder;
+use App\Services\QuotaService;
 use App\Support\EncryptedNoteLink;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class FolderController extends Controller
@@ -29,7 +31,11 @@ class FolderController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate($this->nameRules($request), $this->nameMessages());
-        $folder = $request->user()->folders()->create($data);
+        $quotas = app(QuotaService::class);
+        $folder = $quotas->addWithinCap($request->user()->id, 'folders', fn () => $request->user()->folders()->create($data));
+        if (! $folder) {
+            throw ValidationException::withMessages(['name' => $quotas->collectionMessage('folders')]);
+        }
         ActivityLog::log('created', 'Folder', $folder->id, "Created folder: {$folder->name}");
         if ($request->wantsJson()) {
             return response()->json([

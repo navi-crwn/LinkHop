@@ -1569,5 +1569,18 @@
     "Daily link quota reached. Try again tomorrow.": "Дневной лимит ссылок исчерпан. Попробуйте завтра.",
     "Link created successfully.": "Ссылка создана.",
     "Link updated.": "Ссылка обновлена.",
-    "Link deleted.": "Ссылка удалена."
+    "Link deleted.": "Ссылка удалена.",
+    "Your account has reached its limit of :max folders. Delete one you no longer use first.": "В вашем аккаунте достигнут лимит папок: :max. Сначала удалите ненужную.",
+    "Your account has reached its limit of :max tags. Delete one you no longer use first.": "В вашем аккаунте достигнут лимит тегов: :max. Сначала удалите ненужный.",
+    "Your account can have :max links switched on. Switch off or delete some first.": "В аккаунте может быть включено не больше :max ссылок. Сначала выключите или удалите часть из них.",
+    "This link already has :max notes, which is the most it can hold.": "У этой ссылки уже :max заметок, больше добавить нельзя.",
+    "Skipped: your account has no room for another folder.": "Пропущено: в аккаунте достигнут лимит папок.",
+    "Skipped: your account has no room for another tag.": "Пропущено: в аккаунте достигнут лимит тегов.",
+    "This import is still running": "Импорт ещё идёт",
+    "Links created so far: :count. This page refreshes by itself.": "Уже создано ссылок: :count. Страница обновляется сама.",
+    "Refresh": "Обновить",
+    "The import stopped before the end": "Импорт остановился, не дойдя до конца",
+    "Rows done: :done of :total. Links created: :count. Continue does the rest and makes nothing twice.": "Обработано строк: :done из :total. Создано ссылок: :count. Кнопка «Далее» обработает остальное, дублей не будет.",
+    "Creating the links…": "Создаём ссылки…",
+    "It got to row :line of the file. Links created: :count. Upload the file again for the rest: the links you already have are marked as duplicates.": "Импорт дошёл до строки :line. Создано ссылок: :count. Чтобы добавить остальные, загрузите файл ещё раз: уже созданные ссылки будут отмечены как дубликаты."
 }

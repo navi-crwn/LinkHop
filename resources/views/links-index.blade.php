@@ -287,7 +287,7 @@
                             this.busy = false;
                             return this.failed(@js(__('Could not change the selected links')));
                         }
-                        if (data.locked > 0) {
+                        if (data.message) {
                             await window.hopDialog.alert({ title: @js(__('Some links stay off')), message: data.message });
                         }
                         window.location.reload();

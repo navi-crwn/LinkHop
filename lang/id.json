@@ -1569,5 +1569,18 @@
     "Daily link quota reached. Try again tomorrow.": "Batas tautan harian sudah tercapai. Coba lagi besok.",
     "Link created successfully.": "Tautan berhasil dibuat.",
     "Link updated.": "Tautan diperbarui.",
-    "Link deleted.": "Tautan dihapus."
+    "Link deleted.": "Tautan dihapus.",
+    "Your account has reached its limit of :max folders. Delete one you no longer use first.": "Akunmu sudah mencapai batas :max folder. Hapus dulu yang sudah tidak dipakai.",
+    "Your account has reached its limit of :max tags. Delete one you no longer use first.": "Akunmu sudah mencapai batas :max tag. Hapus dulu yang sudah tidak dipakai.",
+    "Your account can have :max links switched on. Switch off or delete some first.": "Akunmu bisa punya paling banyak :max tautan aktif. Nonaktifkan atau hapus beberapa dulu.",
+    "This link already has :max notes, which is the most it can hold.": "Tautan ini sudah punya :max catatan, dan itu batas paling banyaknya.",
+    "Skipped: your account has no room for another folder.": "Dilewati: jumlah folder di akunmu sudah mencapai batas.",
+    "Skipped: your account has no room for another tag.": "Dilewati: jumlah tag di akunmu sudah mencapai batas.",
+    "This import is still running": "Impor ini masih berjalan",
+    "Links created so far: :count. This page refreshes by itself.": "Tautan yang sudah dibuat: :count. Halaman ini memuat ulang sendiri.",
+    "Refresh": "Muat ulang",
+    "The import stopped before the end": "Impor berhenti sebelum selesai",
+    "Rows done: :done of :total. Links created: :count. Continue does the rest and makes nothing twice.": "Baris selesai: :done dari :total. Tautan dibuat: :count. Tekan Lanjut untuk mengerjakan sisanya, tidak ada yang dibuat dua kali.",
+    "Creating the links…": "Membuat tautan…",
+    "It got to row :line of the file. Links created: :count. Upload the file again for the rest: the links you already have are marked as duplicates.": "Impor sampai di baris :line pada file. Tautan dibuat: :count. Unggah lagi filenya untuk sisanya: tautan yang sudah kamu punya akan ditandai sebagai duplikat."
 }

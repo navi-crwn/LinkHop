@@ -1569,5 +1569,18 @@
     "Daily link quota reached. Try again tomorrow.": "1日のリンク作成上限に達しました。明日もう一度お試しください。",
     "Link created successfully.": "リンクを作成しました。",
     "Link updated.": "リンクを更新しました。",
-    "Link deleted.": "リンクを削除しました。"
+    "Link deleted.": "リンクを削除しました。",
+    "Your account has reached its limit of :max folders. Delete one you no longer use first.": "フォルダが上限の :max 個に達しました。先に使っていないフォルダを削除してください。",
+    "Your account has reached its limit of :max tags. Delete one you no longer use first.": "タグが上限の :max 個に達しました。先に使っていないタグを削除してください。",
+    "Your account can have :max links switched on. Switch off or delete some first.": "オンにできるリンクは :max 件までです。先にいくつかオフにするか削除してください。",
+    "This link already has :max notes, which is the most it can hold.": "このリンクのメモは上限の :max 件に達しています。",
+    "Skipped: your account has no room for another folder.": "スキップ：これ以上フォルダを作成できません。",
+    "Skipped: your account has no room for another tag.": "スキップ：これ以上タグを作成できません。",
+    "This import is still running": "このインポートはまだ実行中です",
+    "Links created so far: :count. This page refreshes by itself.": "これまでに作成したリンク：:count 件。このページは自動で更新されます。",
+    "Refresh": "更新",
+    "The import stopped before the end": "インポートが途中で止まりました",
+    "Rows done: :done of :total. Links created: :count. Continue does the rest and makes nothing twice.": "処理済みの行：:total 行中 :done 行。作成したリンク：:count 件。「続ける」で残りを処理します。同じリンクが二重に作られることはありません。",
+    "Creating the links…": "リンクを作成中…",
+    "It got to row :line of the file. Links created: :count. Upload the file again for the rest: the links you already have are marked as duplicates.": "ファイルの :line 行目まで処理しました。作成したリンク：:count 件。残りはファイルをもう一度アップロードしてください。すでにあるリンクは重複として表示されます。"
 }
