@@ -4,8 +4,10 @@ namespace App\Bio;
 
 use App\Models\Link;
 use App\Services\LinkService;
+use App\Support\LinkLimits;
 use Hop\Bio\Contracts\ShortlinkCreator;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Validation\ValidationException;
 
 /**
  * The hop/bio package's door to this app's shortener: one short link per
@@ -20,6 +22,9 @@ class ShortlinkCreatorAdapter implements ShortlinkCreator
         $existing = Link::where('user_id', $user->getAuthIdentifier())->where('target_url', $url)->first();
         if ($existing) {
             return self::row($existing) + ['reused' => true];
+        }
+        if ($problem = LinkLimits::hostProblem($url)) {
+            throw ValidationException::withMessages(['url' => __($problem)]);
         }
         $link = $this->links->createShortlink($user, $url, $title ?: 'Bio Link', false);
 

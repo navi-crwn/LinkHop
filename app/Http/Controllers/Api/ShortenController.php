@@ -150,7 +150,7 @@ class ShortenController extends Controller
             'url' => 'required|url|max:2048',
             // The alias rule is the link form's (ManageLinkRequest): letters, numbers and hyphens, 3 to 48.
             'alias' => "nullable|string|min:{$minSlugLength}|max:48|regex:/^[a-z0-9-]+$/i",
-            'folder' => 'nullable|string',
+            'folder' => 'nullable|string|max:255',
             'content_warning' => 'nullable|string|in:none,sensitive,adult',
             'warning_reason' => 'nullable|string|max:255',
             'expires_at' => 'nullable|date|after:now',
@@ -200,6 +200,13 @@ class ShortenController extends Controller
                 'messages' => ['url' => [__('This is already a short link. Paste the final page address instead.')]],
             ], 422);
         }
+        if ($problem = LinkLimits::hostProblem($targetUrl)) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Validation Error',
+                'messages' => ['url' => [__($problem)]],
+            ], 422);
+        }
         if ($reason = app(LinkSafety::class)->rejectionReason($targetUrl, $this->textInput($request, 'alias'))) {
             return response()->json([
                 'success' => false,
@@ -219,18 +226,8 @@ class ShortenController extends Controller
             // Prepare folder
             $folderId = null;
             if ($request->filled('folder')) {
-                $folder = Folder::where('user_id', $user->id)
-                    ->where('name', $request->input('folder'))
-                    ->first();
-                if (! $folder) {
-                    // Create folder if not exists
-                    $folder = Folder::create([
-                        'user_id' => $user->id,
-                        'name' => $request->input('folder'),
-                        'is_default' => false,
-                    ]);
-                }
-                $folderId = $folder->id;
+                // Created if there is none with this name
+                $folderId = Folder::namedOrNew($user->id, $request->input('folder'))->id;
             } else {
                 // Use default folder
                 $defaultFolder = Folder::where('user_id', $user->id)

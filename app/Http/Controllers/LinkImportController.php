@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\Folder;
 use App\Models\Link;
+use App\Models\Tag;
 use App\Services\QuotaService;
 use App\Support\LinkImport;
+use App\Support\LinkLimits;
 use Hop\Safety\LinkSafety;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -79,9 +82,9 @@ class LinkImportController extends Controller
         $quotas = app(QuotaService::class);
         $remaining = $quotas->remainingFor($user->id);
         $safety = app(LinkSafety::class);
-        $folders = $user->folders()->get()->keyBy(fn ($f) => mb_strtolower($f->name));
-        $tags = $user->tags()->get()->keyBy(fn ($t) => mb_strtolower($t->name));
-        $defaultFolderId = $folders->first(fn ($f) => $f->is_default)?->id;
+        $folderIds = [];
+        $knownTags = [];
+        $defaultFolderId = $user->folders()->where('is_default', true)->value('id');
         $created = 0;
         $skipped = [];
         foreach ($rows as $row) {
@@ -91,7 +94,7 @@ class LinkImportController extends Controller
                 $remaining <= 0 => __('Skipped: your link allowance is used up.'),
                 default => null,
             };
-            if ($reason === null && ($why = $safety->rejectionReason($row['destination'], $row['slug']))) {
+            if ($reason === null && ($why = LinkLimits::hostProblem($row['destination']) ?? $safety->rejectionReason($row['destination'], $row['slug']))) {
                 $reason = __($why);
             }
             if ($reason !== null) {
@@ -99,23 +102,18 @@ class LinkImportController extends Controller
 
                 continue;
             }
-            $folderKey = mb_strtolower($row['folder']);
-            if ($row['folder'] !== '' && ! $folders->has($folderKey)) {
-                $folders[$folderKey] = $user->folders()->create(['name' => $row['folder'], 'is_default' => false]);
-            }
+            $folderId = $row['folder'] === '' ? $defaultFolderId
+                : ($folderIds[$row['folder']] ??= Folder::namedOrNew($user->id, $row['folder'])->id);
             $tagIds = [];
             foreach ($row['tags'] as $name) {
-                if (! $tags->has(mb_strtolower($name))) {
-                    $tags[mb_strtolower($name)] = $user->tags()->create(['name' => $name]);
-                }
-                $tagIds[] = $tags[mb_strtolower($name)]->id;
+                $tagIds[] = $knownTags[$name] ??= Tag::namedOrNew($user->id, $name)->id;
             }
             try {
                 $link = $quotas->createWithinLimits($user->id, fn () => $user->links()->create([
                     'target_url' => $row['destination'],
                     'slug' => $row['slug'] !== '' ? $row['slug'] : $this->generateUniqueSlug(),
                     'status' => Link::STATUS_ACTIVE,
-                    'folder_id' => $row['folder'] !== '' ? $folders[$folderKey]->id : $defaultFolderId,
+                    'folder_id' => $folderId,
                     'redirect_type' => '302',
                     'content_warning' => 'none',
                     'expires_at' => LinkImport::parseDate($row['expires_at']),

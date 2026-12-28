@@ -99,9 +99,13 @@ class TagController extends Controller
     /** Two tags with the same name could not be told apart in the lists and filters. */
     private function nameRules(Request $request, ?Tag $ignore = null): array
     {
-        $unique = Rule::unique('tags', 'name')->where('user_id', $request->user()->id);
+        $rules = ['required', 'string', 'max:60', EncryptedNoteLink::rule()];
+        // Saving the name it already has is fine, also for one of two tags that share a name from before this rule.
+        if ($ignore === null || $request->input('name') !== $ignore->name) {
+            $rules[] = Rule::unique('tags', 'name')->where('user_id', $request->user()->id)->ignore($ignore?->id);
+        }
 
-        return ['name' => ['required', 'string', 'max:60', EncryptedNoteLink::rule(), $ignore ? $unique->ignore($ignore->id) : $unique]];
+        return ['name' => $rules];
     }
 
     private function nameMessages(): array

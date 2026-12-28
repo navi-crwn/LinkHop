@@ -53,7 +53,7 @@ class AbSplit
      *
      * @return array<string, string>
      */
-    public static function problems(mixed $variants): array
+    public static function problems(mixed $variants, ?Link $link = null): array
     {
         if (! is_array($variants) || $variants === []) {
             return [];
@@ -72,7 +72,7 @@ class AbSplit
             if (! is_int($row['weight'] ?? null) || $row['weight'] < 1 || $row['weight'] > self::MAX_WEIGHT) {
                 $problems["ab_variants.$i.weight"] = __('Variant :n: the weight must be a whole number from 1 to :max.', ['n' => $n, 'max' => self::MAX_WEIGHT]);
             }
-            if ($problem = LinkRouting::addressProblem((string) ($row['url'] ?? ''))) {
+            if ($problem = LinkRouting::addressProblem((string) ($row['url'] ?? ''), $link)) {
                 $problems["ab_variants.$i.url"] = __('Variant :n: :problem', ['n' => $n, 'problem' => __($problem)]);
             }
         }

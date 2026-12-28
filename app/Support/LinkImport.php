@@ -169,6 +169,9 @@ class LinkImport
             if ($url !== '' && ! $validator->errors()->has('target_url') && ! $problems && LinkLimits::pointsAtShortLinks($url)) {
                 $problems[] = __('This is already a short link. Paste the final page address instead.');
             }
+            if ($url !== '' && ! $validator->errors()->has('target_url') && ! $problems && $problem = LinkLimits::hostProblem($url)) {
+                $problems[] = __($problem);
+            }
             if ($url !== '' && ! $validator->errors()->has('target_url') && ! $problems) {
                 $reason = $safety->rejectionReason($url, $slug);
                 if ($reason) {

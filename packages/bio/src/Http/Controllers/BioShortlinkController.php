@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Hop\Bio\Contracts\ShortlinkCreator;
 use Hop\Bio\Contracts\UrlSafety;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * "Shorten this URL" and "pick one of my links" in the bio editor, through the
@@ -41,6 +42,8 @@ class BioShortlinkController extends Controller
         }
         try {
             $link = $this->shortlinks->findOrCreate($user, $url, $data['title'] ?? null);
+        } catch (ValidationException $e) {
+            throw $e; // the host app refused the address, with the reason in the message
         } catch (\Throwable $e) {
             report($e);
 
