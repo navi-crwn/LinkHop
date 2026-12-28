@@ -32,10 +32,9 @@
                 @endif
                 <form method="POST" action="{{ route('report.store') }}" class="mt-6 space-y-4" x-data="turnstileForm(@js(config('services.turnstile.site_key')))" x-on:submit="handleSubmit($event)">
                     @csrf
-                    <input type="hidden" name="slug" value="{{ old('slug', $prefill['slug'] ?? '') }}">
                     <div>
                         <label for="freport-1" class="label">{{ __('Page address') }}</label>
-                        <input id="freport-1" type="url" name="url" value="{{ old('url', $prefill['url'] ?? '') }}" class="input" placeholder="https://hel.ink/..." required>
+                        <input id="freport-1" type="url" name="url" value="{{ old('url', $url) }}" class="input" placeholder="https://hel.ink/..." required>
                     </div>
                     <div>
                         <label for="freport-2" class="label">{{ __('Your email') }} {{ __('(so we can follow up)') }}</label>

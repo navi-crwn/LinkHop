@@ -110,7 +110,7 @@ test('a plain throttle and the abuse report form count the /64 of a guest', func
     $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:3::1'])->get('/check')->assertOk();
 
     foreach (range(1, 4) as $i) {
-        $this->withServerVariables(['REMOTE_ADDR' => "2001:db8:1:2::{$i}"])->post('/report-abuse', ['slug' => 'x', 'email' => 'r@example.com', 'reason' => 'This link is a scam page']);
+        $this->withServerVariables(['REMOTE_ADDR' => "2001:db8:1:2::{$i}"])->post('/report-abuse', ['url' => 'https://example.com/x', 'email' => 'r@example.com', 'reason' => 'This link is a scam page']);
     }
     // three count, and the admin still sees the full address
     expect(AbuseReport::orderBy('id')->pluck('ip_address')->all())->toBe(['2001:db8:1:2::1', '2001:db8:1:2::2', '2001:db8:1:2::3']);
