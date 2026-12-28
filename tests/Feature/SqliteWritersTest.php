@@ -63,6 +63,17 @@ test('a transaction asks for its turn at the start, and reading never waits', fu
         ->and((int) DB::connection('one')->selectOne('pragma synchronous')->synchronous)->toBe(1);
 });
 
+test('a file that is in use just now is changed to the new mode later, and nobody gets an error', function () {
+    DB::purge('two');
+    DB::connection('one')->statement('pragma journal_mode = DELETE');
+    DB::connection('one')->getPdo()->exec('BEGIN EXCLUSIVE');
+    expect(DB::connection('two')->getPdo())->toBeInstanceOf(PDO::class);
+    DB::connection('one')->getPdo()->exec('COMMIT');
+    DB::purge('one');
+    DB::purge('two');
+    expect(DB::connection('two')->selectOne('pragma journal_mode')->journal_mode)->toBe('wal');
+});
+
 test('transactions inside each other, going back and going on after an error work as before', function () {
     $db = DB::connection('one');
     $add = fn (string $queue) => $db->table('jobs')->insert(['queue' => $queue, 'payload' => '', 'attempts' => 0, 'available_at' => 1, 'created_at' => 1]);
