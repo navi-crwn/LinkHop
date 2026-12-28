@@ -25,26 +25,26 @@ case "$*" in
   *hop:app-add*) echo '"$newsecret"' ;;
 esac'
   cp "$root/install.sh" "$root/.env.example" "$tmp/app/"; : >"$tmp/app/artisan"
-  printf 'APP_URL=http://localhost:18930\nAPP_KEY=base64:hubkey\nDB_CONNECTION=sqlite\nDB_DATABASE=%s/hub/database/hub.sqlite\n' "$tmp" >"$tmp/hub/.env"
+  printf 'APP_URL=http://localhost:19200\nAPP_KEY=base64:hubkey\nDB_CONNECTION=sqlite\nDB_DATABASE=%s/hub/database/hub.sqlite\n' "$tmp" >"$tmp/hub/.env"
   : >"$tmp/hub/artisan"; : >"$tmp/hub/database/hub.sqlite"
 }
 inst() { rc=0; (cd "$tmp/app" && env -i LK_MODS="${LK_MODS:-}" HOP_DB_PASSWORD="${HOP_DB_PASSWORD:-}" HOME="$tmp" PATH="$tmp/bin:$PATH" PHP_BIN=php bash ./install.sh --yes --no-star "$@" </dev/null) >"$tmp/log" 2>&1 || rc=$?; }
 has() { grep -qxF "$1" "$tmp/app/.env"; }
 all() { [ "$rc" = 0 ] || { echo 0; return; }; for l in "$@"; do has "$l" || { echo "missing: $l" >>"$tmp/log"; echo 0; return; }; done; echo 1; }
 
-fresh; inst --hub existing --hub-dir "$tmp/hub" --port 18931 --admin me@example.test
-check "first install" "$(all APP_URL=http://localhost:18931 PUBLIC_URL=http://localhost:18931 LINKHOP_URL=http://localhost:18931 "HOP_HUB_DIR=$tmp/hub" HOP_HUB_URL=http://localhost:18930 "HOP_SSO_SECRET=$newsecret" "DB_DATABASE=$tmp/hub/database/hub.sqlite" DB_QUEUE=linkhop APP_ENV=local MAIL_MAILER=log)"
+fresh; inst --hub existing --hub-dir "$tmp/hub" --port 19201 --admin me@example.test
+check "first install" "$(all APP_URL=http://localhost:19201 PUBLIC_URL=http://localhost:19201 LINKHOP_URL=http://localhost:19201 "HOP_HUB_DIR=$tmp/hub" HOP_HUB_URL=http://localhost:19200 "HOP_SSO_SECRET=$newsecret" "DB_DATABASE=$tmp/hub/database/hub.sqlite" DB_QUEUE=linkhop APP_ENV=local MAIL_MAILER=log)"
 check "a new .env hides no app of the family" "$(is grep -qE '^(BIOHOP|PIXELHOP)_ENABLED=false' "$tmp/app/.env" | tr 01 10)"
 echo 'APP_KEY=base64:mine' >"$tmp/key"; sed -i.bak 's#^APP_KEY=.*#APP_KEY=base64:mine#' "$tmp/app/.env"; cp "$tmp/app/.env" "$tmp/before"; rm -f "$tmp/php"
 
 inst
 check "again with no flags: works, and .env stays as it was" "$([ "$rc" = 0 ] && is cmp "$tmp/before" "$tmp/app/.env" || echo 0)"
 check "no second hub is installed" "$([ ! -e "$tmp/cloned" ] && [ ! -e "$tmp/hel-hub" ] && echo 1 || echo 0)"
-check "the hub hears the same port" "$(is grep -q -- '--url http://localhost:18931 .*--port 18931' "$tmp/php")"
-check "start.sh keeps the port" "$(is grep -q -- '--port=18931 ' "$tmp/app/start.sh")"
+check "the hub hears the same port" "$(is grep -q -- '--url http://localhost:19201 .*--port 19201' "$tmp/php")"
+check "start.sh keeps the port" "$(is grep -q -- '--port=19201 ' "$tmp/app/start.sh")"
 
-inst --port 18941
-check "--port moves the server, its address and what the hub knows" "$([ "$(all APP_URL=http://localhost:18941 PUBLIC_URL=http://localhost:18941 LINKHOP_URL=http://localhost:18941)" = 1 ] && is grep -q -- '--url http://localhost:18941 .*--port 18941' "$tmp/php" || echo 0)"
+inst --port 19211
+check "--port moves the server, its address and what the hub knows" "$([ "$(all APP_URL=http://localhost:19211 PUBLIC_URL=http://localhost:19211 LINKHOP_URL=http://localhost:19211)" = 1 ] && is grep -q -- '--url http://localhost:19211 .*--port 19211' "$tmp/php" || echo 0)"
 
 sed -i.bak 's#^PUBLIC_URL=.*#PUBLIC_URL=https://s.example.test#' "$tmp/app/.env"; inst --url https://links.example.test
 check "--url changes the address, and leaves another domain for short links alone" "$(all APP_URL=https://links.example.test PUBLIC_URL=https://s.example.test LINKHOP_URL=https://links.example.test APP_ENV=production SESSION_SECURE_COOKIE=true)"
@@ -90,8 +90,8 @@ check "no SQLite driver: says so and names its package" "$([ "$rc" = 1 ] && is g
 
 # the script on its own, an empty folder: it downloads LinkHop there and starts without any .env
 fresh; mkdir -p "$tmp/source" "$tmp/empty"; cp "$root/install.sh" "$root/.env.example" "$tmp/source/"; : >"$tmp/source/artisan"; rm "$tmp/app/.env.example" "$tmp/app/artisan"
-inst --dir "$tmp/empty" --hub existing --hub-dir "$tmp/hub" --port 18931
-check "first install in an empty folder" "$([ "$rc" = 0 ] && is grep -qxF APP_URL=http://localhost:18931 "$tmp/empty/.env" || echo 0)"
+inst --dir "$tmp/empty" --hub existing --hub-dir "$tmp/hub" --port 19201
+check "first install in an empty folder" "$([ "$rc" = 0 ] && is grep -qxF APP_URL=http://localhost:19201 "$tmp/empty/.env" || echo 0)"
 rm -rf "$tmp/source" "$tmp/empty"
 
 # a password with a quote, a backslash and a dollar sign: written so that Laravel reads the same password, and still so after
@@ -109,6 +109,19 @@ for f in install update uninstall; do   # the three scripts carry the same two f
   check "$f.sh: changes the line in use, not a comment above it" "$([ "$(cat "$tmp/x")" = "$(printf '# MODE=off goes without it.\nMODE=off\nOTHER=yes\nNEW=1')" ] && echo 1 || echo 0)"
 done
 
+# the hub's database is not there (its disk is not connected): no empty one takes its place
+fresh; inst --hub existing --hub-dir "$tmp/hub"; cp "$tmp/app/.env" "$tmp/before"; mv "$tmp/hub/database" "$tmp/away"; rm -f "$tmp/php"; inst
+check "the hub's database is missing: stops before anything changes" "$([ "$rc" = 1 ] && grep -q "$tmp/hub/database/hub.sqlite is not there" "$tmp/log" && [ ! -e "$tmp/hub/database" ] && cmp -s "$tmp/before" "$tmp/app/.env" && ! grep -q 'migrate\|app-add' "$tmp/php" && echo 1 || echo 0)"
+rm -rf "$tmp/away"
+
+# the helpers that the three scripts share, where a program is missing or does not see everything
+for f in install update uninstall; do
+  sed -n '/^have()/p; /^rand_hex()/p; /^port_free()/,/^}/p' "$root/$f.sh" >"$tmp/fn"
+  mkdir -p "$tmp/few"; for c in od tr; do ln -sf "$(command -v "$c")" "$tmp/few/$c"; done
+  r="$(PATH="$tmp/few" "$BASH" -c 'set -eu; set -o pipefail; . "$1"; a="$(rand_hex 32)"; b="$(rand_hex 32)"; [ "$a" != "$b" ]; echo "$a"' _ "$tmp/fn" 2>&1 || true)"; echo "$r" >"$tmp/log"
+  check "$f.sh: a secret without openssl has 64 signs" "$(is grep -qxE '[0-9a-f]{64}' "$tmp/log")"
+done
+
 # the check against bots: off without keys, on with them, and the made-up keys of older installs go
 fresh; inst --hub existing --hub-dir "$tmp/hub"; check "without captcha keys the check is switched off on purpose" "$(all TURNSTILE_ENABLED=false 'TURNSTILE_SITE_KEY=')"
 sed -i.bak 's/^TURNSTILE_ENABLED=.*//; s/^TURNSTILE_SITE_KEY=.*/TURNSTILE_SITE_KEY=your-turnstile-site-key/; s/^TURNSTILE_SECRET_KEY=.*/TURNSTILE_SECRET_KEY=your-turnstile-secret-key/' "$tmp/app/.env"; inst
@@ -118,14 +131,21 @@ check "real keys stay" "$(all TURNSTILE_ENABLED=true TURNSTILE_SITE_KEY=mine TUR
 
 # lines to copy, for a folder with a space and a percent sign in its name; and start.sh next to a copy that still runs
 fresh; mkdir -p "$tmp/my 50% links"; cp -R "$tmp/app/." "$tmp/my 50% links/"
-rc=0; (cd "$tmp/my 50% links" && env -i LK_MODS="" HOME="$tmp" PATH="$tmp/bin:$PATH" PHP_BIN=php NO_FAMILY=1 bash ./install.sh --yes --no-star --hub existing --hub-dir "$tmp/hub" --port 18932 </dev/null) >"$tmp/log" 2>&1 || rc=$?
+rc=0; (cd "$tmp/my 50% links" && env -i LK_MODS="" HOME="$tmp" PATH="$tmp/bin:$PATH" PHP_BIN=php NO_FAMILY=1 bash ./install.sh --yes --no-star --hub existing --hub-dir "$tmp/hub" --port 19202 </dev/null) >"$tmp/log" 2>&1 || rc=$?
 line="$(sed -n 's/.*Start it:[^c]*\(cd .*\) && .*/\1/p' "$tmp/log")"
 check "the line to start it can be copied" "$([ "$rc" = 0 ] && (eval "$line" && [ "$(pwd -P)" = "$(cd "$tmp/my 50% links" && pwd -P)" ]) && echo 1 || echo 0)"
 line="$(sed -n 's/.*cron line:.*\* \(cd .*\) && .*/\1/p' "$tmp/log")"   # cron turns \% into % before the shell sees the line
 check "so can the cron line" "$(case "$line" in *\\%*) (eval "$(printf '%s' "$line" | sed 's/\\%/%/g')" && [ "$(pwd -P)" = "$(cd "$tmp/my 50% links" && pwd -P)" ]) && echo 1 || echo 0 ;; *) echo 0 ;; esac)"
 if command -v python3 >/dev/null; then
-  (cd "$tmp" && exec python3 -m http.server 18932 --bind 127.0.0.1 >/dev/null 2>&1) & old=$!; for i in 1 2 3 4 5 6 7 8 9 10; do (exec 3<>/dev/tcp/127.0.0.1/18932) 2>/dev/null && break; sleep 0.3; done
+  (cd "$tmp" && exec python3 -m http.server 19202 --bind 127.0.0.1 >/dev/null 2>&1) & old=$!; for i in 1 2 3 4 5 6 7 8 9 10; do (exec 3<>/dev/tcp/127.0.0.1/19202) 2>/dev/null && break; sleep 0.3; done
+  printf '#!/bin/sh\nexit 1\n' >"$tmp/few/lsof"; chmod +x "$tmp/few/lsof"   # lsof does not see the program of another user
+  for f in install update uninstall; do
+    sed -n '/^have()/p; /^port_free()/,/^}/p' "$root/$f.sh" >"$tmp/fn"; : >"$tmp/log"
+    check "$f.sh: a port that lsof does not see is still in use, another one is free" "$(PATH="$tmp/few:$PATH" "$BASH" -c '. "$1"; ! port_free 19202 && port_free 19204' _ "$tmp/fn" && echo 1 || echo 0)"
+  done
+  rc=0; (cd "$tmp/my 50% links" && env -i LK_MODS="" HOME="$tmp" PATH="$tmp/bin:$PATH" PHP_BIN=php NO_FAMILY=1 bash ./install.sh --yes --no-star </dev/null) >"$tmp/log" 2>&1 || rc=$?
+  check "install.sh next to a copy that still runs says that the old one answers" "$([ "$rc" = 0 ] && grep -q 'Port 19202 is in use.*until then the old copy answers' "$tmp/log" && echo 1 || echo 0)"
   : >"$tmp/php"; rc=0; (cd / && PATH="$tmp/bin:$PATH" bash "$tmp/my 50% links/start.sh") >"$tmp/log" 2>&1 || rc=$?; kill "$old" 2>/dev/null || true
-  check "start.sh next to a copy that still runs: says so and starts nothing" "$([ "$rc" = 1 ] && grep -q 'already answers on port 18932' "$tmp/log" && [ ! -s "$tmp/php" ] && echo 1 || echo 0)"
+  check "start.sh next to a copy that still runs: says so and starts nothing" "$([ "$rc" = 1 ] && grep -q 'already answers on port 19202' "$tmp/log" && [ ! -s "$tmp/php" ] && echo 1 || echo 0)"
 fi
 exit "$bad"

@@ -78,7 +78,7 @@ confirm() {
 }
 # proceed "Question": like confirm (default no), but --yes means yes. For steps the person asked for by name.
 proceed() { [ "$YES" = 1 ] && return 0; confirm "$1" n; }
-rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 'a-f0-9' </dev/urandom | head -c $(( $1 * 2 )); fi; }
+rand_hex() { if have openssl; then openssl rand -hex "$1"; else od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n'; fi; }
 
 # set_env FILE KEY VALUE: replace "KEY=" or "#KEY=", or append. The new content is built in a
 # temporary file next to FILE (same owner, group and mode) and moved over it, so FILE is never
@@ -92,7 +92,7 @@ set_env() {
   # cp -p carries over mode and group (and the owner when allowed); its content is replaced next
   if [ -f "$f" ]; then cp -p "$f" "$_ENV_TMP" 2>/dev/null || chmod 600 "$_ENV_TMP"; fi
   # A line in use comes before one behind a #: that one can be a sentence about the setting.
-  pat="^#?[[:space:]]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
+  pat="^#?[ $(printf '\t')]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
   if grep -qE "$pat" "$f" 2>/dev/null; then
     # through the environment: awk -v would read the backslashes in the value as escapes
     K="$k" V="$v" P="$pat" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]; p=ENVIRON["P"]} { if (!d && $0 ~ p) { print k "=" v; d=1 } else print }' "$f" >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
@@ -105,19 +105,20 @@ set_env() {
 # The reverse of set_env. No file yet: nothing, not an error (set -e would end the script without a word).
 get_env() {
   [ -f "$1" ] || return 0
-  sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1 | sed -e '/^"/!b' -e 's/^"//; s/"$//; s/\\\(["$\\]\)/\1/g'
+  sed -n "s/^$2=//p" "$1" 2>/dev/null | sed -n 1p | sed -e '/^"/!b' -e 's/^"//; s/"$//; s/\\\(["$\\]\)/\1/g'
 }
 # A path in a line that is printed for copying: quoted, so that a space in it does not cut it in two.
 q() { printf '%q' "$1"; }
 
 port_free() {
+  # Knock first: lsof does not see a port that a program of another user (Docker) has.
+  if (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; then return 1; fi
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
-  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep -q LISTEN
-  else ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; fi
+  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep LISTEN >/dev/null; fi
 }
 free_port() { local p="$1"; while ! port_free "$p"; do p=$((p + 1)); done; echo "$p"; }
 disk_free_mb() { df -Pm "${1:-.}" 2>/dev/null | awk 'NR==2{print $4}'; }
-version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -1)" = "$2" ]; }  # version_ge HAVE NEED
+version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | sed -n 1p)" = "$2" ]; }  # version_ge HAVE NEED
 open_url() { if have open; then open "$1" >/dev/null 2>&1 || true; elif have xdg-open; then xdg-open "$1" >/dev/null 2>&1 || true; else say "   $1"; fi; }
 
 # After a good install: one question, never silent, never repeated, nothing sent anywhere.
@@ -135,7 +136,7 @@ star_prompt() {
 }
 
 # Run a step, show it, stop with a clear message when it fails.
-step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run) $*"; return 0; fi; "$@" || die "Step failed: $msg"; }
+step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run)$(printf ' %q' "$@")"; return 0; fi; "$@" || die "Step failed: $msg"; }
 
 common_usage() {
 cat <<USAGE
@@ -179,8 +180,13 @@ hdr "Updating LinkHop"
 BEFORE="$(git describe --tags --always 2>/dev/null || git rev-parse --short HEAD)"
 BEFORE_SHA="$(git rev-parse HEAD)"
 if [ -n "$(git status --porcelain --untracked-files=no)" ] && [ "$FORCE" = 0 ]; then
-  git status --short --untracked-files=no | head -10
+  git status --short --untracked-files=no | sed -n 1,10p
   die "You changed files here (listed above). Commit or stash them, or run ./update.sh --force."
+fi
+# Without its file the migrations would make an empty database in its place, and nobody would find their account.
+if [ "$(get_env .env DB_CONNECTION)" = sqlite ]; then
+  DBF="$(get_env .env DB_DATABASE)"; [ -n "$DBF" ] || DBF="$SELF_DIR/database/database.sqlite"
+  [ -f "$DBF" ] || die "The database $DBF is not there, so nothing was changed. If it is on another disk, connect that disk first. If LinkHop was never installed completely, run ./install.sh."
 fi
 confirm "Update now? (a copy of the database is saved first)" y || { say "Nothing was changed."; exit 0; }
 
@@ -254,8 +260,7 @@ if [ "$DRY" = 1 ]; then
 elif [ "$NOBACKUP" = 1 ]; then
   no_backup "Database copy skipped (--no-backup)."
 elif [ "$DBC" = sqlite ]; then
-  DBF="$(get_env .env DB_DATABASE)"; [ -n "$DBF" ] || DBF="$SELF_DIR/database/database.sqlite"
-  if [ -f "$DBF" ]; then backup_sqlite "$DBF"; fi
+  backup_sqlite "$DBF"
 elif [ "$DBC" = mysql ] || [ "$DBC" = mariadb ]; then
   backup_mysql
 else
@@ -368,7 +373,13 @@ ok "LinkHop updated: $BEFORE → $AFTER"
 if [ "$(get_env .env APP_ENV)" = production ] && [ "$(get_env .env TURNSTILE_ENABLED)" != false ] && [ -z "$(get_env .env TURNSTILE_SECRET_KEY)" ]; then
   warn "No guest can make a link or send a report: the check against bots (Cloudflare Turnstile) has no keys. Set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without it. Then run: $PHP_BIN artisan optimize"
 fi
-say "  If it runs as a service (systemd, supervisor), restart it. With ./start.sh, stop it (Ctrl+C) and start it again."
+# queue:restart ended the worker. A service starts it again by itself; start.sh does not.
+OLD_PORT=''; if [ -f start.sh ]; then OLD_PORT="$(sed -n 's/.* serve .*--port=\([0-9]*\).*/\1/p' start.sh | sed -n 1p)"; fi
+if [ "$DRY" = 0 ] && [ -n "$OLD_PORT" ] && ! port_free "$OLD_PORT"; then
+  warn "The copy that ran before this update still answers on port $OLD_PORT, and its queue worker has stopped. With ./start.sh, stop it (Ctrl+C in its window) and start it again. As a service (systemd, supervisor), restart it."
+else
+  say "  If it runs as a service (systemd, supervisor), restart it. With ./start.sh, stop it (Ctrl+C) and start it again."
+fi
 [ -z "${NEW_QUEUE:-}" ] || say "  LinkHop's jobs are now in the queue \"linkhop\". If your service runs queue:work with --queue=default, change that to --queue=linkhop."
 
 }

@@ -80,7 +80,7 @@ confirm() {
 }
 # proceed "Question": like confirm (default no), but --yes means yes. For steps the person asked for by name.
 proceed() { [ "$YES" = 1 ] && return 0; confirm "$1" n; }
-rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 'a-f0-9' </dev/urandom | head -c $(( $1 * 2 )); fi; }
+rand_hex() { if have openssl; then openssl rand -hex "$1"; else od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n'; fi; }
 
 # set_env FILE KEY VALUE: replace "KEY=" or "#KEY=", or append. The new content is built in a
 # temporary file next to FILE (same owner, group and mode) and moved over it, so FILE is never
@@ -94,7 +94,7 @@ set_env() {
   # cp -p carries over mode and group (and the owner when allowed); its content is replaced next
   if [ -f "$f" ]; then cp -p "$f" "$_ENV_TMP" 2>/dev/null || chmod 600 "$_ENV_TMP"; fi
   # A line in use comes before one behind a #: that one can be a sentence about the setting.
-  pat="^#?[[:space:]]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
+  pat="^#?[ $(printf '\t')]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
   if grep -qE "$pat" "$f" 2>/dev/null; then
     # through the environment: awk -v would read the backslashes in the value as escapes
     K="$k" V="$v" P="$pat" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]; p=ENVIRON["P"]} { if (!d && $0 ~ p) { print k "=" v; d=1 } else print }' "$f" >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
@@ -107,19 +107,20 @@ set_env() {
 # The reverse of set_env. No file yet: nothing, not an error (set -e would end the script without a word).
 get_env() {
   [ -f "$1" ] || return 0
-  sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1 | sed -e '/^"/!b' -e 's/^"//; s/"$//; s/\\\(["$\\]\)/\1/g'
+  sed -n "s/^$2=//p" "$1" 2>/dev/null | sed -n 1p | sed -e '/^"/!b' -e 's/^"//; s/"$//; s/\\\(["$\\]\)/\1/g'
 }
 # A path in a line that is printed for copying: quoted, so that a space in it does not cut it in two.
 q() { printf '%q' "$1"; }
 
 port_free() {
+  # Knock first: lsof does not see a port that a program of another user (Docker) has.
+  if (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; then return 1; fi
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
-  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep -q LISTEN
-  else ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; fi
+  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep LISTEN >/dev/null; fi
 }
 free_port() { local p="$1"; while ! port_free "$p"; do p=$((p + 1)); done; echo "$p"; }
 disk_free_mb() { df -Pm "${1:-.}" 2>/dev/null | awk 'NR==2{print $4}'; }
-version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -1)" = "$2" ]; }  # version_ge HAVE NEED
+version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | sed -n 1p)" = "$2" ]; }  # version_ge HAVE NEED
 open_url() { if have open; then open "$1" >/dev/null 2>&1 || true; elif have xdg-open; then xdg-open "$1" >/dev/null 2>&1 || true; else say "   $1"; fi; }
 
 # After a good install: one question, never silent, never repeated, nothing sent anywhere.
@@ -137,7 +138,7 @@ star_prompt() {
 }
 
 # Run a step, show it, stop with a clear message when it fails.
-step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run) $*"; return 0; fi; "$@" || die "Step failed: $msg"; }
+step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run)$(printf ' %q' "$@")"; return 0; fi; "$@" || die "Step failed: $msg"; }
 
 common_usage() {
 cat <<USAGE
@@ -277,6 +278,12 @@ hub_db_from_hub() {
     *) die "The hub in $HUB_DIR uses a database $APP does not know ('$DB')." ;;
   esac
 }
+# The hub's SQLite file must be there before anything is changed: the migrations would make an empty database in its
+# place, for example while its disk is not connected.
+hub_file_there() {
+  [ "$SHARES_DB" = 1 ] && [ "$DRY" = 0 ] && [ "$DB" = sqlite ] && [ ! -f "$DB_PATH" ] || return 0
+  die "The hub's database $DB_PATH is not there, so nothing was changed. If it is on another disk, connect that disk first. If the hub was never installed completely, finish that first."
+}
 # LinkHop and BioHop: after the migrations, the hub's tables must be there, or every page would be an error.
 hub_db_check() {
   [ "$SHARES_DB" = 1 ] && [ "$DRY" = 0 ] || return 0
@@ -388,7 +395,7 @@ if have "$PHP_BIN"; then
   MISSING=''
   MODS="$("$PHP_BIN" -m 2>/dev/null)"
   # Everything composer.lock asks for (tests/Feature/InstallScriptsTest.php compares the two), and pdo.
-  for e in ctype curl dom fileinfo filter gd hash iconv intl json libxml mbstring openssl pcre pdo session tokenizer xml zip; do printf '%s\n' "$MODS" | grep -qi "^$e\$" || MISSING="$MISSING $e"; done
+  for e in ctype curl dom fileinfo filter gd hash iconv intl json libxml mbstring openssl pcre pdo session tokenizer xml zip; do printf '%s\n' "$MODS" | grep -i "^$e\$" >/dev/null || MISSING="$MISSING $e"; done
   [ -n "$MISSING" ] && need "PHP extensions missing:$MISSING" "Debian/Ubuntu: sudo apt install $APT_PHP   ·   macOS (brew) has them"
 else
   need "PHP is not installed" "macOS: brew install php   ·   Debian/Ubuntu: sudo apt install $APT_PHP"
@@ -413,7 +420,7 @@ OLD_URL=''; OLD_PORT=''
 if [ -f "$DIR/.env" ]; then
   old() { get_env "$DIR/.env" "$1"; }
   OLD_URL="$(old APP_URL)"; OLD_URL="${OLD_URL%/}"
-  if [ -f "$DIR/start.sh" ]; then OLD_PORT="$(sed -n 's/.* serve .*--port=\([0-9]*\).*/\1/p' "$DIR/start.sh" | head -1)"; fi
+  if [ -f "$DIR/start.sh" ]; then OLD_PORT="$(sed -n 's/.* serve .*--port=\([0-9]*\).*/\1/p' "$DIR/start.sh" | sed -n 1p)"; fi
   PORT="${PORT:-$OLD_PORT}"; NAME="${NAME:-$(old APP_NAME)}"; ADMIN="${ADMIN:-$(old SUPERADMIN_EMAIL)}"
   if [ -z "$MAIL_HOST" ] && [ "$(old MAIL_MAILER)" = smtp ]; then
     MAIL_HOST="$(old MAIL_HOST)"; MAIL_PORT="${MAIL_PORT:-$(old MAIL_PORT)}"; MAIL_USER="${MAIL_USER:-$(old MAIL_USERNAME)}"
@@ -474,6 +481,7 @@ elif [ "$HUB" = existing ] && [ -z "$HUB_DIR" ]; then
 else
   ask DB_PATH "SQLite file?" "$DIR/database/database.sqlite"
 fi
+[ "$HUB" = new ] || hub_file_there
 
 if have "$PHP_BIN"; then
   DRIVER=pdo_sqlite; [ "$DB" = mysql ] && DRIVER=pdo_mysql
@@ -525,6 +533,7 @@ fi
 if [ "$HUB" = new ]; then
   hub_install_new
   hub_db_from_hub   # the hub's database is this app's database too
+  hub_file_there
   hdr "Back to $APP"
 fi
 hub_register   # with the hub on this computer: add this app there (php artisan hop:app-add)
@@ -592,8 +601,6 @@ if [ "$DRY" = 0 ]; then   # the answers above, in a new .env and in one that is 
     put MAIL_USERNAME "$MAIL_USER"; put MAIL_PASSWORD "$MAIL_PASS"; put MAIL_FROM_ADDRESS "$MAIL_FROM"
   fi
   if [ "$DB" = sqlite ]; then
-    [ -n "$DB_PATH" ] || DB_PATH="$DIR/database/database.sqlite"
-    mkdir -p "$(dirname "$DB_PATH")"; [ -f "$DB_PATH" ] || : >"$DB_PATH"
     put DB_CONNECTION sqlite
     put DB_DATABASE "$DB_PATH"
   else
@@ -640,6 +647,11 @@ START
 hdr "Done"
 if [ "$DRY" = 1 ]; then ok "Dry run finished: nothing was installed"; else ok "LinkHop is installed in $DIR"; fi
 say ""
+if [ "$DRY" = 0 ]; then
+  for p in "$PORT" ${OLD_PORT:+"$OLD_PORT"}; do
+    port_free "$p" || { warn "Port $p is in use. If that is LinkHop from before, stop it first (Ctrl+C in its window, or stop its service), then start it as below: until then the old copy answers."; break; }
+  done
+fi
 say "  ${B}Start it:${Z}   cd $(q "$DIR") && ./start.sh"
 say "  ${B}Open it:${Z}    $URL"
 hub_closing
