@@ -2,6 +2,7 @@
 
 namespace App\Services\GeoIP\Providers;
 
+use App\Support\OutsideLookups;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -27,7 +28,7 @@ abstract class BaseGeoIpProvider implements GeoIpProviderInterface
         } catch (\Throwable $e) {
             Log::warning("{$this->getName()} request error", [
                 'host' => parse_url($url, PHP_URL_HOST),
-                'error' => str_replace($url, '[url]', $e->getMessage()),
+                'error' => $e::class, // the message repeats the address
             ]);
 
             return null;
@@ -52,8 +53,9 @@ abstract class BaseGeoIpProvider implements GeoIpProviderInterface
 
     abstract protected function normalize(array $data): array;
 
+    /** Every provider but the local file is given the visitor's address: off until the operator allows it. */
     public function isAvailable(): bool
     {
-        return true;
+        return OutsideLookups::allowed(strtolower($this->getName()));
     }
 }

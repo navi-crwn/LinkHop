@@ -174,7 +174,7 @@ class LinkRouting
         if ($ua['bot']) {
             return $default;
         }
-        if ($url = self::match($rules, $ua, $request->header('Accept-Language'), fn () => self::countryOf((string) $request->ip()))) {
+        if ($url = self::match($rules, $ua, $request->header('Accept-Language'), fn () => self::countryOf($request))) {
             return ['url' => $url, 'variant' => null];
         }
         if ($variants) {
@@ -302,8 +302,13 @@ class LinkRouting
         };
     }
 
-    private static function countryOf(string $ip): ?string
+    /** From Cloudflare when it is in front, else from the local database. */
+    private static function countryOf(Request $request): ?string
     {
+        if ($code = VisitorCountry::code(VisitorCountry::header($request))) {
+            return $code;
+        }
+        $ip = (string) $request->ip();
         try {
             return $ip === '' ? null : app(GeoIpService::class)->country($ip);
         } catch (\Throwable) {

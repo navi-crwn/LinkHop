@@ -30,7 +30,7 @@ class IpQualityScoreDetector extends BaseProxyDetector
 
     public function isAvailable(): bool
     {
-        return ! empty($this->apiKey);
+        return parent::isAvailable() && ! empty($this->apiKey);
     }
 
     public function detect(string $ip): ?array

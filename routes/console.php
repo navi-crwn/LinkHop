@@ -11,6 +11,8 @@ Artisan::command('inspire', function () {
 Schedule::command('clicks:purge')->daily();
 Schedule::command('privacy:prune')->dailyAt('03:15')->withoutOverlapping();
 Schedule::command('geolite:update')->weeklyOn(1, '02:00');
+// A new install has no location database yet; without one, clicks have no country unless Cloudflare is in front.
+Schedule::command('geolite:update')->hourlyAt(10)->when(fn () => ! is_file((string) config('services.geolite.city_db')))->withoutOverlapping(60);
 // Destinations of live links: a bounded batch per run, the longest-unchecked first (config/shortener.php, monitor).
 Schedule::command('links:check-destinations')->hourly()->withoutOverlapping();
 Schedule::command('queue:health')->everyFifteenMinutes();
