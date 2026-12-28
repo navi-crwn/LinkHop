@@ -256,6 +256,32 @@ class HopContentApiTest extends TestCase
         $this->assertNotSame(403, $visit()->getStatusCode());
     }
 
+    public function test_the_end_date_of_a_ban_is_checked(): void
+    {
+        $ban = fn (mixed $until) => $this->signed('POST', '/api/hop/x/ip/actions', ['action' => 'ban', 'params' => ['ip' => '203.0.113.70', 'reason' => 'spam', 'expires_at' => $until]]);
+
+        foreach (['soon-ish', '2027-02-30', ['2027-01-31'], 5] as $wrong) {
+            $this->assertStringContainsString('must be a date', $ban($wrong)->assertStatus(422)->assertJsonPath('error', 'bad_params')->json('message'));
+        }
+        foreach ([now()->subMinute()->toIso8601String(), '2020-01-01', '2038-02-01', '9999-12-31'] as $outside) {
+            $this->assertStringContainsString('in the future and before 2038', $ban($outside)->assertStatus(422)->json('message'));
+        }
+        $this->assertSame(0, IpBan::count());
+
+        // What the control center sends: a day from its date field, or nothing for a ban without an end.
+        $day = now()->addDays(3)->format('Y-m-d');
+        $ban($day)->assertOk();
+        $this->assertSame($day.' 00:00:00', IpBan::first()->expires_at->format('Y-m-d H:i:s'));
+        // A time with an offset is the same moment here.
+        $ban(now()->addDays(3)->setTime(18, 0)->format('Y-m-d\TH:i:s').'+07:00')->assertOk();
+        $this->assertSame($day.' 11:00:00', IpBan::first()->expires_at->format('Y-m-d H:i:s'));
+        foreach ([null, ''] as $none) {
+            $ban($none)->assertOk();
+            $this->assertNull(IpBan::first()->expires_at);
+        }
+        $ban('2037-12-31')->assertOk();
+    }
+
     public function test_ip_and_domain_extensions(): void
     {
         $this->signed('POST', '/api/hop/x/ip/actions', ['action' => 'ban', 'params' => ['ip' => '203.0.113.9', 'reason' => 'spam']])->assertOk();
