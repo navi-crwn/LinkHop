@@ -64,9 +64,13 @@ test('the API completes an address without https://, as the docs say, and still 
 test('the example answer on the API page has the address and the fields a real one has', function () {
     $user = User::factory()->create();
     $page = $this->actingAs($user)->get('/api-docs')->assertOk()->getContent();
-    expect($page)->toContain('"url": "https://hel.ink/l/abc123"')->toContain('GET /api/me/links')->not->toContain('Flameshot');
+    expect($page)->toContain('"url": "https://hel.ink/l/abc123"')->toContain('<code>GET /api/me/links</code>')->not->toContain('Flameshot');
     foreach (['content_warning', 'warning_reason', 'app_links', 'routing_rules', 'ab_variants', 'fallback_url'] as $field) {
         expect($page)->toContain('text-ink">'.$field.'</td>');
         $this->get('/docs')->assertSee('<code>'.$field.'</code>', false);
     }
+});
+
+test('the button on the feature page keeps its white text over the colour of links in a text', function () {
+    $this->get('/features')->assertSee('text-white! no-underline!', false);
 });
