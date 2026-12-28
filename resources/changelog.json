@@ -18,12 +18,12 @@
         {
           "type": "added",
           "where": "Links list, several links at once",
-          "text": "Select links and move them to a folder, add a tag, or turn them on or off in one step. A link a moderator switched off stays off. Before, tidying many links meant opening each one."
+          "text": "Select links and move them to a folder, add a tag, or turn them on or off in one step. A link the safety check switched off stays off. Before, tidying many links meant opening each one."
         },
         {
           "type": "added",
           "where": "Analytics, period",
-          "text": "Pick 24 hours, 7 days, 30 days, 90 days or your own dates, up to one year. Longer periods are counted per day. The page used to show only fixed hours."
+          "text": "Pick 24 hours, 7 days, 30 days, 90 days or your own dates, up to one year. Longer periods are counted per day. Click details are kept for 30 days, so a longer period shows no more than that. The page used to show only fixed hours."
         },
         {
           "type": "added",

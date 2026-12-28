@@ -1,6 +1,6 @@
 <p align="center">🌐 <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.de.md">Deutsch</a> · <b>Bahasa Indonesia</b> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a></p>
 
-# LinkHop — LinkHop · Pemendek tautan, kode QR & analitik klik
+# LinkHop · Pemendek tautan, kode QR & analitik klik
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
@@ -21,7 +21,7 @@
 
 ---
 
-Pasang dengan satu perintah (memeriksa komputer Anda dulu, hanya bertanya beberapa hal, dan bisa memasang hub HOP ID sekalian):
+Pasang dengan satu perintah (memeriksa komputermu dulu, hanya bertanya beberapa hal, dan bisa memasang hub HOP ID sekalian):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/navi-crwn/LinkHop/main/install.sh | bash
@@ -31,7 +31,7 @@ Dari hasil clone: `./install.sh` · perbarui: `./update.sh` · hapus: `./uninsta
 
 ## Pemendek Tautan HOP
 
-Pemendek tautan cepat dan menjaga privasi dengan slug kustom, kode QR, analitik mendalam, dan pemindaian ancaman. Bagian dari keluarga HOP.
+Pemendek tautan dengan slug kustom, kode QR, analitik klik, dan pemeriksaan tautan. Alamat IP pengunjung tidak disimpan bersama klik. Bagian dari keluarga HOP.
 
 <a id="features"></a>
 
@@ -39,14 +39,16 @@ Pemendek tautan cepat dan menjaga privasi dengan slug kustom, kode QR, analitik 
 
 Beranda menghadirkan kembali pulau dan kelinci 3D interaktif. Gerakkan penunjuk atau sentuh pulau, pilih skenario berbagi dan kata sandi, atau jeda gerakan. Tur dengan gulir dan tombol menyediakan demo slug, perlindungan kata sandi, dan analitik lokal tanpa membuat data. Pemendek tautan sungguhan tetap tersedia di atas, dengan dukungan ponsel dan pengurangan gerakan.
 
-- **Pemendekan Secepat Kilat**: Slug kustom atau ID acak disajikan seketika di hel.ink/l/{slug} dengan latensi rendah.
-- **Kode QR Dinamis**: Buat kode QR SVG/PNG resolusi tinggi untuk cetak, kemasan, maupun berbagi digital.
-- **Analitik Klik Mendalam**: Pantau negara pengunjung (GeoIP), perangkat, peramban, sistem operasi, dan perujuk secara langsung.
-- **Keamanan Ancaman Otomatis**: Pemindaian proaktif melalui hop/safety dan daftar hitam domain bersama demi melindungi pengunjung.
-- **Kontrol Tautan Granular**: Atur tanggal kedaluwarsa, batas jumlah klik, dan proteksi kata sandi untuk tujuan sensitif.
-- **Pengelompokan & Tag**: Kelompokkan tautan ke dalam folder dan beri tag kampanye untuk kemudahan pengelolaan.
-- **Single Sign-On HOP ID**: Masuk sekali dengan HOP ID terpusat; tanpa akun ganda atau sesi terpisah.
-- **API REST Pengembang**: API lengkap dengan autentikasi token berlingkup untuk pembuatan dan pemantauan tautan terprogram.
+- **Tautan pendek**: Slug pilihanmu atau acak, di hel.ink/l/{slug}. Tanpa akun pun bisa: tautan tamu bertahan paling lama 30 hari.
+- **Kode QR**: Kode QR untuk setiap tautan, dalam PNG, SVG, atau JPG. Tujuannya bisa kamu ganti nanti, kode yang sudah dicetak tetap berfungsi.
+- **Analitik klik**: Lihat dari mana klik datang: negara (GeoIP), perangkat, peramban, sistem operasi, dan perujuk. Pilih 24 jam, 7 atau 30 hari, atau tanggal sendiri dalam 30 hari terakhir.
+- **Pemeriksaan ancaman otomatis**: Tujuan tautan diperiksa dengan hop/safety dan daftar domain terblokir bersama, dan tautan yang mengarah ke tautan pendek lain ditolak.
+- **Pengaturan tautan**: Tanggal mulai dan berakhir, batas klik, kata sandi, dan alamat cadangan. Aturan mengirim pengunjung ke alamat lain menurut negara, bahasa, perangkat, atau peramban, atau membagi mereka ke beberapa halaman.
+- **Folder dan tag**: Simpan tautan dalam folder dan beri tag. Pilih beberapa tautan sekaligus untuk memindahkannya ke folder, menambahkan tag, atau menyalakan dan mematikannya dalam satu langkah.
+- **Sekali masuk dengan HOP ID**: Masuk sekali dengan HOP ID. Akun yang sama berlaku di semua aplikasi HOP.
+- **REST API untuk pengembang**: Buat, lihat, dan hapus tautan dengan token berlingkup. Webhook bertanda tangan memberi tahu servermu saat tautan berubah.
+
+Fitur lain (aturan, tautan toko aplikasi, nomor WhatsApp, impor CSV, webhook) ada di [README](README.md#features) berbahasa Inggris.
 
 <a id="run"></a>
 
@@ -69,13 +71,13 @@ php artisan serve
 ## Pertanyaan yang sering diajukan
 
 **Apa yang terjadi pada halaman link-in-bio?**
-Halaman bio telah dipisahkan menjadi BioHop (bio.hel.ink) sebagai aplikasi khusus yang kaya fitur. Tautan bio lama otomatis dialihkan.
+Halaman bio dibuat di BioHop (bio.hel.ink), aplikasi terpisah dengan akun yang sama. Alamatnya, hel.ink/b/ dan sebuah nama, tetap sama.
 
 **Bisakah saya memakai slug kustom?**
-Ya, pengguna yang masuk dapat memilih slug kustom untuk tautan apa pun selama masih tersedia.
+Bisa, dengan atau tanpa akun, selama slug itu masih kosong dan diperbolehkan. Kalau kamu menghapus tautan, namanya ditahan untukmu selama 90 hari.
 
 **Bagaimana pelacakan klik menjaga privasi?**
-Klik diagregasi tanpa menyimpan data pribadi mentah atau menjual profil pengguna, dan log dibersihkan secara rutin.
+Klik disimpan tanpa alamat IP, dan rinciannya dihapus setelah 30 hari. Alamat itu tidak dikirim ke layanan pencarian luar kecuali pemilik server menyalakannya. Tanpa layanan itu, lebih sedikit kunjungan yang dikenali sebagai VPN atau proxy.
 
 **Apakah LinkHop gratis dan open source?**
 Ya, LinkHop dirilis di bawah lisensi MIT yang bebas untuk digunakan dan dihosting mandiri oleh siapa saja.
@@ -98,7 +100,7 @@ Semua yang dibutuhkan LinkHop ada di repositori publik: tanpa repositori privat,
 | Font dan ubin keluarga | Tidak perlu dipasang: dimuat dari `hel.ink/hop-assets` | Tanpa hel.ink: font sistem, tanpa ubin melayang |
 
 - **Urutan pemasangan**: [hub](https://github.com/navi-crwn/HEL.ink) dulu, lalu LinkHop. `./install.sh --hub new` memasang keduanya.
-- **Pengaturan minimum**: `APP_URL`, `PUBLIC_URL`, `HOP_APP=linkhop`, `HOP_HUB_URL`, `HOP_SSO_SECRET` (sama dengan hub), `DB_*` (database hub), `HOP_TRUSTED_HOSTS` (nama host Anda); dengan Imperium: `HOP_CONTROL_URL`.
+- **Pengaturan minimum**: `APP_URL`, `PUBLIC_URL`, `HOP_APP=linkhop`, `HOP_HUB_URL`, `HOP_SSO_SECRET` (sama dengan hub), `DB_*` (database hub), `HOP_TRUSTED_HOSTS` (nama host-mu); dengan Imperium: `HOP_CONTROL_URL`.
 - **Sendiri atau dalam keluarga**: LinkHop tidak berjalan tanpa hub. Dalam keluarga, ia berbagi database dan `HOP_SSO_SECRET` dengan hub.
 - **Tanpa Imperium**: `/admin` hanya menampilkan pemberitahuan. Kelola akun di halaman admin milik hub, dan gunakan API bertanda tangan `/api/hop/*` dan perintah artisan.
 <!-- self-hosting:end -->
@@ -121,7 +123,7 @@ LinkHop adalah bagian dari keluarga aplikasi web open-source HOP yang dapat dipa
 
 ## Bantuan & Dukungan
 
-Menemukan bug atau butuh bantuan? Buka isu di <a href="https://github.com/navi-crwn/LinkHop/issues">GitHub Issues</a>atau kirimkan pull request.
+Menemukan bug atau butuh bantuan? Buka isu di <a href="https://github.com/navi-crwn/LinkHop/issues">GitHub Issues</a>  atau kirimkan pull request.
 
 ---
 

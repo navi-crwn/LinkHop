@@ -27,7 +27,7 @@ Source: the owner's blueprint built from the `awesome-url-shortener` directory (
 | 23 | Duplicate URL warning | **Done now** (Batch A: warns once, the same form sent again goes through) |
 | 24 | Notes and comments | Have |
 | 25 | Preview with a `+` suffix | Partly (`enable_preview`); the suffix is Later |
-| 5 | Bulk create, tag, delete | Partly (bulk delete); CSV import **Done now** (Batch D: 500 rows, preview with a verdict per row, confirm) |
+| 5 | Bulk create, tag, delete | Partly (bulk move, tag, on and off, delete); CSV import **Done now** (Batch D: 500 rows, preview with a verdict per row, confirm) |
 | 5, 92 | Import from Bitly, Short.io, Rebrandly | Later (after CSV import) |
 
 ## Module 2: domains, TLS, high availability
@@ -57,7 +57,7 @@ Source: the owner's blueprint built from the `awesome-url-shortener` directory (
 | 68 | Shareable read-only analytics link | Later |
 | 69 | CSV and JSON export | Have |
 | 70 | Weekly report by e-mail | Later |
-| 71 | Link-in-bio | Have (BioHop, inside LinkHop) |
+| 71 | Link-in-bio | Have (BioHop, its own app) |
 | 72 | Leaderboard | Have (top links) |
 | 73 | Cookieless, no raw IP | Have |
 | 74 | Streaming to PostHog, Mixpanel, GA4 | No (third-party platform data) |

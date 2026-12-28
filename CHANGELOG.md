@@ -27,18 +27,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Links that are switched on.** The limit of 1,000 active links now also holds when you switch links on, from the edit page or for several links at once. The page says how many you can have. Links that are on stay on, also above the limit.
 - **API limits.** The limit now belongs to your account and is higher: 60 requests a minute and 600 an hour, of which 30 a minute and 300 an hour may create or delete links. All your tokens share it. Before, each token had 100 requests an hour, and a script found out only when it was refused.
 - **API answers.** Every answer to a valid token says how much is left (RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset). A refusal for too many requests says how many seconds to wait. When a field is wrong, the first reason is now also in message, so BioHop and ShareX can show it.
+- **API, address without https.** POST /api/shorten accepts example.com/page and adds https:// itself, as the form does. The documentation already said so, but the request was refused.
 - **API, title.** POST /api/shorten takes a title and stores it like the link form does. It used to be ignored, so short links made from BioHop had no title.
 - **API, error texts.** Error texts stay in English, but some name the field in plain words: "The expiry date has to be in the future." used to say "The expires at field must be a date after now." The keys in the answer (expires_at, target_url and so on) are the same, so read those in your scripts, not the text.
 - **ShareX.** The config you download now shows the reason when a link could not be made. Download it again to get this.
-- **Deleted and renamed links.** For 90 days nobody else can take the name of a link you deleted or renamed, so visitors with the old address are not sent somewhere else. You can use the name again at once. The names of a deleted account are held too, without keeping whose they were.
+- **Deleted and renamed links.** The name of a link you delete or rename is held for you for 90 days. Nobody else can take it, so visitors with the old address are not sent somewhere else, and you can use it again at once. If moderation had switched the link off, the name is closed to you too. The names of a deleted account are held as well, without keeping whose they were.
 - **Automatic suspension.** When the abuse scan suspends an account, it now asks HOP ID to do it, so the other HOP apps know and API tokens stop as well. If HOP ID cannot be reached, the account is suspended here first and HOP ID is asked again later. Accounts with a role, such as moderators, are never suspended automatically.
 - **Queue health page.** It answers with error 503 when background jobs have stopped, so a monitor can notice. It used to answer 200 either way.
 - **Visitor addresses.** LinkHop no longer gives the IP address of your visitors to outside lookup services. The country comes from Cloudflare or from a file on the server, the city and the network from that file. If you run LinkHop yourself you can switch each service on in .env (SEND_VISITOR_IP_TO_…); all of them are off, and the log never holds a full address. The VPN and proxy numbers in Analytics will be lower, because home connections used as a proxy are no longer recognised.
 - **Analytics, period.** You can pick 24 hours, 7 or 30 days, or your own dates in the last 30 days. The page also offered 90 days and a year, but the details of a click are deleted after 30 days, so those showed the same clicks under a longer name. Old addresses with 90 days open 30 days. The comparison with the period before appears only when that period is still there.
 - **Split test and WhatsApp results.** Both now say that they count the clicks of the last 30 days.
-- **QR codes page.** It lists all your short links. Imported links and links made by BioHop were missing.
+- **QR codes page.** The list of your short links now includes imported links and links made by BioHop. It shows the 60 you changed last; the QR code of any other link is on the link's own page.
 - **Settings, activity log.** The text says 90 days, which is how long the log is kept. It said one month.
-- **Help page.** The steps for guests no longer promise a password or an expiry date. You can set those once you are signed in.
+- **Your own server, PHP.** LinkHop needs PHP 8.3 or newer. The README and the installer said 8.2, but the packages it uses do not install there.
+- **Help page.** The steps for guests no longer promise a password or an expiry date. You can set those once you are signed in. They now also say how to keep a guest link: sign in with the same browser and press Claim on the dashboard.
+- **Privacy page.** It now lists everything a click records and that the details are deleted after 30 days, how long the activity log, reports and the names of deleted links are kept, and what other services see. It also says that visitor addresses are not sent to outside lookup services, and that the VPN and proxy numbers in Analytics are lower because of it. If the owner of a server switches such a service on, the page names it.
+- **Feature page.** It now names what was missing: start date, click limit and fallback address, rules and A/B split, opening an app, WhatsApp numbers, your own preview, the QR maker, CSV import, content warnings, the destination check and webhooks.
+- **FAQ.** New answers about the limits of an account, the name of a link you delete, and why Analytics shows fewer VPN and proxy visits.
+- **API docs.** The public page and the one in the dashboard now list every field you can send, and how to list, read and delete links. The example answer has the address form that links have today.
+- **Indonesian privacy page.** It says "kamu" like the rest of LinkHop.
 
 ### Security
 
@@ -47,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Settings, email notice.** On a server without email, admins saw a list of messages LinkHop has never sent. The notice now names the one it does send: the email about a destination that stopped answering.
 - **Imperium, details of a bio page.** Opening them ended in a server error on a server with MariaDB or MySQL. They now load, with the blocks in the order of the page.
 - **Imperium, blocking an address.** An end date that is not a date, is over already or lies after 2037 is refused with a message. The first and the last ended in a server error, and a date in the past made a block that did nothing.
 - **Start and end dates.** A date after 2037 or before 2000 is refused with a message, in the form, the API and the CSV import. It used to end in a server error.
@@ -86,7 +94,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Guest links, adding them to your account.** A report that an admin has closed no longer stops you from adding the link to your account.
 - **Imperium, "Scan again".** The button scans the link at once and switches it off when it is harmful. It did nothing before. Imperium also shows how long guest links are kept; those two values were empty.
 - **Deleted links.** The stored QR picture goes with the link in every case, also when the clean-up job deletes it or the link gets a new name.
-- **Bio pages inside LinkHop.** Deleting an account or a page no longer removes a picture that another account's page still uses. This concerns only installs that run bio pages in LinkHop itself, without BioHop.
+- **Old bio code on your own server.** Only for a server that still has it switched on; bio pages are made in BioHop. Deleting an account or a page no longer removes a picture that another account's page still uses.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
@@ -94,8 +102,8 @@ You can now change several links in one step, pick the period you want in Analyt
 
 ### Added
 
-- **Links list, several links at once.** Select links and move them to a folder, add a tag, or turn them on or off in one step. A link a moderator switched off stays off. Before, tidying many links meant opening each one.
-- **Analytics, period.** Pick 24 hours, 7 days, 30 days, 90 days or your own dates, up to one year. Longer periods are counted per day. The page used to show only fixed hours.
+- **Links list, several links at once.** Select links and move them to a folder, add a tag, or turn them on or off in one step. A link the safety check switched off stays off. Before, tidying many links meant opening each one.
+- **Analytics, period.** Pick 24 hours, 7 days, 30 days, 90 days or your own dates, up to one year. Longer periods are counted per day. Click details are kept for 30 days, so a longer period shows no more than that. The page used to show only fixed hours.
 - **Old link loops.** A link that points at another short link now shows "Points to a short link". New loops were already refused; for the old ones, the command php artisan links:find-loops lists them, and with --deactivate it turns them off.
 - **Admin on a member's link.** The link page and its edit page say "This link belongs to …", and when an admin changes or deletes the link, the owner's activity log records it. An admin could change someone's link before without either side seeing it.
 
