@@ -66,6 +66,7 @@ test('the landing and the abuse form render the turnstile widget container when 
 });
 
 test('the queue health endpoint is reachable (not swallowed by the short-link catch-all)', function () {
+    cache(['queue:heartbeat' => now()->toDateTimeString()], 300);
     $this->getJson('/health/queue')->assertOk()->assertJsonStructure(['status', 'last_heartbeat']);
 });
 

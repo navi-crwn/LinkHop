@@ -28,7 +28,7 @@ class BioClick extends Model
 
     protected $hidden = ['ip_address'];
 
-    /** Stored as a keyed hash only; see VisitorHash. */
+    /** No longer written: a hash that is the same every day could tie one person's visits together. Old rows still hold it. */
     protected function ipAddress(): Attribute
     {
         return Attribute::set(fn (?string $value) => VisitorHash::make($value));

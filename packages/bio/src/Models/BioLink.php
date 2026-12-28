@@ -93,7 +93,6 @@ class BioLink extends Model
             'device' => $data['device'] ?? null,
             'browser' => $data['browser'] ?? null,
             'referrer' => $data['referrer'] ?? null,
-            'ip_address' => $data['ip_address'] ?? null,
         ]);
         $this->incrementClicks();
 

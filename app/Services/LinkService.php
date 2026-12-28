@@ -12,9 +12,10 @@ use Illuminate\Support\Facades\Storage;
 
 class LinkService
 {
+    /** One key however the name was typed: /l/ABC and /l/abc open the same link, and both have to go when it changes. */
     public function cacheKey(string $slug): string
     {
-        return "slug:{$slug}";
+        return 'slug:'.mb_strtolower($slug);
     }
 
     public function forgetCache(Link $link): void

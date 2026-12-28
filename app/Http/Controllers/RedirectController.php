@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Jobs\LogLinkClick;
 use App\Models\Link;
 use App\Models\RetiredSlug;
+use App\Models\User;
 use App\Services\LinkService;
 use App\Services\UserAgentService;
 use App\Support\ClickSource;
@@ -29,14 +30,15 @@ class RedirectController extends Controller
     public function __invoke(Request $request, string $slug)
     {
         $link = Cache::get($this->links->cacheKey($slug));
-        if (! $link) {
+        // The copy is kept under the name in small letters. A database that tells "AbC" from "abc" may hold both.
+        if (! $link || $link->slug !== $slug) {
             $link = Link::with(['user'])->where('slug', $slug)->first();
             // A row saved before encrypted note links were refused still redirects, but no copy of its key is made.
             if (! $link || ! app(EncryptedNoteLink::class)->holdsKey($link->getAttributes())) {
                 Cache::put($this->links->cacheKey($slug), $link, 300);
             }
         }
-        if ($link?->isGuestExpired() || (! $link && RetiredSlug::isBlocked($slug))) {
+        if ($link?->isGuestExpired() || (! $link && RetiredSlug::wasGuestLink($slug))) {
             return response()->view('errors.link-missing', ['slug' => $slug, 'expired' => true], 410);
         }
         // Recover a browser-cached legacy 301 only when no link owns the name.
@@ -45,7 +47,9 @@ class RedirectController extends Controller
             return redirect()->away('https://hel.ink/'.rawurlencode($slug).'?r=l', 302)
                 ->header('Cache-Control', 'no-store');
         }
-        if (! $link || $link->status !== Link::STATUS_ACTIVE || $link->user?->isSuspended()) {
+        // The cached copy holds the owner as they were: whether the account is suspended is always read fresh.
+        if (! $link || $link->status !== Link::STATUS_ACTIVE
+            || ($link->user_id !== null && User::whereKey($link->user_id)->value('status') === User::STATUS_SUSPENDED)) {
             return $this->notFound($slug);
         }
         // The order is fixed: not yet, expired, out of clicks. Only the last two send visitors on to a fallback address.
