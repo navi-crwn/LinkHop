@@ -1744,5 +1744,12 @@
     "password changed": "パスワードを変更",
     "QR colours": "QR の色",
     "a HOP app": "HOP アプリ",
-    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "最大 :max 文字。リンクを共有したときのプレビューに表示され、リンクの検索にも使えます。"
+    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "最大 :max 文字。リンクを共有したときのプレビューに表示され、リンクの検索にも使えます。",
+    "One account for every HOP app.": "すべてのHOPアプリに、ひとつのアカウント。",
+    "Short links, QR codes and click analytics.": "短縮リンク、QR コード、クリック分析。",
+    "One link-in-bio page for everything you do.": "あなたのすべてをまとめる 1 枚のリンクページ。",
+    "Image hosting with albums and direct links.": "アルバムと直接リンク付きの画像ホスティング。",
+    "Encrypted notes you share with a link.": "リンクで共有する暗号化ノート。",
+    "Convert files in your browser; nothing is uploaded.": "ブラウザでファイルを変換。アップロードはありません。",
+    "Make a payment QR and split a bill; nothing leaves your browser.": "支払い用 QR を作り、割り勘もできます。データはブラウザーの外に出ません。"
 }

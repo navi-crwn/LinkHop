@@ -8,7 +8,7 @@
     <ul class="info-family">
         @foreach (\Hop\Ui\Assets::family('linkhop') as $app)
             @continue($app['current'])
-            <li><a href="{{ $app['url'] }}"><img src="{{ $app['icons']['mark']['url'] }}" alt="" width="40" height="40" loading="lazy"><span><strong>{{ $app['name'] }}</strong><small>{{ $app['tagline'] }}</small></span></a></li>
+            <li><a href="{{ $app['url'] }}"><img src="{{ $app['icons']['mark']['url'] }}" alt="" width="40" height="40" loading="lazy"><span><strong>{{ $app['name'] }}</strong><small>{{ __($app['tagline']) }}</small></span></a></li>
         @endforeach
     </ul>
     <p>{!! __('Questions? See the <a href=":faq">FAQ</a> or <a href=":contact">get in touch</a>.', ['faq' => route('pages.faq'), 'contact' => route('pages.contact')]) !!}</p>

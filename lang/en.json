@@ -1744,5 +1744,12 @@
     "password changed": "password changed",
     "QR colours": "QR colours",
     "a HOP app": "a HOP app",
-    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it."
+    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.",
+    "One account for every HOP app.": "One account for every HOP app.",
+    "Short links, QR codes and click analytics.": "Short links, QR codes and click analytics.",
+    "One link-in-bio page for everything you do.": "One link-in-bio page for everything you do.",
+    "Image hosting with albums and direct links.": "Image hosting with albums and direct links.",
+    "Encrypted notes you share with a link.": "Encrypted notes you share with a link.",
+    "Convert files in your browser; nothing is uploaded.": "Convert files in your browser; nothing is uploaded.",
+    "Make a payment QR and split a bill; nothing leaves your browser.": "Make a payment QR and split a bill; nothing leaves your browser."
 }

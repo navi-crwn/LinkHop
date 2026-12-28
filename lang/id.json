@@ -1744,5 +1744,12 @@
     "password changed": "kata sandi diganti",
     "QR colours": "warna QR",
     "a HOP app": "aplikasi HOP",
-    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "Maksimal :max karakter. Tampil di pratinjau saat tautan dibagikan, dan bisa dipakai untuk mencari tautanmu."
+    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "Maksimal :max karakter. Tampil di pratinjau saat tautan dibagikan, dan bisa dipakai untuk mencari tautanmu.",
+    "One account for every HOP app.": "Satu akun untuk semua aplikasi HOP.",
+    "Short links, QR codes and click analytics.": "Link pendek, kode QR, dan analitik klik.",
+    "One link-in-bio page for everything you do.": "Satu halaman link-in-bio untuk semua yang kamu lakukan.",
+    "Image hosting with albums and direct links.": "Hosting gambar dengan album dan link langsung.",
+    "Encrypted notes you share with a link.": "Catatan terenkripsi yang kamu bagikan lewat link.",
+    "Convert files in your browser; nothing is uploaded.": "Konversi berkas di browsermu; tidak ada yang diunggah.",
+    "Make a payment QR and split a bill; nothing leaves your browser.": "Buat QR pembayaran dan bagi tagihan; tidak ada yang keluar dari browsermu."
 }

@@ -1744,5 +1744,12 @@
     "password changed": "изменён пароль",
     "QR colours": "цвета QR-кода",
     "a HOP app": "приложение HOP",
-    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "До :max символов. Виден в предпросмотре, когда ссылкой делятся, и по нему можно искать свои ссылки."
+    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "До :max символов. Виден в предпросмотре, когда ссылкой делятся, и по нему можно искать свои ссылки.",
+    "One account for every HOP app.": "Один аккаунт для всех приложений HOP.",
+    "Short links, QR codes and click analytics.": "Короткие ссылки, QR-коды и статистика кликов.",
+    "One link-in-bio page for everything you do.": "Одна страница link-in-bio для всего, чем вы занимаетесь.",
+    "Image hosting with albums and direct links.": "Хостинг изображений с альбомами и прямыми ссылками.",
+    "Encrypted notes you share with a link.": "Зашифрованные заметки, которыми вы делитесь по ссылке.",
+    "Convert files in your browser; nothing is uploaded.": "Конвертируйте файлы в браузере; ничего не загружается.",
+    "Make a payment QR and split a bill; nothing leaves your browser.": "Создавайте платёжные QR-коды и делите счёт; данные не покидают браузер."
 }
