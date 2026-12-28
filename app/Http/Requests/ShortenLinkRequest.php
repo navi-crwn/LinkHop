@@ -48,8 +48,8 @@ class ShortenLinkRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'slug.regex' => 'Slug can only contain letters, numbers, and hyphens.',
-            'target_url.url' => 'Invalid URL format. Please check the URL format.',
+            'slug.regex' => __('Slug can only contain letters, numbers, and hyphens.'),
+            'target_url.url' => __('Invalid URL format. Please check the URL format.'),
         ];
     }
 
@@ -58,7 +58,7 @@ class ShortenLinkRequest extends FormRequest
         $validator->after(function ($validator) {
             $url = $this->input('target_url');
             if ($url && ! filter_var($url, FILTER_VALIDATE_URL)) {
-                $validator->errors()->add('target_url', 'Invalid URL format. Please check the URL format.');
+                $validator->errors()->add('target_url', __('Invalid URL format. Please check the URL format.'));
             }
             if ($url && ! $validator->errors()->has('target_url') && LinkLimits::pointsAtShortLinks($url)) {
                 $validator->errors()->add('target_url', __('This is already a short link. Paste the final page address instead.'));
@@ -66,7 +66,7 @@ class ShortenLinkRequest extends FormRequest
             if ($url && ! $validator->errors()->has('target_url')) {
                 $reason = app(LinkSafety::class)->rejectionReason($url, (string) $this->input('slug'));
                 if ($reason) {
-                    $validator->errors()->add('target_url', $reason);
+                    $validator->errors()->add('target_url', __($reason));
                 }
             }
             // The WhatsApp rotator is for accounts: a guest request that carries one is refused, never quietly dropped.

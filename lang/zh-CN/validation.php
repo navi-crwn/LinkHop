@@ -1,0 +1,75 @@
+<?php
+
+// The Laravel messages under a form field. This file is the same in HEL.ink, LinkHop and BioHop: keep the three equal.
+// The names of this app's own fields, and the messages written for one field, are in form-fields.php.
+$form = require __DIR__.'/form-fields.php';
+
+return [
+    'accepted' => '请勾选“:attribute”。',
+    'after' => '“:attribute”必须晚于 :date。',
+    'alpha' => '“:attribute”只能包含字母。',
+    'array' => '无法读取“:attribute”。请刷新页面后重试。',
+    'boolean' => '请为“:attribute”选择是或否。',
+    'confirmed' => '两次输入的“:attribute”不一致，请重新输入。',
+    'current_password' => '密码错误。',
+    'date' => '请在“:attribute”中填写正确的日期。',
+    'date_format' => '请按 :format 格式填写“:attribute”。',
+    'distinct' => '“:attribute”有重复，请删除其中一个。',
+    'email' => '请填写完整的邮箱地址，例如 name@example.com。',
+    'exists' => '请从列表中选择“:attribute”。',
+    'extensions' => '“:attribute”请使用 :values 类型的文件。',
+    'file' => '请为“:attribute”选择文件。',
+    'gt' => [
+        'array' => '“:attribute”必须多于 :value 项。',
+        'file' => '“:attribute”的文件必须大于 :value KB。',
+        'numeric' => '“:attribute”必须大于 :value。',
+        'string' => '“:attribute”必须多于 :value 个字符。',
+    ],
+    'image' => '请为“:attribute”选择图片，例如 JPG、PNG 或 WebP。',
+    'in' => '请从列表中选择“:attribute”。',
+    'integer' => '“:attribute”请填写整数。',
+    'json' => '无法读取“:attribute”。请刷新页面后重试。',
+    'lowercase' => '“:attribute”只能使用小写字母。',
+    'max' => [
+        'array' => '“:attribute”最多 :max 项。',
+        'file' => '“:attribute”的文件太大，最大 :max KB。',
+        'numeric' => '“:attribute”不能大于 :max。',
+        'string' => '“:attribute”太长，最多 :max 个字符。',
+    ],
+    'mimes' => '“:attribute”请使用 :values 类型的文件。',
+    'mimetypes' => '此类文件不能用于“:attribute”，请选择其他文件。',
+    'min' => [
+        'array' => '“:attribute”至少需要 :min 项。',
+        'file' => '“:attribute”的文件太小，至少需要 :min KB。',
+        'numeric' => '“:attribute”不能小于 :min。',
+        'string' => '“:attribute”太短，至少需要 :min 个字符。',
+    ],
+    'not_in' => '请从列表中选择“:attribute”。',
+    'numeric' => '“:attribute”请填写数字。',
+    'password' => [
+        'letters' => '“:attribute”至少要有一个字母。',
+        'mixed' => '“:attribute”要同时有大写和小写字母。',
+        'numbers' => '“:attribute”至少要有一个数字。',
+        'symbols' => '“:attribute”至少要有一个符号。',
+        'uncompromised' => '此“:attribute”曾出现在数据泄露中，请换一个。',
+    ],
+    'prohibited' => '此处不能填写“:attribute”。',
+    'regex' => '“:attribute”的格式不正确，请检查。',
+    'required' => '请填写“:attribute”。',
+    'required_if' => '请填写“:attribute”。',
+    'required_with' => '请填写“:attribute”。',
+    'size' => [
+        'array' => '“:attribute”必须正好 :size 项。',
+        'file' => '“:attribute”的文件必须正好 :size KB。',
+        'numeric' => '“:attribute”必须为 :size。',
+        'string' => '“:attribute”必须正好 :size 个字符。',
+    ],
+    'string' => '“:attribute”请填写文字。',
+    'timezone' => '请从列表中选择“:attribute”。',
+    'unique' => '此“:attribute”已被使用，请换一个。',
+    'uploaded' => '“:attribute”的文件没有上传成功，可能太大。请换一个小一点的文件。',
+    'url' => '请在“:attribute”中填写完整网址，例如 https://example.com。',
+
+    'attributes' => $form['names'],
+    'custom' => $form['messages'],
+];

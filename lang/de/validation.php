@@ -1,0 +1,75 @@
+<?php
+
+// The Laravel messages under a form field. This file is the same in HEL.ink, LinkHop and BioHop: keep the three equal.
+// The names of this app's own fields, and the messages written for one field, are in form-fields.php.
+$form = require __DIR__.'/form-fields.php';
+
+return [
+    'accepted' => 'Setze das Häkchen bei „:attribute“.',
+    'after' => '„:attribute“ muss nach :date liegen.',
+    'alpha' => '„:attribute“ darf nur Buchstaben enthalten.',
+    'array' => '„:attribute“ ließ sich nicht lesen. Lade die Seite neu und versuch es noch einmal.',
+    'boolean' => 'Wähle bei „:attribute“ Ja oder Nein.',
+    'confirmed' => 'Die beiden Eingaben bei „:attribute“ stimmen nicht überein. Gib sie noch einmal ein.',
+    'current_password' => 'Das Passwort ist falsch.',
+    'date' => 'Gib bei „:attribute“ ein gültiges Datum ein.',
+    'date_format' => 'Schreib „:attribute“ im Format :format.',
+    'distinct' => '„:attribute“ kommt doppelt vor. Entferne einen der Einträge.',
+    'email' => 'Gib eine vollständige E-Mail-Adresse ein, zum Beispiel name@example.com.',
+    'exists' => 'Wähle bei „:attribute“ einen Eintrag aus der Liste.',
+    'extensions' => 'Nimm für „:attribute“ eine Datei vom Typ :values.',
+    'file' => 'Wähle bei „:attribute“ eine Datei aus.',
+    'gt' => [
+        'array' => '„:attribute“ braucht mehr als :value Einträge.',
+        'file' => 'Die Datei bei „:attribute“ muss größer als :value KB sein.',
+        'numeric' => '„:attribute“ muss größer als :value sein.',
+        'string' => '„:attribute“ braucht mehr als :value Zeichen.',
+    ],
+    'image' => 'Wähle bei „:attribute“ ein Bild aus, zum Beispiel JPG, PNG oder WebP.',
+    'in' => 'Wähle bei „:attribute“ einen Eintrag aus der Liste.',
+    'integer' => 'Gib bei „:attribute“ eine ganze Zahl ein.',
+    'json' => '„:attribute“ ließ sich nicht lesen. Lade die Seite neu und versuch es noch einmal.',
+    'lowercase' => 'Schreib „:attribute“ nur mit Kleinbuchstaben.',
+    'max' => [
+        'array' => '„:attribute“ darf höchstens :max Einträge haben.',
+        'file' => 'Die Datei bei „:attribute“ ist zu groß. Erlaubt sind höchstens :max KB.',
+        'numeric' => '„:attribute“ darf höchstens :max sein.',
+        'string' => '„:attribute“ ist zu lang. Erlaubt sind höchstens :max Zeichen.',
+    ],
+    'mimes' => 'Nimm für „:attribute“ eine Datei vom Typ :values.',
+    'mimetypes' => 'Dieser Dateityp geht bei „:attribute“ nicht. Wähle eine andere Datei.',
+    'min' => [
+        'array' => '„:attribute“ braucht mindestens :min Einträge.',
+        'file' => 'Die Datei bei „:attribute“ ist zu klein. Sie muss mindestens :min KB haben.',
+        'numeric' => '„:attribute“ muss mindestens :min sein.',
+        'string' => '„:attribute“ ist zu kurz. Nötig sind mindestens :min Zeichen.',
+    ],
+    'not_in' => 'Wähle bei „:attribute“ einen Eintrag aus der Liste.',
+    'numeric' => 'Gib bei „:attribute“ eine Zahl ein.',
+    'password' => [
+        'letters' => '„:attribute“ braucht mindestens einen Buchstaben.',
+        'mixed' => '„:attribute“ braucht Groß- und Kleinbuchstaben.',
+        'numbers' => '„:attribute“ braucht mindestens eine Ziffer.',
+        'symbols' => '„:attribute“ braucht mindestens ein Sonderzeichen.',
+        'uncompromised' => 'Diese Eingabe bei „:attribute“ ist in einem Datenleck aufgetaucht. Nimm eine andere.',
+    ],
+    'prohibited' => '„:attribute“ kann hier nicht angegeben werden.',
+    'regex' => 'Das Format von „:attribute“ passt nicht. Prüfe die Schreibweise.',
+    'required' => 'Fülle das Feld „:attribute“ aus.',
+    'required_if' => 'Fülle das Feld „:attribute“ aus.',
+    'required_with' => 'Fülle das Feld „:attribute“ aus.',
+    'size' => [
+        'array' => '„:attribute“ braucht genau :size Einträge.',
+        'file' => 'Die Datei bei „:attribute“ muss genau :size KB groß sein.',
+        'numeric' => '„:attribute“ muss :size sein.',
+        'string' => '„:attribute“ muss genau :size Zeichen haben.',
+    ],
+    'string' => 'Gib bei „:attribute“ einen Text ein.',
+    'timezone' => 'Wähle bei „:attribute“ einen Eintrag aus der Liste.',
+    'unique' => 'Diese Angabe bei „:attribute“ ist schon vergeben. Nimm eine andere.',
+    'uploaded' => 'Die Datei bei „:attribute“ kam nicht an. Vielleicht ist sie zu groß; versuch es mit einer kleineren.',
+    'url' => 'Gib bei „:attribute“ eine vollständige Webadresse ein, zum Beispiel https://example.com.',
+
+    'attributes' => $form['names'],
+    'custom' => $form['messages'],
+];

@@ -1,0 +1,75 @@
+<?php
+
+// The Laravel messages under a form field. This file is the same in HEL.ink, LinkHop and BioHop: keep the three equal.
+// The names of this app's own fields, and the messages written for one field, are in form-fields.php.
+$form = require __DIR__.'/form-fields.php';
+
+return [
+    'accepted' => 'Centang :attribute untuk melanjutkan.',
+    'after' => ':Attribute harus setelah :date.',
+    'alpha' => ':Attribute hanya boleh berisi huruf.',
+    'array' => ':Attribute tidak terbaca. Muat ulang halaman ini, lalu coba lagi.',
+    'boolean' => 'Pilih ya atau tidak untuk :attribute.',
+    'confirmed' => 'Konfirmasi :attribute tidak sama. Ketik ulang keduanya.',
+    'current_password' => 'Kata sandi salah.',
+    'date' => 'Isi :attribute dengan tanggal yang benar.',
+    'date_format' => 'Tulis :attribute dengan format :format.',
+    'distinct' => ':Attribute ini muncul dua kali. Hapus salah satunya.',
+    'email' => 'Tulis alamat email yang lengkap, misalnya nama@example.com.',
+    'exists' => 'Pilih :attribute dari daftar yang ada.',
+    'extensions' => 'Pakai file berjenis :values untuk :attribute.',
+    'file' => 'Pilih file untuk :attribute.',
+    'gt' => [
+        'array' => 'Isi lebih dari :value :attribute.',
+        'file' => 'File untuk :attribute harus lebih besar dari :value KB.',
+        'numeric' => ':Attribute harus lebih dari :value.',
+        'string' => ':Attribute harus lebih dari :value karakter.',
+    ],
+    'image' => 'Pilih gambar untuk :attribute, misalnya JPG, PNG, atau WebP.',
+    'in' => 'Pilih :attribute dari daftar yang ada.',
+    'integer' => 'Isi :attribute dengan bilangan bulat.',
+    'json' => ':Attribute tidak terbaca. Muat ulang halaman ini, lalu coba lagi.',
+    'lowercase' => 'Tulis :attribute dengan huruf kecil semua.',
+    'max' => [
+        'array' => 'Isi paling banyak :max :attribute.',
+        'file' => 'File untuk :attribute terlalu besar. Ukuran maksimalnya :max KB.',
+        'numeric' => ':Attribute tidak boleh lebih dari :max.',
+        'string' => ':Attribute terlalu panjang. Maksimal :max karakter.',
+    ],
+    'mimes' => 'Pakai file berjenis :values untuk :attribute.',
+    'mimetypes' => 'Jenis file ini tidak bisa dipakai untuk :attribute. Pilih file lain.',
+    'min' => [
+        'array' => 'Isi minimal :min :attribute.',
+        'file' => 'File untuk :attribute terlalu kecil. Ukuran minimalnya :min KB.',
+        'numeric' => ':Attribute minimal :min.',
+        'string' => ':Attribute terlalu pendek. Minimal :min karakter.',
+    ],
+    'not_in' => 'Pilih :attribute dari daftar yang ada.',
+    'numeric' => 'Isi :attribute dengan angka.',
+    'password' => [
+        'letters' => ':Attribute harus berisi minimal satu huruf.',
+        'mixed' => ':Attribute harus berisi huruf besar dan huruf kecil.',
+        'numbers' => ':Attribute harus berisi minimal satu angka.',
+        'symbols' => ':Attribute harus berisi minimal satu simbol.',
+        'uncompromised' => ':Attribute ini pernah muncul dalam kebocoran data. Pakai :attribute lain.',
+    ],
+    'prohibited' => ':Attribute tidak bisa diisi di sini.',
+    'regex' => 'Format :attribute tidak sesuai. Periksa lagi penulisannya.',
+    'required' => ':Attribute wajib diisi.',
+    'required_if' => ':Attribute wajib diisi.',
+    'required_with' => ':Attribute wajib diisi.',
+    'size' => [
+        'array' => 'Isi tepat :size :attribute.',
+        'file' => 'File untuk :attribute harus tepat :size KB.',
+        'numeric' => ':Attribute harus :size.',
+        'string' => ':Attribute harus tepat :size karakter.',
+    ],
+    'string' => 'Isi :attribute dengan teks.',
+    'timezone' => 'Pilih :attribute dari daftar.',
+    'unique' => ':Attribute ini sudah dipakai. Coba yang lain.',
+    'uploaded' => 'File untuk :attribute tidak sampai ke server. Mungkin terlalu besar; coba file yang lebih kecil.',
+    'url' => 'Isi :attribute dengan alamat web lengkap, misalnya https://example.com.',
+
+    'attributes' => $form['names'],
+    'custom' => $form['messages'],
+];
