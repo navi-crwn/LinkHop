@@ -139,6 +139,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Phone menu.** The menu no longer covers a page for a moment while it loads.
 - **Uninstalling with `--purge`.** It deletes only what LinkHop made itself. Your own files next to the uploads or backups stay and are listed, a linked folder or a separate disk is left alone, and a database inside `storage/` stops it before anything is deleted.
 - **Install, update and uninstall scripts.** The commands they print can be copied when the folder has a space in its name, and `start.sh` says so when an older copy still runs instead of starting a second worker.
+- **Cookies and shared caches.** A permanent redirect of a short link could be kept by a cache between the server and the visitor together with the session cookie of the first visitor. Such answers are now private to one browser, and the sitemap and brand images set no cookie at all.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
