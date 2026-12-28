@@ -36,12 +36,12 @@ test('link checker keeps the destination of a link that does not open to itself'
     $this->get('/check?url=closed1')->assertOk()->assertSee($status)
         ->assertDontSee('secret.example.com')->assertDontSee('Launch of the new thing')->assertDontSee('Open destination');
 })->with([
-    'not started' => [['starts_at' => '2999-01-01 00:00:00'], 'This link does not work yet.'],
+    'not started' => [['starts_at' => '2037-01-01 00:00:00'], 'This link does not work yet.'],
     'used up' => [['max_clicks' => 2, 'clicks' => 2], 'Limit reached'],
     'expired' => [['expires_at' => '2020-01-01 00:00:00'], 'Expired'],
     'switched off' => [['status' => 'inactive'], 'Inactive'],
     'password' => [['password_hash' => 'x'], 'password protected'],
-    'password and not started' => [['password_hash' => 'x', 'starts_at' => '2999-01-01 00:00:00'], 'This link does not work yet.'],
+    'password and not started' => [['password_hash' => 'x', 'starts_at' => '2037-01-01 00:00:00'], 'This link does not work yet.'],
 ]);
 
 test('link checker names the host an ended link sends its visitors to', function () {
