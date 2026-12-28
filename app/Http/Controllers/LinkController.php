@@ -296,7 +296,11 @@ class LinkController extends Controller
         $link->update($this->mapPayload($data, $link));
         $this->syncRelations($link, $request);
         if ($originalSlug !== $link->slug) {
+            $oldPicture = $link->qr_code_path;
             $this->links->generateQr($link);
+            if ($oldPicture && $oldPicture !== $link->qr_code_path) {
+                Storage::disk('public')->delete($oldPicture);
+            }
             $this->links->forgetCacheBySlug($originalSlug);
         }
         $changes = $this->describeChanges($before, $link);
@@ -542,22 +546,31 @@ class LinkController extends Controller
             ->header('Content-Disposition', "attachment; filename=\"{$link->slug}-qr.{$format}\"");
     }
 
-    /** The QR colours from the analytics page: saved on the link, so every download (and the stored PNG) uses them. */
+    /** The QR colours from the link's page, and taking the logo off: saved on the link, so every download (and the stored PNG) uses them. */
     public function updateQr(Request $request, Link $link)
     {
         $this->authorizeLink($link);
         $data = $request->validate([
             'qr_fg_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'qr_bg_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'remove_logo' => ['nullable', 'boolean'],
         ], [
             'qr_fg_color.regex' => __('Enter a colour as six hex digits, like #1e40af.'),
             'qr_bg_color.regex' => __('Enter a colour as six hex digits, like #ffffff.'),
         ]);
         $before = [$link->qr_fg_color ?: '#000000', $link->qr_bg_color ?: '#ffffff'];
-        $link->forceFill(['qr_fg_color' => strtolower($data['qr_fg_color']), 'qr_bg_color' => strtolower($data['qr_bg_color'])])->save();
+        $link->forceFill(['qr_fg_color' => strtolower($data['qr_fg_color']), 'qr_bg_color' => strtolower($data['qr_bg_color'])]);
+        $logoGone = filled($link->qr_logo_url) && ! empty($data['remove_logo']);
+        if ($logoGone) {
+            $link->qr_logo_url = null;
+        }
+        $link->save();
         $this->links->generateQr($link);
         if ($before !== [$link->qr_fg_color, $link->qr_bg_color]) {
             $this->logLink($link, 'updated', "Updated link {$link->slug}: QR colours {$before[0]}/{$before[1]} → {$link->qr_fg_color}/{$link->qr_bg_color}");
+        }
+        if ($logoGone) {
+            $this->logLink($link, 'updated', "Updated link {$link->slug}: QR logo removed");
         }
 
         return redirect()->route('links.show', $link)->with('status', __('QR code colours saved.'));
@@ -629,9 +642,10 @@ class LinkController extends Controller
             ...LinkRouting::columns($data),
             ...DeepLinks::columns($data),
             ...WhatsAppRotator::columns($data, $link),
-            'qr_fg_color' => $data['qr_fg_color'] ?? '#000000',
-            'qr_bg_color' => $data['qr_bg_color'] ?? '#ffffff',
-            'qr_logo_url' => blank($data['qr_logo_url'] ?? null) ? null : $data['qr_logo_url'],
+            // The edit form has no QR fields (the colours are on the link's own page): what it does not send stays.
+            'qr_fg_color' => $data['qr_fg_color'] ?? $link?->qr_fg_color ?? '#000000',
+            'qr_bg_color' => $data['qr_bg_color'] ?? $link?->qr_bg_color ?? '#ffffff',
+            'qr_logo_url' => array_key_exists('qr_logo_url', $data) ? ($data['qr_logo_url'] ?: null) : $link?->qr_logo_url,
         ];
         // A rotator decides the destination by itself: rules, the split and the app opener would never be reached.
         if ($payload['wa_mode'] !== null) {

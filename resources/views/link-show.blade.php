@@ -109,6 +109,12 @@
                         </div>
                         <x-input-error :messages="$errors->get('qr_bg_color')" class="mt-1" />
                     </div>
+                    @if (filled($link->qr_logo_url))
+                        <label class="flex items-center gap-2 text-sm text-ink">
+                            <input type="checkbox" name="remove_logo" value="1" class="h-4 w-4 shrink-0 border-slate-300">
+                            {{ __('Remove the logo') }}
+                        </label>
+                    @endif
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="submit" class="btn-primary btn-sm">{{ __('Save colours') }}</button>
                         <button type="button" class="btn-ghost btn-sm" @click="qrOpen = false">{{ __('Cancel') }}</button>

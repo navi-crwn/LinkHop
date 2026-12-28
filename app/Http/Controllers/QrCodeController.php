@@ -27,7 +27,8 @@ class QrCodeController extends Controller
         // A row that cannot be opened is shown as such (with a Delete button), never as a 500 for the whole page.
         $saved = QrCode::where('user_id', $userId)->latest()->latest('id')->get()
             ->map(fn (QrCode $q) => ['id' => $q->id, 'type' => $q->type, 'style' => $q->style, 'open' => $q->opened()]);
-        $links = Link::where('user_id', $userId)->whereNotNull('qr_code_path')->latest('updated_at')->limit(60)->get();
+        // Every link has a code: the page and the downloads draw it, also for an imported link without a stored picture.
+        $links = Link::where('user_id', $userId)->latest('updated_at')->limit(60)->get();
 
         return view('qr-codes', ['saved' => $saved, 'links' => $links, 'max' => QrCode::MAX_PER_USER]);
     }

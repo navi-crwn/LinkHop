@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 class Link extends Model
 {
@@ -203,6 +204,12 @@ class Link extends Model
         };
         static::saved($forget);
         static::deleted($forget);
+        // However a link goes (its owner, an admin, the API, the purge), its QR picture goes with it.
+        static::deleted(function (Link $link) {
+            if ($link->qr_code_path) {
+                Storage::disk('public')->delete($link->qr_code_path);
+            }
+        });
         // A new destination starts the destination monitor over: nothing is known about it yet.
         static::updating(function (Link $link) {
             if ($link->isDirty('target_url')) {
