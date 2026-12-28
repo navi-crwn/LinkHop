@@ -182,7 +182,7 @@ Route::get('/health/queue', function () {
     return response()->json([
         'status' => $heartbeat ? 'ok' : 'stale',
         'last_heartbeat' => $heartbeat,
-    ]);
+    ], $heartbeat ? 200 : 503)->header('Cache-Control', 'no-store');
 });
 if (env('E2E_HOOKS') === true && ! app()->isProduction()) {
     require __DIR__.'/e2e.php';

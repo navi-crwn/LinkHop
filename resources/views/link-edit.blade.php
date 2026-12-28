@@ -86,11 +86,12 @@
                         <p id="slug-qr-note" x-data="{ changed: false }" @input.window="if ($event.target.id === 'slug') changed = $event.target.value !== @js($link->slug)" role="status" class="mt-1 text-xs" :class="changed ? 'font-medium text-amber-700 dark:text-amber-300' : 'text-muted'">{{ __('Changing the slug changes the QR code. The old printed code will stop working.') }}</p>
                     </div>
                     <div>
-                        <label class="label" for="status">Status</label>
+                        <label class="label" for="status">{{ __('Status') }}</label>
                         <select id="status" name="status" class="input">
-                            <option value="active" @selected(old('status', $link->status) === 'active') @disabled($link->status !== 'active' && (int) $link->user_id === (int) auth()->id() && \App\Models\AbuseFlag::locks('link', $link->id))>Active</option>
-                            <option value="inactive" @selected(old('status', $link->status) === 'inactive')>Inactive</option>
+                            <option value="active" @selected(old('status', $link->status) === 'active') @disabled($link->status !== 'active' && (int) $link->user_id === (int) auth()->id() && \App\Models\AbuseFlag::locks('link', $link->id))>{{ __('Active') }}</option>
+                            <option value="inactive" @selected(old('status', $link->status) === 'inactive')>{{ __('Inactive') }}</option>
                         </select>
+                        <x-input-error :messages="$errors->get('status')" class="mt-1" />
                     </div>
                 </div>
                 <div x-data="{ redirect: @js($redirect) }">

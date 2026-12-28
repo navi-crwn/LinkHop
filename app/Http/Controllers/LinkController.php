@@ -301,9 +301,10 @@ class LinkController extends Controller
         if ($originalSlug !== $link->slug) {
             $this->links->generateQr($link);
             $this->links->forgetCacheBySlug($originalSlug);
-            // The name of a link under moderation is not free again: it would be a way around the decision.
-            if (! $request->moderates() && LinkModeration::stands($link)) {
-                RetiredSlug::retire($originalSlug);
+            // Links to the old name are still out there: nobody else may take it over for a while. The name of a link
+            // under moderation is held for its owner too, or it would be a way around the decision.
+            if ($link->user_id !== null && strcasecmp($originalSlug, $link->slug) !== 0) {
+                RetiredSlug::hold($originalSlug, LinkModeration::stands($link) ? null : (int) $link->user_id);
             }
         }
         $changes = $this->describeChanges($before, $link);
@@ -416,8 +417,10 @@ class LinkController extends Controller
         $link->comments()->delete();
         $moderated = LinkModeration::stands($link);
         $link->delete();
-        if ($moderated) {
-            RetiredSlug::retire($slug);
+        // Taken down by an admin, the name is free again; deleted by its owner, it is held for them, or for everybody
+        // when the link was under moderation.
+        if ($link->user_id !== null && (int) $link->user_id === (int) auth()->id()) {
+            RetiredSlug::hold($slug, $moderated ? null : (int) $link->user_id);
         }
         $this->links->forgetCache($link);
         $this->logLink($link, 'deleted', "Deleted link: {$slug}", $linkId);
@@ -652,7 +655,7 @@ class LinkController extends Controller
         $payload = [
             'target_url' => $targetUrl,
             'status' => $data['status'],
-            'slug' => $this->prepareSlug($data['slug'] ?? null, $link),
+            'slug' => $this->prepareSlug($data['slug'] ?? null, $link, auth()->id()),
             'folder_id' => blank($data['folder_id'] ?? null) ? null : $data['folder_id'],
             'redirect_type' => $data['redirect_type'] ?? '302',
             'content_warning' => $data['content_warning'] ?? $link?->content_warning ?? 'none',

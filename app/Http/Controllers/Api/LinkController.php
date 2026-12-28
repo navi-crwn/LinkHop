@@ -8,11 +8,13 @@ use App\Services\LinkService;
 use App\Services\PinnedFetch;
 use App\Services\QuotaService;
 use App\Support\EncryptedNoteLink;
+use App\Support\LinkLimits;
 use App\Support\LinkRouting;
 use Hop\Bio\Contracts\ShortlinkCreator;
 use Hop\Safety\LinkSafety;
 use Hop\Safety\UrlGuard;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class LinkController extends Controller
 {
@@ -60,6 +62,9 @@ class LinkController extends Controller
             'is_public' => ['nullable', 'boolean'],
         ]);
         $url = $this->normalizeUrl($data['url']);
+        if ($problem = LinkLimits::hostProblem($url)) {
+            return response()->json(['message' => __($problem), 'errors' => ['url' => [__($problem)]]], 422);
+        }
         if ($reason = app(LinkSafety::class)->rejectionReason($url, (string) ($data['title'] ?? ''))) {
             return response()->json(['message' => $reason, 'errors' => ['url' => [$reason]]], 422);
         }
@@ -101,6 +106,8 @@ class LinkController extends Controller
         }
         try {
             $link = $shortlinks->findOrCreate($user, $url, $data['title'] ?? null);
+        } catch (ValidationException $e) {
+            throw $e; // the address was refused (ShortlinkCreatorAdapter)
         } catch (\Exception $e) {
             report($e);
 

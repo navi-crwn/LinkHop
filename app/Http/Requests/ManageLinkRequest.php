@@ -42,8 +42,8 @@ class ManageLinkRequest extends FormRequest
                 'min:3',
                 'max:48',
                 Rule::unique('links', 'slug')->ignore($linkId),
-                fn ($attribute, $value, $fail) => $value && RetiredSlug::isBlocked($value) && $value !== $this->route('link')?->slug
-                    ? $fail('The slug has already been taken.') : null,
+                fn ($attribute, $value, $fail) => $value && RetiredSlug::isBlocked($value, $ownerId === null ? null : (int) $ownerId) && $value !== $this->route('link')?->slug
+                    ? $fail(RetiredSlug::message()) : null,
                 ReservedSlugs::rule($this->route('link')?->slug),
             ],
             'status' => ['required', Rule::in([Link::STATUS_ACTIVE, Link::STATUS_INACTIVE]), function ($attribute, $value, $fail) use ($linkId) {
@@ -126,28 +126,33 @@ class ManageLinkRequest extends FormRequest
     {
         $validator->after(function ($validator) {
             $url = $this->input('target_url');
+            $link = $this->route('link');
             if ($url && ! filter_var($url, FILTER_VALIDATE_URL)) {
                 $validator->errors()->add('target_url', 'Invalid URL format. Please check the URL format.');
             }
-            if (! $validator->errors()->has('fallback_url') && $problem = LinkLimits::fallbackProblem($this->input('fallback_url'))) {
+            if (! $validator->errors()->has('fallback_url') && $problem = LinkLimits::fallbackProblem($this->input('fallback_url'), $link)) {
                 $validator->errors()->add('fallback_url', $problem);
             }
             // With the store form on, the rules are the form's own (checked by StoreLinks), but everything else
             // LinkRouting::check guards, the A/B variants above all, is checked exactly as without it.
             if (StoreLinks::active($this->all())) {
                 StoreLinks::check($validator, $this->all());
-                LinkRouting::check($validator, ['routing_rules' => []] + $this->all());
+                LinkRouting::check($validator, ['routing_rules' => []] + $this->all(), $link);
             } else {
-                LinkRouting::check($validator, $this->all());
+                LinkRouting::check($validator, $this->all(), $link);
             }
             WhatsAppRotator::check($validator, $this->all());
             DeepLinks::check($validator, $this->all());
             if ($problem = LinkLimits::orderProblem($this->input('starts_at'), $this->input('expires_at'))) {
                 $validator->errors()->add('expires_at', $problem);
             }
-            // A destination on this site's own /l/ path sends visitors in a circle (and counts a click at every turn).
-            if ($url && ! $validator->errors()->has('target_url') && LinkLimits::pointsAtShortLinks($url)) {
+            // A destination on this site's own /l/ path sends visitors in a circle (and counts a click at every turn). A link
+            // saved before that rule keeps its destination (it carries a chip) and its other fields can still be edited.
+            if ($url && ! $validator->errors()->has('target_url') && LinkLimits::pointsAtShortLinks($url) && $url !== $link?->target_url) {
                 $validator->errors()->add('target_url', __('This is already a short link. Paste the final page address instead.'));
+            }
+            if ($url && ! $validator->errors()->has('target_url') && $problem = LinkLimits::hostProblem($url, $link)) {
+                $validator->errors()->add('target_url', __($problem));
             }
             if ($url && ! $validator->errors()->has('target_url')) {
                 $reason = app(LinkSafety::class)->rejectionReason($url, implode(' ', [$this->input('slug'), $this->input('custom_title'), $this->input('custom_description')]));

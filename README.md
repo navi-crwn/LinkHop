@@ -234,7 +234,7 @@ Bio pages are made in BioHop: sign in at [bio.hel.ink](https://bio.hel.ink) with
 
 ## API
 
-API tokens are made at the hub (**HOP ID → Settings → API**) and work in every HOP app; this app reads them from the shared `api_tokens` table through `hop/auth`. A token carries **scopes**: `link:create`, `link:read`, `link:write` (edit and delete; `link:delete` is accepted for delete too) or `link:*` for all of them (a token made before scopes existed has none and may do everything). The API answers at `link.hel.ink/api` (and at `hel.ink/api`, which forwards there until 27 November 2026). The rate limit is per token (100 requests an hour by default).
+API tokens are made at the hub (**HOP ID → Settings → API**) and work in every HOP app; this app reads them from the shared `api_tokens` table through `hop/auth`. A token carries **scopes**: `link:create`, `link:read`, `link:write` (edit and delete; `link:delete` is accepted for delete too) or `link:*` for all of them (a token made before scopes existed has none and may do everything). The API answers at `link.hel.ink/api` (and at `hel.ink/api`, which forwards there until 27 November 2026). The limits belong to the account, so all its tokens share them: 60 requests a minute and 600 an hour, of which 30 a minute and 300 an hour may create or delete (`HOP_API_*` in `.env.example`), and 200 new links a day. Every answer to a valid token carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` (seconds), and the same as `X-RateLimit-*` with a Unix time.
 
 **Create a short link** (`link:create`). This is the call BioHop makes when a bio block wants a short link.
 
@@ -247,7 +247,7 @@ curl -X POST https://link.hel.ink/api/shorten \
 
 | Field | | |
 | --- | --- | --- |
-| `url` | required | The destination (`https://` is added when the scheme is missing). Refused when the safety check flags it. |
+| `url` | required | The destination, with a full host name such as `example.com` (`https://` is added when the scheme is missing). Refused when the safety check flags it. |
 | `alias` | optional | The slug, 3–48 characters of `A-Z a-z 0-9 -` (the rule of the link form); reserved words and taken slugs are refused. Random when omitted. Links made before this rule may hold `_` and keep working. |
 | `folder` | optional | Folder name on the account; created when it does not exist. |
 | `expires_at` | optional | ISO date-time in the future. |
@@ -260,7 +260,7 @@ HTTP 201
           "status": "active", "created_at": "2026-10-28T10:00:00+00:00", "expires_at": null}}
 ```
 
-Errors keep one shape, `{"success": false, "error": "…", "message": "…"}`: `401` unknown or expired token, `403` missing scope, suspended or unverified account, `422` validation (`messages` lists the fields), `429` quota or rate limit.
+Errors keep one shape, `{"success": false, "error": "…", "message": "…"}`: `401` unknown or expired token, `403` missing scope, suspended or unverified account, `422` validation (`messages` lists the fields), `429` daily quota or rate limit (a rate limit also sends `Retry-After` and `retry_after`, in seconds).
 
 **List your links** (`link:read`): `GET /api/me/links?search=&limit=&cursor=` → `{data: [{id, slug, title, url, short_url, created_at}], next}`, only links that still resolve, newest first, up to 50 a page. **Read a link** (`link:read`): `GET /api/links/{slug}` → the same `data` plus `clicks`. **Delete a link** (`link:write`): `DELETE /api/links/{slug}` → `{"success": true}`. Both answer `404` for a slug that is not on the token's account.
 

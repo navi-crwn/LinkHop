@@ -3,10 +3,12 @@
 namespace App\Console\Commands;
 
 use App\Helpers\SocialUrlHelper;
+use App\Jobs\SuspendAtHub;
 use App\Models\AbuseFlag;
 use App\Models\HopApp;
 use App\Models\Link;
 use App\Models\User;
+use App\Services\HubAccounts;
 use App\Services\LinkHopSafety;
 use App\Services\LinkService;
 use App\Services\NotificationService;
@@ -55,6 +57,7 @@ class AbuseScan extends Command
     public function __construct(
         private readonly LinkSafety $safety,
         private readonly LinkService $links,
+        private readonly HubAccounts $hub,
     ) {
         parent::__construct();
     }
@@ -338,6 +341,7 @@ class AbuseScan extends Command
         $scoreLimit = (int) config('safety.thresholds.suspend_user', 100);
         $countLimit = (int) config('safety.suspend_after_disabled_items', 3);
         foreach ($this->owners as $userId => $o) {
+            $reason = "Automatic: highest score {$o['max']}, {$o['disabled']} links or pages disabled";
             if (in_array($userId, $protected, true) || (($o['max'] ?? 0) < $scoreLimit && ($o['disabled'] ?? 0) < $countLimit)) {
                 continue;
             }
@@ -345,13 +349,38 @@ class AbuseScan extends Command
             if (! $user || $user->isSuspended()) {
                 continue;
             }
+            $who = "user #{$user->id} {$user->email} (max score {$o['max']}, {$o['disabled']} items disabled)";
+            // Whoever holds a role on HOP ID is never suspended by a machine: an admin gets the notice and decides.
+            $answer = match (true) {
+                $user->isOwner() || $user->roles()->exists() => HubAccounts::PROTECTED,
+                $this->dryRun => HubAccounts::DONE,
+                default => $this->hub->suspend($user, $reason),
+            };
+            if ($answer === HubAccounts::PROTECTED) {
+                $this->notable[] = 'NOT SUSPENDED, holds a role: '.$who;
+
+                continue;
+            }
+            if ($answer === HubAccounts::UNKNOWN) {
+                $this->notable[] = 'NOT SUSPENDED, the hub does not know this account: '.$who;
+
+                continue;
+            }
             $this->stats['suspended']++;
-            $this->notable[] = "SUSPENDED user #{$user->id} {$user->email} (max score {$o['max']}, {$o['disabled']} items disabled)";
+            $this->notable[] = 'SUSPENDED '.$who;
             $this->record('user', $user->id, $user->id, ['score' => $o['max'], 'signals' => []], AbuseFlag::ACTION_SUSPENDED, $user->email);
             if ($this->dryRun) {
                 continue;
             }
-            $user->forceFill(['status' => User::STATUS_SUSPENDED])->save();
+            // The hub writes the status, tells every app and revokes the API keys. When it cannot be asked, the account is
+            // suspended here at once and the hub is asked again later.
+            if ($answer === HubAccounts::UNAVAILABLE) {
+                $user->forceFill(['status' => User::STATUS_SUSPENDED])->save();
+                // rescue: without a queue (sync) the job runs, and fails, right here; the scan goes on.
+                rescue(function () use ($user, $reason) {
+                    SuspendAtHub::dispatch($user->id, $reason)->delay(now()->addMinutes(10));
+                });
+            }
             // A suspended spammer's remaining links stop resolving too.
             Link::where('user_id', $user->id)->where('status', Link::STATUS_ACTIVE)->get()
                 ->each(function (Link $link) {

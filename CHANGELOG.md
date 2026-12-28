@@ -21,6 +21,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Safety check next to BioHop.** When BioHop is installed next to LinkHop, only BioHop scans the bio pages.
 - **Links you make in a day.** The daily allowance counts every link you made that day, also the ones you deleted again. Deleting a link used to give the place back.
 - **Links that are switched on.** The limit of 1,000 active links now also holds when you switch links on, from the edit page or for several links at once. The page says how many you can have. Links that are on stay on, also above the limit.
+- **API limits.** The limit now belongs to your account and is higher: 60 requests a minute and 600 an hour, of which 30 a minute and 300 an hour may create or delete links. All your tokens share it. Before, each token had 100 requests an hour, and a script found out only when it was refused.
+- **API answers.** Every answer to a valid token says how much is left (RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset). A refusal for too many requests says how many seconds to wait. When a field is wrong, the first reason is now also in message, so BioHop and ShareX can show it.
+- **ShareX.** The config you download now shows the reason when a link could not be made. Download it again to get this.
+- **Deleted and renamed links.** For 90 days nobody else can take the name of a link you deleted or renamed, so visitors with the old address are not sent somewhere else. You can use the name again at once. The names of a deleted account are held too, without keeping whose they were.
+- **Automatic suspension.** When the abuse scan suspends an account, it now asks HOP ID to do it, so the other HOP apps know and API tokens stop as well. If HOP ID cannot be reached, the account is suspended here first and HOP ID is asked again later. Accounts with a role, such as moderators, are never suspended automatically.
+- **Queue health page.** It answers with error 503 when background jobs have stopped, so a monitor can notice. It used to answer 200 either way.
+
+### Security
+
+- **Click statistics.** A click no longer stores the visitor hash that stayed the same every day, only the one that changes daily. Visits can no longer be tied together from day to day. Older clicks still have it until they are deleted after 30 days.
+- **Suspended accounts.** Their short links stop at once. They could keep working for up to five minutes. The same goes for a link that is changed or switched off and was opened with other capital letters.
 
 ### Fixed
 
@@ -31,6 +42,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Safety check, findings an admin dismissed.** A dismissed finding used to keep the link out of every later scan. It now covers only the address and the signs it was about. A hit on the block list is always acted on.
 - **Import links, double click.** Pressing "Create the links" twice, or sending the page again after it broke off, could make every link twice. Each row is now made once. The button is off while the import runs, a second try shows how far the first one is, and an import that stopped halfway has a Continue button for the rest.
 - **Import links, long files.** A long import stops by itself after about 40 seconds and offers to go on, so the web server no longer cuts it off in the middle.
+- **Deleting an account.** All links go, also when there are more than a thousand. Some were left behind without an owner.
+- **Export, unique visitors.** The number is now counted per day, like on the page of the link.
+- **Scheduled jobs.** After a crash or restart, a job such as the abuse scan or the webhook retries could stay off for a whole day. Now it is back within minutes or hours.
+- **Edit link, status.** The status choices are translated, and the reason shows next to them when a link cannot be switched on.
+- **API page.** The whole page is in your language now, and the limits on it are the ones the server really uses. It was almost entirely English. The public API page lists the limits too.
+- **New link, address without an ending.** An address like "nope" is refused with "This is not a complete web address". It used to become a short link to https://nope, which opens nothing. The rule also covers the API, the CSV import, routing rules, A/B split and the fallback address. Links you already have keep working and can still be edited.
+- **Sidebar and top bar.** "Library" in Indonesian, and "New folder", "New tag", "New bio" and the menu and theme buttons in every language, are translated.
+- **Folders and tags with the same name.** If you still have two from before names had to be different, you can save either one without changing its name. The API and the CSV import now put links in the same one, the oldest.
+- **CSV import, default folder.** Links without a folder went to no folder when another folder had the same name as your default one.
+- **Edit link, old link loops.** A link that points at another short link could no longer be saved unless you changed its destination. Its other fields can be edited again.
+- **API, folder.** A folder name over 255 characters is refused with a message. It used to end in a server error.
+- **Home page, API example.** The example used a field name the API does not know. It works now when you copy it.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 

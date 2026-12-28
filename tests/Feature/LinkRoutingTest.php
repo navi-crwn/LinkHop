@@ -213,7 +213,7 @@ test('the same visitor can land on different variants on different links, and wi
 test('a visitor hash is a keyed hash, not the address', function () {
     $link = rtLink(['ab_variants' => [['url' => 'https://example.com/a', 'weight' => 1], ['url' => 'https://example.com/b', 'weight' => 1]]]);
     rtVisit($link->slug, RT_WINDOWS_CHROME, [], '192.0.2.99');
-    expect(LinkClick::first()->getRawOriginal('ip_address'))->not->toContain('192.0.2.99');
+    expect(json_encode(LinkClick::first()->getRawOriginal()))->not->toContain('192.0.2.99');
 });
 
 test('the edit page and the analytics show clicks per variant', function () {

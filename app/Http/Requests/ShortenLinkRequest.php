@@ -63,6 +63,9 @@ class ShortenLinkRequest extends FormRequest
             if ($url && ! $validator->errors()->has('target_url') && LinkLimits::pointsAtShortLinks($url)) {
                 $validator->errors()->add('target_url', __('This is already a short link. Paste the final page address instead.'));
             }
+            if ($url && ! $validator->errors()->has('target_url') && $problem = LinkLimits::hostProblem($url)) {
+                $validator->errors()->add('target_url', __($problem));
+            }
             if ($url && ! $validator->errors()->has('target_url')) {
                 $reason = app(LinkSafety::class)->rejectionReason($url, (string) $this->input('slug'));
                 if ($reason) {

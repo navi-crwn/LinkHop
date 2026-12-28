@@ -62,10 +62,10 @@
                             <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
                                 <x-wordmark class="h-11 w-auto" />
                                 @if ($isAdmin)
-                                    <span class="chip-blue">Admin</span>
+                                    <span class="chip-blue">{{ __('Admin') }}</span>
                                 @endif
                             </a>
-                            <button type="button" class="icon-btn lg:hidden" @click="nav = false" aria-label="Close menu">
+                            <button type="button" class="icon-btn lg:hidden" @click="nav = false" aria-label="{{ __('Close menu') }}">
                                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
                             </button>
                         </div>
@@ -120,7 +120,7 @@
                 {{-- Top bar --}}
                 <header class="sticky top-0 z-30 px-3 pt-3 sm:px-5">
                     <div class="glass flex h-14 items-center gap-2 rounded-2xl px-2 sm:px-3">
-                        <button type="button" class="icon-btn lg:hidden" @click="nav = true" aria-label="Open menu">
+                        <button type="button" class="icon-btn lg:hidden" @click="nav = true" aria-label="{{ __('Open menu') }}">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h10"/></svg>
                         </button>
                         <p class="truncate pl-1 text-sm font-semibold text-ink">{{ $sectionTitle }}</p>
@@ -128,17 +128,17 @@
                             @if (request()->routeIs('bio.*'))
                                 <a href="{{ route('bio.create') }}" aria-label="{{ __('New bio page') }}" class="btn-primary btn-sm">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
-                                    <span class="hidden sm:inline">New bio</span>
+                                    <span class="hidden sm:inline">{{ __('New bio') }}</span>
                                 </a>
                             @elseif (request()->routeIs('folders.index'))
                                 <button type="button" data-call="openFolderModal" aria-label="{{ __('New folder') }}" class="btn-primary btn-sm">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
-                                    <span class="hidden sm:inline">New folder</span>
+                                    <span class="hidden sm:inline">{{ __('New folder') }}</span>
                                 </button>
                             @elseif (request()->routeIs('tags.index'))
                                 <button type="button" data-call="openTagModal" aria-label="{{ __('New tag') }}" class="btn-primary btn-sm">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
-                                    <span class="hidden sm:inline">New tag</span>
+                                    <span class="hidden sm:inline">{{ __('New tag') }}</span>
                                 </button>
                             @else
                                 {{-- Create: the main button opens the lean create dialog; the caret offers the presets
@@ -171,7 +171,7 @@
                                 </div>
                             @endif
                             <x-hop::language-switcher />
-                            <button type="button" data-call="toggleTheme" id="theme-toggle-button" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">
+                            <button type="button" data-call="toggleTheme" id="theme-toggle-button" class="icon-btn" aria-label="{{ __('Switch light or dark theme') }}" title="{{ __('Switch light or dark theme') }}">
                                 <svg class="h-[18px] w-[18px] dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>
                                 <svg class="hidden h-[18px] w-[18px] dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
                             </button>

@@ -135,7 +135,7 @@ it('sends the Settings cards to the matching tabs of the hub settings page', fun
 
     expect($html)->toContain('href="'.hub_url('settings').'#account"')
         ->toContain('href="'.hub_url('settings').'#2fa"')
-        ->toContain('href="'.hub_url('settings').'#api"')
+        ->toContain('href="'.hub_url('settings?scopes=link:create,link:read,link:write').'#api"')
         ->toContain('href="'.hub_url('settings').'#backup"')
         ->not->toContain(hub_url('profile'))
         ->not->toContain('#security"')

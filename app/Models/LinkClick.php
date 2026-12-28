@@ -39,7 +39,10 @@ class LinkClick extends Model
 
     protected $hidden = ['ip_address', 'visitor_hash'];
 
-    /** Stored as a keyed hash only; see VisitorHash. */
+    /**
+     * No longer written: this hash is the same every day, so it could tie one person's visits together. Rows from
+     * before that (clicks:purge deletes them after 30 days) still hold it. Unique visitors come from visitor_hash.
+     */
     protected function ipAddress(): Attribute
     {
         return Attribute::set(fn (?string $value) => VisitorHash::make($value));

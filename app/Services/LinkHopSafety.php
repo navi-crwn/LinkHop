@@ -76,7 +76,7 @@ class LinkHopSafety extends LinkSafety
     }
 
     /** The IPv4 address a host name stands for in a browser: 127.1, 2130706433, 0x7f000001 and 0177.0.0.1 are all one. */
-    private static function ipv4(string $host): ?string
+    public static function ipv4(string $host): ?string
     {
         $parts = explode('.', $host);
         if (count($parts) > 4 || array_filter($parts, fn (string $p) => ! preg_match('/^(0x[0-9a-f]*|[0-9]+)$/', $p)) !== []) {

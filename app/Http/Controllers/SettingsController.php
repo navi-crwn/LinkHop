@@ -121,9 +121,10 @@ class SettingsController extends Controller
                 'Last Clicked',
             ]);
             foreach ($links as $link) {
+                // Per day, like the link's own page: the hash of a visitor changes every day.
                 $uniqueVisitors = $link->clicks()
-                    ->distinct('ip_address')
-                    ->count('ip_address');
+                    ->distinct('visitor_hash')
+                    ->count('visitor_hash');
                 $lastClicked = $link->clicks()
                     ->latest('clicked_at')
                     ->first();

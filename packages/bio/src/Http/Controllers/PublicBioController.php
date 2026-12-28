@@ -103,7 +103,6 @@ class PublicBioController extends Controller
             && Cache::add($dedupKey, true, now()->addMinutes(10))) {
             RateLimiter::hit($ipKey, 600);
             $click = [
-                'ip_address' => $ipAddress,
                 'device' => strtolower($ua['device']),
                 'browser' => $ua['browser'],
                 'referrer' => request()->header('referer'),

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Folder;
 use App\Models\Link;
 use App\Models\QrCode;
+use App\Models\RetiredSlug;
 use App\Models\Tag;
 use App\Models\User;
 use App\Models\WebhookDelivery;
@@ -78,7 +79,8 @@ class UserDeletion
         $bioPages = bio_enabled() ? BioPage::where('user_id', $userId)->get() : collect();
         $bioFiles = $bioPages->flatMap(fn (BioPage $page) => BioUploads::ofPage($page))->all();
 
-        Link::where('user_id', $userId)->each(function (Link $link) use (&$stats) {
+        // By id: the rows go while they are read, and counting pages would step over every second thousand.
+        Link::where('user_id', $userId)->eachById(function (Link $link) use (&$stats) {
             if ($link->qr_code_path) {
                 Storage::disk('public')->delete($link->qr_code_path);
             }
@@ -86,9 +88,11 @@ class UserDeletion
             $link->comments()->delete();
             $link->clicks()->delete();
             $link->delete();
+            RetiredSlug::hold($link->slug, null);
             $this->links->forgetCache($link);
             $stats['links']++;
         });
+        RetiredSlug::forgetOwner($userId);
         $stats['folders'] = Folder::where('user_id', $userId)->delete();
         $stats['tags'] = Tag::where('user_id', $userId)->delete();
         if (bio_enabled()) {

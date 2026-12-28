@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\Route;
 | the shared api_tokens table; `hop.token:{scope}` from hop/auth validates them.
 | A token without scopes (made before scopes existed) may do everything.
 | Scopes used here: link:create, link:read, and link:write for delete (link:delete, which the hub does not offer, is
-| accepted too; ShortenController::destroy checks it). Documented in README, "API".
+| accepted too). `hop.token` also counts the request against the account's allowance (config hop-auth.api) and puts the
+| RateLimit headers on the answer. Documented in README, "API".
 */
 // `Idempotency-Key` (IdempotentRequest) makes a retried create safe; it has to run after the token middleware.
 Route::post('/shorten', [ShortenController::class, 'store'])->middleware(['hop.token:link:create', IdempotentRequest::class]);
@@ -22,7 +23,7 @@ Route::post('/shorten', [ShortenController::class, 'store'])->middleware(['hop.t
 Route::get('/links/{slug}', [ShortenController::class, 'show'])->where('slug', '[A-Za-z0-9_-]+')->middleware('hop.token:link:read');
 // The caller's own live links, newest first, for pickers in the other HOP apps (BioHop's editor): ?search=&limit=&cursor=.
 Route::get('/me/links', [ShortenController::class, 'index'])->middleware('hop.token:link:read');
-Route::delete('/links/{slug}', [ShortenController::class, 'destroy'])->where('slug', '[A-Za-z0-9_-]+')->middleware('hop.token');
+Route::delete('/links/{slug}', [ShortenController::class, 'destroy'])->where('slug', '[A-Za-z0-9_-]+')->middleware('hop.token:link:write,link:delete');
 // The dashboard's own JavaScript (web session, not an API token).
 Route::middleware(['web', 'hop.auth'])->group(function () {
     Route::get('/links', [LinkController::class, 'index']);

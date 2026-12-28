@@ -3,12 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\Folder;
 use App\Models\Link;
 use App\Models\LinkImportRun;
+use App\Models\RetiredSlug;
+use App\Models\Tag;
 use App\Models\User;
 use App\Services\QuotaService;
 use App\Support\ImportTakenOver;
 use App\Support\LinkImport;
+use App\Support\LinkLimits;
 use Hop\Safety\LinkSafety;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -124,13 +128,13 @@ class LinkImportController extends Controller
         $until = now()->addSeconds(max(1, (int) config('limits.import_seconds')));
         $quotas = app(QuotaService::class);
         $safety = app(LinkSafety::class);
-        $ids = [
-            'folders' => $user->folders()->get()->mapWithKeys(fn ($f) => [mb_strtolower($f->name) => $f->id])->all(),
-            'tags' => $user->tags()->get()->mapWithKeys(fn ($t) => [mb_strtolower($t->name) => $t->id])->all(),
-        ];
+        $ids = ['folders' => [], 'tags' => []];
         // An existing name, or a new one while the account has room for it; null when it has not.
-        $named = function (string $what, string $name) use ($user, $userId, $quotas, &$ids): ?int {
-            return $ids[$what][mb_strtolower($name)] ??= $quotas->addWithinCap($userId, $what, fn () => $user->{$what}()->create(['name' => $name]))?->id;
+        $named = function (string $what, string $name) use ($userId, $quotas, &$ids): ?int {
+            $model = $what === 'folders' ? Folder::class : Tag::class;
+
+            return $ids[$what][$name] ??= ($model::named($userId, $name)
+                ?? $quotas->addWithinCap($userId, $what, fn () => $model::namedOrNew($userId, $name)))?->id;
         };
         $defaultFolderId = $user->folders()->where('is_default', true)->value('id');
         // What the account has by now, which can be more than at the preview (the same file uploaded twice).
@@ -146,7 +150,8 @@ class LinkImportController extends Controller
                 $row['status'] === 'error' => 'Skipped: the row has a problem.',
                 ! $run->allow_duplicates && ($row['status'] === 'duplicate' || isset($mine[Link::normalizeUrl($row['destination'])])) => 'Skipped: duplicate.',
                 $quotas->remainingFor($userId) <= 0 => 'Skipped: your link allowance is used up.',
-                default => $safety->rejectionReason($row['destination'], $row['slug']),
+                $row['slug'] !== '' && RetiredSlug::isBlocked($row['slug'], $userId) => 'A link with this name was removed recently. Choose another name.',
+                default => LinkLimits::hostProblem($row['destination']) ?? $safety->rejectionReason($row['destination'], $row['slug']),
             };
             $folderId = $defaultFolderId;
             if ($reason === null && $row['folder'] !== '' && ($folderId = $named('folders', $row['folder'])) === null) {

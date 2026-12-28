@@ -61,7 +61,6 @@ class LogLinkClick implements ShouldQueue
             LinkClick::create([
                 'link_id' => $link->id,
                 'referer' => $this->referer,
-                'ip_address' => $this->ip,
                 'visitor_hash' => VisitorHash::daily($this->ip, $this->userAgent),
                 'source' => in_array($this->source, ClickSource::ALLOWED, true) ? $this->source : ClickSource::DIRECT,
                 'in_app' => $agent['in_app'],
