@@ -5,7 +5,7 @@
 
     <section class="glass-card space-y-3 text-sm text-muted">
         <p>
-            Users, links, bio pages, abuse reports, IP bans, the domain blacklist, SEO and the job queue are managed in
+            Users, links, bio pages, abuse reports, IP bans, the domain blacklist and the job queue are managed in
             <strong class="text-ink">{{ config('hop.control_name') }}</strong>, which talks to this server through the signed HOP admin API.
         </p>
         <p>

@@ -162,14 +162,8 @@
                     @if (auth()->user()->isAdmin() && config('mail.default') === 'log')
                     <div class="rounded-lg border border-yellow-200 bg-yellow-50 p-4 dark:border-yellow-900/30 dark:bg-yellow-900/20">
                         <p class="text-sm text-yellow-800 dark:text-yellow-200">
-                            📧 {{ __("More email notifications will be available once the emailing feature is configured. You'll be able to receive alerts for:") }}
+                            📧 {{ __('Email is not set up on this server, so LinkHop cannot send the email about a destination that stopped answering.') }}
                         </p>
-                        <ul class="mt-2 text-sm text-yellow-800 dark:text-yellow-200 space-y-1">
-                            <li>• {{ __('New link clicks') }}</li>
-                            <li>• {{ __('Suspicious activity') }}</li>
-                            <li>• {{ __('Account security alerts') }}</li>
-                            <li>• {{ __('Weekly/monthly reports') }}</li>
-                        </ul>
                     </div>
                     @endif
                 </div>

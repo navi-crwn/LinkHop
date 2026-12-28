@@ -183,15 +183,13 @@ test('every text the code asks for exists in all nine languages', function () {
 
 test('the nine language files have the same keys, and one way of saying "you" per language', function () {
     $english = translationsOf('en');
-    // The privacy policy and the terms speak formal Indonesian; everything else says "kamu".
-    $legal = file_get_contents(resource_path('views/pages/privacy.blade.php')).file_get_contents(resource_path('views/pages/terms.blade.php'));
     $wrong = [];
     foreach (Locales::codes() as $code) {
         $texts = translationsOf($code);
         expect(array_keys($texts))->toBe(array_keys($english), $code);
         foreach ($texts as $key => $text) {
             $bad = match ($code) {
-                'id' => preg_match('/\bAnda\b/', $text) && ! str_contains($legal, str_replace("'", "\\'", $key)),
+                'id' => preg_match('/\bAnda\b/', $text),
                 // "Sie" can also mean "they" or "it"; a formal verb form or "Ihr" cannot.
                 'de' => preg_match('/\b(Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihres|Ihnen)\b|\b\w+en Sie\b|(?<=[a-zäöüß,] )Sie\b/u', $text),
                 'es' => preg_match('/\b[Uu]sted(es)?\b/', $text),

@@ -6,11 +6,11 @@
   -H "Authorization: Bearer YOUR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"url": "https://example.com", "alias": "my-link"}'</code></pre>
-    <p>{!! __('Fields: <code>url</code> (required), <code>alias</code>, <code>folder</code>, <code>expires_at</code> (ISO date-time), <code>password</code>. The answer is <code>201</code> with the link in <code>data</code>.') !!}</p>
-    <h2 id="read">{{ __('Read and delete') }}</h2>
-    <p>{!! __('<code>GET /api/links/{slug}</code> returns the link with its clicks (<code>link:read</code>). <code>DELETE /api/links/{slug}</code> removes it (<code>link:write</code>).') !!}</p>
+    <p>{!! __('Fields: <code>url</code> (required), :fields. Dates are ISO date-times. What each field takes is on the API page of your <a href=":page">dashboard</a>. The answer is <code>201</code> with the link in <code>data</code>.', ['page' => route('dashboard'), 'fields' => implode(', ', array_map(fn ($field) => '<code>'.$field.'</code>', ['alias', 'title', 'folder', 'expires_at', 'starts_at', 'max_clicks', 'fallback_url', 'password', 'redirect_type', 'routing_rules', 'ab_variants', 'app_links', 'content_warning', 'warning_reason']))]) !!}</p>
+    <h2 id="read">{{ __('List, read and delete') }}</h2>
+    <p>{!! __('<code>GET /api/me/links</code> lists your links that still work, newest first (<code>link:read</code>). <code>GET /api/links/{slug}</code> returns one link with its clicks (<code>link:read</code>). <code>DELETE /api/links/{slug}</code> removes it (<code>link:write</code>).') !!}</p>
     <h2 id="errors">{{ __('Errors') }}</h2>
-    <p>{!! __('One shape, <code>{"success": false, "error": "…", "message": "…"}</code>: <code>401</code> unknown or expired token, <code>403</code> missing scope or suspended account, <code>422</code> validation, <code>429</code> quota or rate limit.') !!}</p>
+    <p>{!! __('One shape, <code>{"success": false, "error": "…", "message": "…"}</code>: <code>401</code> unknown or expired token, <code>403</code> missing scope, suspended account or unconfirmed email address, <code>404</code> no such link on your account, <code>422</code> a wrong field (<code>messages</code> lists the problems of each field), <code>429</code> quota or rate limit.') !!}</p>
     <h2 id="limits">{{ __('Limits') }}</h2>
     @php
         $limits = \Hop\Auth\ApiLimits::account();

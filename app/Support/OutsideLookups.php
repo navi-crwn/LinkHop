@@ -9,6 +9,12 @@ namespace App\Support;
  */
 class OutsideLookups
 {
+    /** The names people know the services by, for the privacy page. */
+    public const NAMES = [
+        'freeipapi' => 'freeipapi.com', 'ipapi' => 'ip-api.com', 'ipapico' => 'ipapi.co', 'ipinfo' => 'ipinfo.io', 'abstractapi' => 'abstractapi.com',
+        'proxycheck' => 'proxycheck.io', 'iphub' => 'iphub.info', 'ipqualityscore' => 'ipqualityscore.com', 'vpnapi' => 'vpnapi.io',
+    ];
+
     public static function allowed(string $service): bool
     {
         return (bool) config('services.visitor_lookups.'.$service, false);

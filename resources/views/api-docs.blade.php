@@ -56,6 +56,8 @@ Content-Type: application/json</code></pre>
                                 <tr><td class="font-mono text-ink">routing_rules</td><td class="text-muted">{{ __('No') }}</td><td class="text-muted">{!! __('Up to :max rules. The first one that fits the visitor decides; everyone else, and every crawler, goes to <code>url</code>. A rule needs a <code>url</code>, which passes the same checks as the main one, and at least one of <code>country</code> (list of ISO codes), <code>language</code> (list, compared with the first Accept-Language entry), <code>device</code> (mobile, tablet, desktop), <code>os</code> (ios, android, windows, macos, linux, chromeos) or <code>browser</code> (chrome, safari, firefox, edge, opera, samsung).', ['max' => \App\Support\LinkRouting::MAX_RULES]) !!}</td></tr>
                                 <tr><td class="font-mono text-ink">ab_variants</td><td class="text-muted">{{ __('No') }}</td><td class="text-muted">{!! __(':min to :max objects with <code>url</code> and a whole-number <code>weight</code> (1 to :weight, default 1). The same visitor always gets the same one. A matching routing rule comes first.', ['min' => \App\Support\AbSplit::MIN, 'max' => \App\Support\AbSplit::MAX, 'weight' => \App\Support\AbSplit::MAX_WEIGHT]) !!}</td></tr>
                                 <tr><td class="font-mono text-ink">app_links</td><td class="text-muted">{{ __('No') }}</td><td class="text-muted">{!! __('Opens the app on iOS and Android. An object with <code>mode</code> and optional <code>ios_store</code> and <code>android_store</code> pages. With <code>auto</code> the destination is recognised (for example YouTube, Spotify, WhatsApp, Telegram, Instagram, X, TikTok, Zoom, App Store or Google Play). With <code>custom</code> you give <code>ios</code>, <code>android</code> or both: a URL scheme, an https app link or an <code>intent://</code> address. Visitors without the app go to the store page or the destination. Desktops and crawlers always get a plain redirect.') !!}</td></tr>
+                                <tr><td class="font-mono text-ink">content_warning</td><td class="text-muted">{{ __('No') }}</td><td class="text-muted">{{ __('none (default), sensitive or adult. Visitors confirm before the page opens.') }}</td></tr>
+                                <tr><td class="font-mono text-ink">warning_reason</td><td class="text-muted">{{ __('No') }}</td><td class="text-muted">{{ __('Up to :max characters, shown with the content warning.', ['max' => 255]) }}</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -90,11 +92,12 @@ Content-Type: application/json</code></pre>
                         <pre tabindex="0" role="region" aria-label="{{ __('Code example') }}" class="{{ $code }}"><code>{
   "success": true,
   "data": {
-    "url": "https://hel.ink/abc123",
+    "url": "https://hel.ink/l/abc123",
     "slug": "abc123",
     "target_url": "https://example.com/...",
     "title": null,
-    "created_at": "2025-12-01T13:30:00Z",
+    "status": "active",
+    "created_at": "2026-12-01T13:30:00Z",
     "expires_at": null
   },
   "message": "Link created successfully"
@@ -120,6 +123,21 @@ Content-Type: application/json</code></pre>
     "url": "https://example.com/page",
     "alias": "mylink"
   }'</code></pre>
+            </section>
+
+            <section id="read" class="glass-card min-w-0 space-y-3">
+                <h2 class="section-title">{{ __('List, read and delete') }}</h2>
+                <div class="overflow-x-auto">
+                    <table class="table-glass">
+                        <thead><tr><th>{{ __('Request') }}</th><th>{{ __('Scope') }}</th><th>{{ __('Notes') }}</th></tr></thead>
+                        <tbody class="text-xs">
+                            <tr><td class="whitespace-nowrap font-mono text-ink">GET /api/me/links</td><td class="whitespace-nowrap font-mono text-muted">link:read</td><td class="text-muted">{!! __('Your links that still work, newest first, up to :max a page. <code>search</code> filters by title, address or slug, <code>limit</code> sets the size of the page, and <code>cursor</code> takes the <code>next</code> of the page before.', ['max' => 50]) !!}</td></tr>
+                            <tr><td class="whitespace-nowrap font-mono text-ink">GET /api/links/{slug}</td><td class="whitespace-nowrap font-mono text-muted">link:read</td><td class="text-muted">{!! __('One link with all its settings and <code>clicks</code>, the total since it was made.') !!}</td></tr>
+                            <tr><td class="whitespace-nowrap font-mono text-ink">DELETE /api/links/{slug}</td><td class="whitespace-nowrap font-mono text-muted">link:write</td><td class="text-muted">{!! __('Deletes the link and its QR code. The name is held for you for :days days.', ['days' => config('shortener.retired_slug_days')]) !!}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-muted">{{ __('A slug that is not on your account answers 404.') }}</p>
             </section>
 
             {{-- Batch D: idempotency keys and webhooks --}}
@@ -251,8 +269,6 @@ const ok = Math.abs(Date.now() / 1000 - Number(req.get('X-LinkHop-Timestamp'))) 
             <section class="glass-card space-y-2">
                 <h2 class="section-title">{{ __('Works with') }}</h2>
                 <div class="flex flex-wrap gap-1.5">
-                    <span class="chip-gray">Flameshot</span>
-                    <span class="chip-gray">Greenshot</span>
                     <span class="chip-gray">Alfred</span>
                     <span class="chip-gray">{{ __('Python and Node scripts') }}</span>
                 </div>
