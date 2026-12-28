@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Forms, every language.** The message under a field you still have to fix is now in your language and calls the field what the page calls it, for example "Destination" instead of "target url". This covers links, folders, tags, webhooks, imports and reports. These messages were in English in all nine languages. The page numbers under long lists are translated too.
+- **A file that is too large.** An import with a file larger than the server takes now opens a page in your language that says nothing was sent and what to do. Before, it was a bare English error page.
+
+### Changed
+
+- **API, error texts.** Error texts stay in English, but some name the field in plain words: "The expiry date has to be in the future." used to say "The expires at field must be a date after now." The keys in the answer (expires_at, target_url and so on) are the same, so read those in your scripts, not the text.
+
+### Fixed
+
+- **Create and edit a link.** A refused address or slug says why in your language, also for the fallback address. "This slug is reserved" and the safety messages were in English there.
+
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
 You can now change several links in one step, pick the period you want in Analytics, and edit a link in tabs.
