@@ -251,7 +251,7 @@ hub_register() {
   local here; here="$(pwd)"
   if [ "$DRY" = 1 ]; then say "   (dry run) cd $HUB_DIR && $PHP_BIN artisan hop:app-add $HOP_SLUG --url $URL --dir $here --port $PORT --print-secret"; return 0; fi
   have "$PHP_BIN" || die "PHP ($PHP_BIN) is needed to add $APP to the hub in $HUB_DIR."
-  (cd "$HUB_DIR" && "$PHP_BIN" artisan list --raw 2>/dev/null | grep -q '^hop:app-add ') \
+  (cd "$HUB_DIR" && "$PHP_BIN" artisan list --raw 2>/dev/null | grep '^hop:app-add ' >/dev/null) \
     || die "The hub in $HUB_DIR is too old to add apps by itself. Update it first:  cd $HUB_DIR && ./update.sh   (then run this again)"
   local s
   s="$(cd "$HUB_DIR" && "$PHP_BIN" artisan hop:app-add "$HOP_SLUG" --url "$URL" --dir "$here" --port "$PORT" --print-secret)" \
@@ -472,8 +472,8 @@ else
 fi
 
 if have "$PHP_BIN"; then
-  D=pdo_sqlite; [ "$DB" = mysql ] && D=pdo_mysql
-  "$PHP_BIN" -m 2>/dev/null | grep -qix "$D" || die "PHP has no $D, which this database needs. Debian/Ubuntu: sudo apt install $([ "$DB" = mysql ] && echo php-mysql || echo php-sqlite3)   (then run this again)"
+  DRIVER=pdo_sqlite; [ "$DB" = mysql ] && DRIVER=pdo_mysql
+  "$PHP_BIN" -m 2>/dev/null | grep -ix "$DRIVER" >/dev/null || die "PHP has no $DRIVER, which this database needs. Debian/Ubuntu: sudo apt install $([ "$DB" = mysql ] && echo php-mysql || echo php-sqlite3)   (then run this again)"
 fi
 # The nightly backup (artisan backup:run) copies the database with these programs. Everything else works without them.
 if [ "$DB" = mysql ]; then

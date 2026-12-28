@@ -131,6 +131,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Numbers in your language.** Counts are written the way your language writes them, 1.200 in German and 1 200 in French, in lists, charts and the map. One click is "1 click", no longer "1 clicks", and the same goes for countries, visitors and rules.
 - **Import.** If the second file you choose cannot be read, the preview of the first one is gone, so you cannot create those links by mistake.
 - **API.** A problem with `alias` is reported under `alias` in `messages`. It used to come under `slug`.
+- **Images and health checks.** They no longer set a session cookie, so a cache in between can keep the images, and a health check every minute leaves nothing behind in the database.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
