@@ -216,7 +216,7 @@
                             <div class="glass-inset rounded-xl p-3">
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-sm font-medium text-ink break-words">{{ $log->text() }}</p>
+                                        <p class="text-sm font-medium text-ink break-words">{{ \App\Support\ActivityText::translate($log->description) }}</p>
                                         {{-- Stored in UTC; shown in the reader's own time zone when a script runs, with the zone named either way.
                                              The parts are listed one by one: dateStyle/timeStyle with timeZoneName makes the formatter throw. --}}
                                         <time datetime="{{ $at->toIso8601ZuluString() }}" class="text-xs tabular-nums text-muted" x-data x-text="new Date($el.dateTime).toLocaleString(document.documentElement.lang || undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })">{{ $at->isoFormat('ll').' '.$at->format('H:i:s') }} UTC</time>

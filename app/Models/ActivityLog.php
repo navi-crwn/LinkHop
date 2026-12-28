@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Support\ActivityText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -21,12 +20,6 @@ class ActivityLog extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    /** The entry in the reader's language; `description` stays English, as it is stored. */
-    public function text(): string
-    {
-        return ActivityText::translate((string) $this->description);
     }
 
     public static function log(string $action, string $model, ?int $modelId, string $description): void

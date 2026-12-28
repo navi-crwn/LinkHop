@@ -106,7 +106,7 @@ if (! function_exists('country_name')) {
             return __('Unknown');
         }
         // The names ICU has for every country, in the reader's language ("Tyskland" is not in a list of twenty).
-        $name = preg_match('/^[A-Za-z]{2}$/', $countryCode) ? \Locale::getDisplayRegion('-'.strtoupper($countryCode), app()->getLocale()) : false;
+        $name = preg_match('/^[A-Za-z]{2}$/', $countryCode) ? Locale::getDisplayRegion('-'.strtoupper($countryCode), app()->getLocale()) : false;
 
         return $name ?: $countryCode;
     }

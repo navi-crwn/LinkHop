@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Edit link, status.** The status choices are translated, and the reason shows next to them when a link cannot be switched on.
 - **API page.** The whole page is in your language now, and the limits on it are the ones the server really uses. It was almost entirely English. The public API page lists the limits too.
 - **New link, address without an ending.** An address like "nope" is refused with "This is not a complete web address". It used to become a short link to https://nope, which opens nothing. The rule also covers the API, the CSV import, routing rules, A/B split and the fallback address. Links you already have keep working and can still be edited.
+- **Edit link, link statistics and Analytics.** Headings, fields, filters, notes, buttons and messages are in your language. Many were English for everyone. Countries, devices and dates are too.
+- **Settings, activity.** Entries are shown in your language, also the ones from before this update.
+- **Pages a visitor sees.** The page before a redirect, the content warning, "link ended" and the error page are translated in full.
+- **Indonesian, German, Chinese and Portuguese texts.** The dashboard and the QR pages now address you in one way: "kamu", "du", "你" and "você". Some texts were formal and others were not, and some Portuguese was European.
 - **Sidebar and top bar.** "Library" in Indonesian, and "New folder", "New tag", "New bio" and the menu and theme buttons in every language, are translated.
 - **Folders and tags with the same name.** If you still have two from before names had to be different, you can save either one without changing its name. The API and the CSV import now put links in the same one, the oldest.
 - **CSV import, default folder.** Links without a folder went to no folder when another folder had the same name as your default one.
