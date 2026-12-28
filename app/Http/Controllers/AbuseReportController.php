@@ -26,7 +26,7 @@ class AbuseReportController extends Controller
         $request->merge(EncryptedNoteLink::scrubInput($request->all()));
         if (! $this->turnstile->verify($request->input('cf-turnstile-response'), $request->ip())) {
             return back()
-                ->withErrors(['turnstile' => 'Security verification failed. Please try again.'])
+                ->withErrors(['turnstile' => __('Security verification failed. Please try again.')])
                 ->withInput();
         }
         $data = $request->validate([
@@ -40,7 +40,7 @@ class AbuseReportController extends Controller
             ->where('created_at', '>=', now()->subMinutes(30))
             ->count();
         if ($alreadyToday >= 3) {
-            return back()->withErrors(['reason' => 'Too many reports have been submitted from this IP address. Please try again later.'])->withInput();
+            return back()->withErrors(['reason' => __('Too many reports have been submitted from this IP address. Please try again later.')])->withInput();
         }
         AbuseReport::create([
             ...$data,

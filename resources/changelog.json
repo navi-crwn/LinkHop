@@ -1,9 +1,127 @@
 {
   "schema": 2,
   "sources": {
-    "LinkHop": "2.6.0"
+    "LinkHop": "2.7.0"
   },
   "entries": [
+    {
+      "kind": "tag",
+      "date": "2026-12-27T00:00:00Z",
+      "title": "Tidy many links at once, and a shorter edit page",
+      "url": "https://github.com/navi-crwn/LinkHop/releases/tag/v2.7.0",
+      "id": "v2.7.0",
+      "app": "LinkHop",
+      "repo": "LinkHop",
+      "version": "2.7.0",
+      "summary": "You can now change several links in one step, pick the period you want in Analytics, and edit a link in tabs.",
+      "items": [
+        {
+          "type": "added",
+          "where": "Links list, several links at once",
+          "text": "Select links and move them to a folder, add a tag, or turn them on or off in one step. A link a moderator switched off stays off. Before, tidying many links meant opening each one."
+        },
+        {
+          "type": "added",
+          "where": "Analytics, period",
+          "text": "Pick 24 hours, 7 days, 30 days, 90 days or your own dates, up to one year. Longer periods are counted per day. The page used to show only fixed hours."
+        },
+        {
+          "type": "added",
+          "where": "Old link loops",
+          "text": "A link that points at another short link now shows \"Points to a short link\". New loops were already refused; for the old ones, the command php artisan links:find-loops lists them, and with --deactivate it turns them off."
+        },
+        {
+          "type": "added",
+          "where": "Admin on a member's link",
+          "text": "The link page and its edit page say \"This link belongs to …\", and when an admin changes or deletes the link, the owner's activity log records it. An admin could change someone's link before without either side seeing it."
+        },
+        {
+          "type": "changed",
+          "where": "Edit link, tabs",
+          "text": "The edit page is split into five tabs inside the card: Basics, Protection and schedule, Routing, Social preview and Note. It is still one form with one Save, so switching tabs keeps what you typed. A dot marks tabs with unsaved changes. If a save is refused, the tab with the problem opens and the page says how many fields need a look. The open tab is kept in the address (#tab-routing). Without JavaScript the sections stack as before. The page used to be about two and a half screens long. The create dialog already showed these parts as separate sheets, so it is unchanged."
+        },
+        {
+          "type": "changed",
+          "where": "One create form",
+          "text": "\"New link\" always opens the same panel on the links list, and the old separate page sends you there. The folder picker has a \"No folder\" choice."
+        },
+        {
+          "type": "changed",
+          "where": "Open destination",
+          "text": "\"Visit\" is now called \"Open destination (not counted)\". It is greyed out, with the reason next to it, when visitors would not reach the page: the link is off, scheduled, ended or has reached its limit."
+        },
+        {
+          "type": "changed",
+          "where": "Phones",
+          "text": "Each row of the links list keeps the date and Copy, and the other actions are in a ⋯ menu. Filters apply as soon as you change them."
+        },
+        {
+          "type": "changed",
+          "where": "Plainer words",
+          "text": "A pasted short link says \"This is already a short link. Paste the final page address instead.\" The redirect types read \"Normal (recommended)\" and \"Permanent (search engines remember it)\", and the guest warning and several labels were rewritten, in all nine languages."
+        },
+        {
+          "type": "changed",
+          "where": "Settings, activity log",
+          "text": "The log shows 25 entries a page with Back and Next, and a type filter (Created, Updated, Deleted) next to the dates. The filters stay on when you change page. It used to show 50 entries in one long column."
+        },
+        {
+          "type": "changed",
+          "where": "Family row",
+          "text": "The sidebar and the footer say \"Part of HEL.ink\" and lead to this install's own hub (hel.ink on the public family). The HOP ID mark next to it now comes from a copy inside LinkHop, so it no longer shows as a broken picture when hel.ink cannot be reached. The row used the old name, always linked to hel.ink, and had an empty mark on self-hosted installs."
+        },
+        {
+          "type": "changed",
+          "where": "Installing",
+          "text": "install.sh asks whether to join an existing HOP hub or to install the HOP hub together with LinkHop. Installing LinkHop on its own is no longer offered, and a clear message explains why. LinkHop adds itself to the hub (php artisan hop:app-add) and to family.list. When the hub runs on the same computer, LinkHop takes the hub's database settings, and if the database is not the hub's, the installer stops with a clear message instead of reporting success. uninstall.sh takes LinkHop off the hub."
+        },
+        {
+          "type": "fixed",
+          "where": "Bio editor, picture blocks",
+          "text": "A picture you upload as a new block no longer shows its file name (like IMG_2041.jpg) under it on your bio page."
+        },
+        {
+          "type": "fixed",
+          "where": "Folders and tags, names",
+          "text": "A second folder or tag with a name you already use is refused with a clear message, when you create it and when you rename one. A refused rename now shows the reason on the page; before, it opened the \"Create new folder\" dialog with the rejected name inside. The messages after creating or renaming a folder or tag appear in your language. Reason: two folders with the same name could not be told apart in the lists and filters."
+        },
+        {
+          "type": "fixed",
+          "where": "Folders and tags pages, language",
+          "text": "The Folders and Tags pages, each folder's and tag's own page and the cookie notice now appear in your language. Before, they stayed in English whatever language you picked."
+        },
+        {
+          "type": "fixed",
+          "where": "Messages in your language",
+          "text": "\"Incorrect password\" on a protected short link, the slug errors, the notes after you create, save or delete a link or add a comment, the daily limit message and the errors on the report form now follow your language. The slug errors used to be in Indonesian for everyone."
+        },
+        {
+          "type": "fixed",
+          "where": "Anything after a short link",
+          "text": "An address such as /l/abc/more now answers \"Link not found\" with a 404, like an unknown link. A trailing slash still opens the link."
+        },
+        {
+          "type": "fixed",
+          "where": "\"No access\" page",
+          "text": "A page you are not allowed to open shows a real LinkHop page with a way back instead of the bare \"403 | FORBIDDEN\" screen."
+        },
+        {
+          "type": "fixed",
+          "where": "Bio editor, rounded picture",
+          "text": "Choosing the rounded shape for the profile picture no longer makes every later save fail, and the public page shows it with rounded corners instead of a circle. Pages that already use it keep working, and the database does not change."
+        },
+        {
+          "type": "fixed",
+          "where": "Imperium",
+          "text": "The LinkHop admin pages in Imperium load again on a hub that has its own APP_KEY. Every admin request used to fail with \"500 The MAC is invalid\". LinkHop now reads the app secrets in the shared database with the hub's key (HOP_HUB_APP_KEY, which install.sh and update.sh copy from the hub's .env). When the key is missing, the signed request is refused instead of ending in a server error."
+        },
+        {
+          "type": "fixed",
+          "where": "Adding LinkHop next to BioHop",
+          "text": "Adding LinkHop to a hub that already runs BioHop no longer stops with \"table bio_pages already exists\". The old bio module is off for new installs (BIO_ENABLED=false), and its migrations, like the moderation tables the hub now creates too, skip whatever is already there."
+        }
+      ]
+    },
     {
       "kind": "tag",
       "date": "2026-11-16T00:00:00Z",

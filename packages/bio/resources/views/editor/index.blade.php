@@ -2960,7 +2960,7 @@ window.bioEditorV2 = function() {
                     const newBlock = {
                         id: Date.now(),
                         type: 'image',
-                        title: file.name || '',
+                        title: '', // the title shows as a caption under the picture: never the file name
                         url: '',
                         content: imageUrl,
                         thumbnail_url: imageUrl,
