@@ -217,7 +217,7 @@
     <div class="lx-wrap lx-two">
         <div class="lx-head"><h2 id="api-title"><span>{{ __('One request.') }} <em>{{ __('One short link.') }}</em></span></h2><p class="h-sub"><span>{{ __('Connect the REST API to your tools and ShareX. Safe to retry with an idempotency key, and signed webhooks tell your own system what happened.') }}</span></p><div class="h-cta"><a class="h-pill dark" href="{{ route('api-docs') }}">{{ __('API') }} ↗</a></div></div>
         <div class="lx-dev">
-            <div class="h-shell"><div class="h-shell-bar"><i></i><i></i><i></i><span>curl</span></div><div class="h-term"><code id="api-curl">curl -X POST https://link.hel.ink/api/shorten -H "Authorization: Bearer $LINKHOP_TOKEN" -H "Idempotency-Key: 7f3c-launch" -d "target_url=https://example.com/launch"</code><button type="button" data-copy-text data-copy-from="#api-curl">{{ __('Copy') }}</button></div><pre data-out><span>{"short_url": "https://hel.ink/l/k7x2m",</span>
+            <div class="h-shell"><div class="h-shell-bar"><i></i><i></i><i></i><span>curl</span></div><div class="h-term"><code id="api-curl">curl -X POST https://link.hel.ink/api/shorten -H "Authorization: Bearer $LINKHOP_TOKEN" -H "Idempotency-Key: 7f3c-launch" -d "url=https://example.com/launch"</code><button type="button" data-copy-text data-copy-from="#api-curl">{{ __('Copy') }}</button></div><pre data-out><span>{"short_url": "https://hel.ink/l/k7x2m",</span>
 <span> "target_url": "https://example.com/launch",</span>
 <span> "clicks": 0}</span>
 <span class="ok">✓ 201 Created</span></pre></div>
