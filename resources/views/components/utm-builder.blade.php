@@ -88,7 +88,7 @@
     <div x-show="open" x-cloak class="{{ $plain ? 'space-y-3' : 'mt-3 space-y-3' }}">
         <p class="text-xs text-muted">{{ __('Add tags to the destination so your analytics can tell where visitors came from. Nothing is saved except the address itself.') }}</p>
         <div>
-            <label class="label">{{ __('Preset') }}</label>
+            <label x-label class="label">{{ __('Preset') }}</label>
             <select x-model="preset" x-on:change="usePreset()" class="input">
                 <option value="">{{ __('Choose a preset') }}</option>
                 <template x-for="p in presets" :key="p.key"><option :value="p.key" x-text="p.label"></option></template>
@@ -96,23 +96,23 @@
         </div>
         <div class="grid gap-3 sm:grid-cols-2">
             <div>
-                <label class="label">utm_source</label>
+                <label x-label class="label">utm_source</label>
                 <input type="text" x-model="f.source" maxlength="100" placeholder="newsletter" class="input">
             </div>
             <div>
-                <label class="label">utm_medium</label>
+                <label x-label class="label">utm_medium</label>
                 <input type="text" x-model="f.medium" maxlength="100" placeholder="email" class="input">
             </div>
             <div>
-                <label class="label">utm_campaign</label>
+                <label x-label class="label">utm_campaign</label>
                 <input type="text" x-model="f.campaign" maxlength="100" placeholder="spring-sale" class="input">
             </div>
             <div>
-                <label class="label">utm_term <span class="font-normal">({{ __('optional') }})</span></label>
+                <label x-label class="label">utm_term <span class="font-normal">({{ __('optional') }})</span></label>
                 <input type="text" x-model="f.term" maxlength="100" class="input">
             </div>
             <div class="sm:col-span-2">
-                <label class="label">utm_content <span class="font-normal">({{ __('optional') }})</span></label>
+                <label x-label class="label">utm_content <span class="font-normal">({{ __('optional') }})</span></label>
                 <input type="text" x-model="f.content" maxlength="100" class="input">
             </div>
         </div>

@@ -146,7 +146,7 @@
                 <p class="stat-value">{{ number_format($totalClicks) }}</p>
                 @if ($previousClicks > 0)
                     @php $delta = (int) round(($totalClicks - $previousClicks) / $previousClicks * 100); @endphp
-                    <p class="mt-0.5 text-xs {{ $delta >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500' }}">{{ $delta >= 0 ? '+' : '' }}{{ $delta }}% {{ __('against the period before') }}</p>
+                    <p class="mt-0.5 text-xs {{ $delta >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">{{ $delta >= 0 ? '+' : '' }}{{ $delta }}% {{ __('against the period before') }}</p>
                 @else
                     <p class="mt-0.5 text-xs text-muted" title="{{ __('Nothing before this period to compare with') }}">—</p>
                 @endif

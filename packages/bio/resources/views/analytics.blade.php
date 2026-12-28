@@ -52,7 +52,7 @@
                     <li class="px-4 py-2">
                         <p class="truncate text-sm text-ink">{{ $click->bioLink->icon ?? '' }} {{ $click->bioLink->title ?? 'Removed link' }}</p>
                         <p class="flex items-center gap-1.5 truncate text-xs text-muted">
-                            @if ($click->country){!! country_flag($click->country) !!}@endif
+                            @if ($click->country){!! country_flag($click->country, country_name($click->country)) !!}@endif
                             <span class="truncate">{{ ucfirst($click->device ?? 'unknown') }} · {{ $click->browser ?? 'unknown' }} · {{ $click->clicked_at?->diffForHumans(null, true) }}</span>
                         </p>
                     </li>

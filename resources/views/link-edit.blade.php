@@ -82,7 +82,7 @@
                                    @input.debounce.350ms="check.run($event.target.value)">
                         </div>
                         <p id="slug-check" x-show="check.state === 'ok' || check.state === 'bad'" x-cloak x-text="check.message" role="status" aria-live="polite"
-                           class="mt-1 text-xs" :class="check.state === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-300'"></p>
+                           class="mt-1 text-xs" :class="check.state === 'ok' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-300'"></p>
                         <p id="slug-qr-note" x-data="{ changed: false }" @input.window="if ($event.target.id === 'slug') changed = $event.target.value !== @js($link->slug)" role="status" class="mt-1 text-xs" :class="changed ? 'font-medium text-amber-700 dark:text-amber-300' : 'text-muted'">{{ __('Changing the slug changes the QR code. The old printed code will stop working.') }}</p>
                     </div>
                     <div>

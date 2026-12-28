@@ -1769,10 +1769,6 @@
     "Is this a mistake? Ask for a review and name the link: :slug": "Это ошибка? Попросите о проверке и укажите ссылку: :slug",
     "Ask for a review": "Попросить о проверке",
     "Choose a date between 2000 and the end of 2037.": "Выберите дату с 2000 года до конца 2037 года.",
-    "Showing": "Показано с",
-    "to": "по",
-    "of": "из",
-    "results": "записей",
     "Pagination Navigation": "Навигация по страницам",
     "Go to page :page": "Перейти на страницу :page",
     "(and :count more error)": "(и ещё :count ошибка)",
@@ -1826,5 +1822,7 @@
     "Deletes the link and its QR code. The name is held for you for :days days.": "Удаляет ссылку и её QR-код. Имя удерживается за вами :days дн.",
     "A slug that is not on your account answers 404.": "На слаг, которого нет в вашем аккаунте, приходит ответ 404.",
     "Email is not set up on this server, so LinkHop cannot send the email about a destination that stopped answering.": "На этом сервере не настроена почта, поэтому LinkHop не может прислать письмо об адресе, который перестал отвечать.",
-    "Times are UTC unless they name a time zone, like 2027-03-31T23:59+07:00.": "Время указано в UTC, если в нём не назван часовой пояс, например 2027-03-31T23:59+07:00."
+    "Times are UTC unless they name a time zone, like 2027-03-31T23:59+07:00.": "Время указано в UTC, если в нём не назван часовой пояс, например 2027-03-31T23:59+07:00.",
+    "Previous page": "Предыдущая страница",
+    "Next page": "Следующая страница"
 }

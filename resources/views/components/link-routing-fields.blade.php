@@ -64,15 +64,15 @@
                 <input type="hidden" x-bind:name="'routing_rules[' + i + '][store]'" x-bind:value="rule.store" x-bind:disabled="!rule.store">
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div>
-                        <label class="label">{{ __('Countries') }}</label>
+                        <label x-label class="label">{{ __('Countries') }}</label>
                         <input type="text" x-model="rule.country" x-bind:name="'routing_rules[' + i + '][country]'" maxlength="120" placeholder="DE, AT, CH" class="input">
                     </div>
                     <div>
-                        <label class="label">{{ __('Languages') }}</label>
+                        <label x-label class="label">{{ __('Languages') }}</label>
                         <input type="text" x-model="rule.language" x-bind:name="'routing_rules[' + i + '][language]'" maxlength="120" placeholder="de, pt-BR" class="input">
                     </div>
                     <div>
-                        <label class="label">{{ __('Device') }}</label>
+                        <label x-label class="label">{{ __('Device') }}</label>
                         <select x-model="rule.device" x-bind:name="'routing_rules[' + i + '][device]'" class="input">
                             @foreach ($devices as $value => $label)
                                 <option value="{{ $value }}">{{ $label }}</option>
@@ -80,7 +80,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="label">{{ __('System') }}</label>
+                        <label x-label class="label">{{ __('System') }}</label>
                         <select x-model="rule.os" x-bind:name="'routing_rules[' + i + '][os]'" class="input">
                             @foreach ($systems as $value => $label)
                                 <option value="{{ $value }}">{{ $label }}</option>
@@ -88,7 +88,7 @@
                         </select>
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="label">{{ __('Browser') }}</label>
+                        <label x-label class="label">{{ __('Browser') }}</label>
                         <select x-model="rule.browser" x-bind:name="'routing_rules[' + i + '][browser]'" class="input sm:w-1/2!">
                             @foreach ($browsers as $value => $label)
                                 <option value="{{ $value }}">{{ $label }}</option>
@@ -97,7 +97,7 @@
                     </div>
                 </div>
                 <div>
-                    <label class="label">{{ __('Send them to') }}</label>
+                    <label x-label class="label">{{ __('Send them to') }}</label>
                     <input type="text" inputmode="url" x-model="rule.url" x-bind:name="'routing_rules[' + i + '][url]'" maxlength="2000" placeholder="https://" class="input">
                 </div>
             </fieldset>
@@ -116,11 +116,11 @@
             <div class="grid grid-cols-[auto_1fr_auto] items-end gap-x-2 gap-y-2 sm:grid-cols-[auto_1fr_5.5rem_auto]">
                 <span class="chip-blue mb-2.5" x-text="String.fromCharCode(65 + i)"></span>
                 <div class="min-w-0">
-                    <label class="label">{{ __('Address') }}</label>
+                    <label x-label class="label">{{ __('Address') }}</label>
                     <input type="text" inputmode="url" x-model="variant.url" x-bind:name="'ab_variants[' + i + '][url]'" maxlength="2000" placeholder="https://" class="input">
                 </div>
                 <div class="order-last col-span-2 col-start-2 sm:order-none sm:col-span-1 sm:col-start-auto">
-                    <label class="label">{{ __('Weight') }} <span class="font-normal" x-text="'(' + ({{ $weightTotal }} > 0 ? Math.round((parseInt(variant.weight) || 0) / {{ $weightTotal }} * 100) : 0) + '%)'"></span></label>
+                    <label x-label class="label">{{ __('Weight') }} <span class="font-normal" x-text="'(' + ({{ $weightTotal }} > 0 ? Math.round((parseInt(variant.weight) || 0) / {{ $weightTotal }} * 100) : 0) + '%)'"></span></label>
                     <input type="number" min="1" max="{{ AbSplit::MAX_WEIGHT }}" inputmode="numeric" x-model="variant.weight" x-bind:name="'ab_variants[' + i + '][weight]'" class="input">
                 </div>
                 <button type="button" class="btn-ghost btn-sm mb-1" x-on:click="{{ $variantsVar }}.splice(i, 1)" aria-label="{{ __('Remove') }}">✕</button>

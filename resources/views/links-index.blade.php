@@ -55,7 +55,7 @@
             <div class="flex gap-2">
                 <button type="button" class="btn-ghost btn-sm sm:hidden" @click="more = !more" :aria-expanded="more.toString()">{{ __('Filters') }}</button>
                 {{-- The folder, tag and sort lists apply as soon as they change; Enter in the search field searches. --}}
-                <button class="sr-only">{{ __('Search') }}</button>
+                <button class="sr-only focus:not-sr-only">{{ __('Search') }}</button>
             </div>
         </form>
 
@@ -87,7 +87,7 @@
         <section class="glass overflow-hidden rounded-2xl">
             @if ($links->count())
                 <div class="hidden items-center gap-3 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted md:flex">
-                    <input type="checkbox" aria-label="{{ __('Select all links') }}" x-model="selectAll" @change="toggleSelectAll()" class="border-slate-400/50 bg-transparent text-indigo-500">
+                    <input type="checkbox" aria-label="{{ __('Select all links') }}" x-model="selectAll" @change="toggleSelectAll()" class="text-indigo-600">
                     <span class="flex-1">{{ __('Link') }}</span>
                     <span class="w-20 text-right">{{ __('Clicks') }}</span>
                     <span class="w-24 text-right">{{ __('Created') }}</span>
@@ -97,7 +97,7 @@
             <div class="divide-glass">
                 @forelse ($links as $link)
                     <div class="list-row flex-wrap md:flex-nowrap" x-show="!deletedLinks.includes('{{ $link->id }}')">
-                        <input type="checkbox" aria-label="{{ __('Select :slug', ['slug' => $link->slug]) }}" value="{{ $link->id }}" x-model="selectedLinks" class="border-slate-400/50 bg-transparent text-indigo-500">
+                        <input type="checkbox" aria-label="{{ __('Select :slug', ['slug' => $link->slug]) }}" value="{{ $link->id }}" x-model="selectedLinks" class="text-indigo-600">
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <a href="{{ route('links.show', $link) }}" class="truncate text-sm font-semibold text-ink hover:text-indigo-600 dark:hover:text-indigo-300">/l/{{ $link->slug }}</a>

@@ -1769,10 +1769,6 @@
     "Is this a mistake? Ask for a review and name the link: :slug": "认为这是误判？请申请复核并注明链接：:slug",
     "Ask for a review": "申请复核",
     "Choose a date between 2000 and the end of 2037.": "请选择 2000 年至 2037 年底之间的日期。",
-    "Showing": "显示第",
-    "to": "至",
-    "of": "条，共",
-    "results": "条",
     "Pagination Navigation": "分页导航",
     "Go to page :page": "前往第 :page 页",
     "(and :count more error)": "（还有 :count 个错误）",
@@ -1826,5 +1822,7 @@
     "Deletes the link and its QR code. The name is held for you for :days days.": "删除链接及其二维码。名称会为你保留 :days 天。",
     "A slug that is not on your account answers 404.": "不在你账号中的后缀会返回 404。",
     "Email is not set up on this server, so LinkHop cannot send the email about a destination that stopped answering.": "此服务器尚未设置邮件，因此 LinkHop 无法发送目标停止响应的通知邮件。",
-    "Times are UTC unless they name a time zone, like 2027-03-31T23:59+07:00.": "时间按 UTC 计算，除非写明时区，例如 2027-03-31T23:59+07:00。"
+    "Times are UTC unless they name a time zone, like 2027-03-31T23:59+07:00.": "时间按 UTC 计算，除非写明时区，例如 2027-03-31T23:59+07:00。",
+    "Previous page": "上一页",
+    "Next page": "下一页"
 }

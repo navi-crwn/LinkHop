@@ -115,6 +115,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Addresses with letters like ä or 日本.** The home page and the link form take addresses such as https://münchen.de/ä. They refused them as invalid, while the API took them. A blocked domain is now also recognised when it is written with other letters.
 - **Abuse reports know their link.** A report is filed under the short link in the address that was reported. The link was missing from many reports, so a guest link with an open report could still be claimed and kept. "Report this link" on the check page fills in the address.
 - **Create dialog and keyboard.** The Create dialog, its option sheets and the dialogs for a new folder or tag take the keyboard when they open, keep Tab inside and give the focus back when they close. The focus stayed on the button behind the dialog and Tab went through the page under it.
+- **Keyboard focus.** Every button, link, tab and field shows a solid line when it is reached with the keyboard. Before, buttons had a pale glow that was hard to see and many links had only what the browser draws.
+- **My links.** Ticked boxes look ticked in the light theme, and empty boxes have an edge you can see.
+- **Sideways scrolling.** Long button texts wrap, so the API page, QR codes and the link page fit the screen in every language. The page numbers under a long list wrap too.
+- **Phone menu.** While the menu is closed, the Tab key no longer goes through its hidden links. Opening it moves the focus into it.
+- **Contrast.** Small grey and green texts on the home page, the information pages, the QR studio and the pages for ended or missing links are darker in the light theme.
+- **Screen readers.** The fields of the Create dialog, the campaign tags, routing rules and WhatsApp numbers are read with their names.
+- **Date fields.** The calendar button of a date field can be seen in the dark theme.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 

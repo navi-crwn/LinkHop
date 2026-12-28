@@ -10,14 +10,14 @@
             <p class="mt-4 text-lg text-slate-600 dark:text-white/75">
                 {!! __('The short link :slug was a guest link and has expired.', ['slug' => '<span class="font-semibold text-blue-600 dark:text-blue-400">'.e($slug).'</span>']) !!}
             </p>
-            <p class="mt-2 text-sm text-slate-500 dark:text-white/60">
+            <p class="mt-2 text-sm text-slate-600 dark:text-white/60">
                 {{ __('Guest links are deleted after :idle days without a click, or after :max days. Ask the person who shared it for a new link.', ['idle' => config('shortener.guest_idle_days'), 'max' => config('shortener.guest_max_days')]) }}
             </p>
             @else
             <p class="mt-4 text-lg text-slate-600 dark:text-white/75">
                 {!! __("The short link :slug doesn't exist or has been disabled.", ['slug' => '<span class="font-semibold text-blue-600 dark:text-blue-400">'.e($slug ?? '?').'</span>']) !!}
             </p>
-            <p class="mt-2 text-sm text-slate-500 dark:text-white/60">
+            <p class="mt-2 text-sm text-slate-600 dark:text-white/60">
                 {{ __('It may have been deleted, expired, or you may have mistyped the URL.') }}
             </p>
             @endif
@@ -43,7 +43,7 @@
             <a href="{{ route('dashboard') }}" class="btn-outline btn-lg">{{ __('Go to dashboard') }}</a>
             @endauth
         </div>
-        <p class="mt-8 border-t border-slate-200 pt-6 text-center text-sm text-slate-500 dark:border-white/10 dark:text-white/60">
+        <p class="mt-8 border-t border-slate-200 pt-6 text-center text-sm text-slate-600 dark:border-white/10 dark:text-white/60">
             {{ __('Need help? Contact us at') }}
             {{-- <!--email_off--> keeps Cloudflare's Email Obfuscation from rewriting the address into "[email protected]". --}}
             <!--email_off--><a href="mailto:{{ config('mail.addresses.support', 'support@hel.ink') }}" class="font-medium text-blue-600 hover:underline dark:text-blue-400">{{ config('mail.addresses.support', 'support@hel.ink') }}</a><!--/email_off-->
