@@ -50,7 +50,7 @@ test('what waits in the old shared queue is taken over, and the jobs of the othe
         ->and(DB::table('jobs')->find($left)->reserved_at)->toBeNull();
     $this->artisan('queue:claim')->expectsOutputToContain('Moved 0 waiting jobs')->assertSuccessful();
 
-    $this->artisan('queue:work', ['--stop-when-empty' => true])->assertSuccessful();
+    $this->artisan('queue:work', ['--stop-when-empty' => true, '--memory' => 2048])->assertSuccessful(); // the whole suite runs in this one process
     expect($link->fresh()->clicks)->toBe(1)->and(DB::table('jobs')->where('queue', 'default')->count())->toBe(4)->and(DB::table('failed_jobs')->count())->toBe(0);
 });
 
