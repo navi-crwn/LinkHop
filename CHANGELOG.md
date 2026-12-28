@@ -136,6 +136,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Your own server on plain http.** With `APP_ENV=production` and an `http://` address, links stay on http. They used to point to https, where nothing answered.
 - **Installer: comments.** A line such as `# KEY=off goes without it` above a setting is no longer mistaken for the setting.
 - **Footer and language menu.** The small grey letters are darker, and a screen reader hears "Language: EN" on the language button.
+- **Phone menu.** The menu no longer covers a page for a moment while it loads.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
