@@ -26,12 +26,18 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\WebhookController;
+use App\Http\Middleware\AutoLogout;
+use App\Http\Middleware\CheckSuspended;
 use App\Http\Middleware\NoIndex;
+use App\Http\Middleware\NoStoreWhenSignedIn;
 use App\Support\CspReport;
 use Hop\Auth\Http\Controllers\EventController;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /*
 |--------------------------------------------------------------------------
@@ -44,17 +50,22 @@ use Illuminate\Support\Facades\Route;
 | build their URLs from PUBLIC_URL; everything else from APP_URL.
 */
 
-Route::middleware('ip.ban')->group(function () {
+// Images and health checks need no session: no cookie on an answer that caches may share, and no row per request.
+$sessionless = [StartSession::class, ShareErrorsFromSession::class, ValidateCsrfToken::class, AutoLogout::class, CheckSuspended::class, NoStoreWhenSignedIn::class];
+
+Route::middleware('ip.ban')->group(function () use ($sessionless) {
     Route::get('/changelog', ChangelogController::class)->middleware('hop.recheck')->name('changelog');
     Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
     // Brand images, all from resources/brand (BrandAssetController). route() links carry a version ({v},
     // see AppServiceProvider) that changes with the files; the plain paths stay for emails and old pages.
     $brandFile = '[a-z0-9-]+\.(png|svg|ico)';
-    Route::get('/brand/{v}/logo.png', [BrandAssetController::class, 'show'])->defaults('file', 'logo.png')->where('v', '[a-f0-9]{8}')->name('brand.logo');
-    Route::get('/brand/{v}/logo-dark.png', [BrandAssetController::class, 'show'])->defaults('file', 'logo-dark.png')->where('v', '[a-f0-9]{8}')->name('brand.logo.dark');
-    Route::get('/brand/{v}/favicon.png', [BrandAssetController::class, 'show'])->defaults('file', 'favicon.png')->where('v', '[a-f0-9]{8}')->name('brand.favicon');
-    Route::get('/brand/{v}/{file}', [BrandAssetController::class, 'show'])->where(['v' => '[a-f0-9]{8}', 'file' => $brandFile])->name('brand.asset');
-    Route::get('/brand/{file}', [BrandAssetController::class, 'legacy'])->where('file', $brandFile);
+    Route::withoutMiddleware($sessionless)->group(function () use ($brandFile) {
+        Route::get('/brand/{v}/logo.png', [BrandAssetController::class, 'show'])->defaults('file', 'logo.png')->where('v', '[a-f0-9]{8}')->name('brand.logo');
+        Route::get('/brand/{v}/logo-dark.png', [BrandAssetController::class, 'show'])->defaults('file', 'logo-dark.png')->where('v', '[a-f0-9]{8}')->name('brand.logo.dark');
+        Route::get('/brand/{v}/favicon.png', [BrandAssetController::class, 'show'])->defaults('file', 'favicon.png')->where('v', '[a-f0-9]{8}')->name('brand.favicon');
+        Route::get('/brand/{v}/{file}', [BrandAssetController::class, 'show'])->where(['v' => '[a-f0-9]{8}', 'file' => $brandFile])->name('brand.asset');
+        Route::get('/brand/{file}', [BrandAssetController::class, 'legacy'])->where('file', $brandFile);
+    });
     // link.hel.ink/: LinkHop's landing (hero animation, guest shortener) for guests, the dashboard once
     // signed in. The HOP family home page is the hub's (hel.ink).
     // hop.recheck: these public pages show the signed-in account, so a stale session is confirmed with the hub (silent,
@@ -183,7 +194,7 @@ Route::get('/health/queue', function () {
         'status' => $heartbeat ? 'ok' : 'stale',
         'last_heartbeat' => $heartbeat,
     ], $heartbeat ? 200 : 503)->header('Cache-Control', 'no-store');
-});
+})->withoutMiddleware($sessionless);
 if (env('E2E_HOOKS') === true && ! app()->isProduction()) {
     require __DIR__.'/e2e.php';
 }
@@ -195,7 +206,7 @@ Route::match(['GET', 'HEAD'], '/l/', function (Request $request) {
     return redirect()->away(rtrim((string) config('app.url'), '/').'/'.($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301);
 });
 // Health check for the watchdog: a plain answer (the framework's default /up page loads a CDN script and font).
-Route::get('/up', fn () => response('ok', 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store']));
+Route::get('/up', fn () => response('ok', 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store']))->withoutMiddleware($sessionless);
 
 // Short links: hel.ink/l/{slug}. GET opens the link, POST submits a link password.
 // NoIndex: no answer of a short link (redirect, preview, password, ended, missing) is ever a search result.

@@ -32,3 +32,9 @@ test('Laravel reads the password that the scripts write', function () {
     expect(Dotenv\Dotenv::parse(file_get_contents($file)))->toBe(['DB_PASSWORD' => 'a\b"c$d']);
     unlink($file);
 });
+
+test('nothing in the scripts overwrites the letters that hold the colours', function (string $script) {
+    preg_match_all('/(?:^|[;\s])(local\s+)?([BDRGYCZ])=/m', file_get_contents(base_path($script)), $found, PREG_SET_ORDER);
+    // once with colour, once empty for a terminal without
+    expect(count($found))->toBe(14);
+})->with(['install.sh', 'update.sh', 'uninstall.sh']);
