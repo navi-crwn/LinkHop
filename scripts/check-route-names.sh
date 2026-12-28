@@ -6,7 +6,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp); trap 'rm -f "$tmp"' EXIT
-php artisan route:list --json > "$tmp"
+# The bio pages have routes only when they are on; without them every bio route name would be reported.
+BIO_ENABLED=${BIO_ENABLED:-true} php artisan route:list --json > "$tmp"
 php -r '
 $names = array_filter(array_column(json_decode(file_get_contents($argv[1]), true), "name"));
 $missing = [];

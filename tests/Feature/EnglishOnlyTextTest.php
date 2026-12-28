@@ -242,6 +242,13 @@ test('a visitor who reads Japanese sees no English on the page of a short link',
     'switched off' => [['status' => Link::STATUS_INACTIVE]],
     'missing' => [[], '/l/no-such-link'],
     'check' => [[], '/check?url=https://hel.ink/l/natsu'],
+    'about' => [[], '/about'],
+    'features' => [[], '/features'],
+    'faq' => [[], '/faq'],
+    'privacy' => [[], '/privacy'],
+    'terms' => [[], '/terms'],
+    'status' => [[], '/status'],
+    'contact' => [[], '/contact'],
 ]);
 
 test('the activity log reads in the language of the page, old entries too', function () {

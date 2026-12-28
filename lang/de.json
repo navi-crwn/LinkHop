@@ -1744,5 +1744,12 @@
     "password changed": "Passwort geändert",
     "QR colours": "QR-Farben",
     "a HOP app": "eine HOP-App",
-    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "Bis zu :max Zeichen. Erscheint in der Vorschau, wenn der Link geteilt wird, und du kannst deine Links danach durchsuchen."
+    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "Bis zu :max Zeichen. Erscheint in der Vorschau, wenn der Link geteilt wird, und du kannst deine Links danach durchsuchen.",
+    "One account for every HOP app.": "Ein Konto für jede HOP-App.",
+    "Short links, QR codes and click analytics.": "Kurzlinks, QR-Codes und Klick-Statistiken.",
+    "One link-in-bio page for everything you do.": "Eine Link-in-Bio-Seite für alles, was du machst.",
+    "Image hosting with albums and direct links.": "Bild-Hosting mit Alben und Direktlinks.",
+    "Encrypted notes you share with a link.": "Verschlüsselte Notizen, die du per Link teilst.",
+    "Convert files in your browser; nothing is uploaded.": "Dateien im Browser umwandeln; nichts wird hochgeladen.",
+    "Make a payment QR and split a bill; nothing leaves your browser.": "Erstelle einen Zahlungs-QR-Code und teile Rechnungen; nichts verlässt deinen Browser."
 }

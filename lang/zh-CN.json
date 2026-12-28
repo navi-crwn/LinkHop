@@ -1744,5 +1744,12 @@
     "password changed": "已更改密码",
     "QR colours": "二维码颜色",
     "a HOP app": "HOP 应用",
-    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "最多 :max 个字符。分享链接时显示在预览中，你也可以用它搜索自己的链接。"
+    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "最多 :max 个字符。分享链接时显示在预览中，你也可以用它搜索自己的链接。",
+    "One account for every HOP app.": "一个账号，适用所有 HOP 应用。",
+    "Short links, QR codes and click analytics.": "短链接、二维码和点击统计。",
+    "One link-in-bio page for everything you do.": "一个链接页，汇集你的一切。",
+    "Image hosting with albums and direct links.": "带相册和直链的图片托管。",
+    "Encrypted notes you share with a link.": "通过链接分享的加密笔记。",
+    "Convert files in your browser; nothing is uploaded.": "在浏览器中转换文件，不上传任何内容。",
+    "Make a payment QR and split a bill; nothing leaves your browser.": "生成付款二维码并分摊账单；所有数据都不会离开你的浏览器。"
 }
