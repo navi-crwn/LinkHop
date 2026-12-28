@@ -88,14 +88,16 @@ rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 
 _ENV_TMP=''
 cleanup_env_tmp() { [ -n "$_ENV_TMP" ] && rm -f "$_ENV_TMP"; _ENV_TMP=''; return 0; }
 set_env() {
-  local f="$1" k="$2" v="$3"
-  case "$v" in *[[:space:]\#\"\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
+  local f="$1" k="$2" v="$3" pat
+  case "$v" in *[[:space:]\#\"\'\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
   _ENV_TMP="$(umask 077; mktemp "$f.XXXXXX")" || return 1
   # cp -p carries over mode and group (and the owner when allowed); its content is replaced next
   if [ -f "$f" ]; then cp -p "$f" "$_ENV_TMP" 2>/dev/null || chmod 600 "$_ENV_TMP"; fi
-  if grep -qE "^#?[[:space:]]*${k}=" "$f" 2>/dev/null; then
+  # A line in use comes before one behind a #: that one can be a sentence about the setting.
+  pat="^#?[[:space:]]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
+  if grep -qE "$pat" "$f" 2>/dev/null; then
     # through the environment: awk -v would read the backslashes in the value as escapes
-    K="$k" V="$v" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]} { if (!d && $0 ~ "^#?[ \t]*" k "=") { print k "=" v; d=1 } else print }' "$f" >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
+    K="$k" V="$v" P="$pat" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]; p=ENVIRON["P"]} { if (!d && $0 ~ p) { print k "=" v; d=1 } else print }' "$f" >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
   else
     { cat "$f" 2>/dev/null || true; printf '%s=%s\n' "$k" "$v"; } >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
   fi
@@ -534,6 +536,12 @@ step "Building the front end" npm run build --silent
 if [ -f .env ] && [ "$DRY" = 0 ]; then
   if confirm ".env already exists. Keep it and only add what is missing?" y; then KEEP_ENV=1; else (umask 077; cp .env ".env.backup-$(date +%Y%m%d%H%M%S)"); KEEP_ENV=0; ok "Old .env saved next to it"; fi
 else KEEP_ENV=0; fi
+# .env.example held made-up Turnstile keys, and older installs copied them: Cloudflare refused every guest link and report.
+no_made_up_keys() {
+  [ "$(get_env .env TURNSTILE_SECRET_KEY)" = your-turnstile-secret-key ] || return 0
+  set_env .env TURNSTILE_SITE_KEY ""; set_env .env TURNSTILE_SECRET_KEY ""; set_env .env TURNSTILE_ENABLED false
+  ok "Took the made-up Turnstile keys out of .env: the guest form works, with rate limits only"
+}
 put() { [ "$(get_env .env "$1")" = "$2" ] || set_env .env "$1" "$2"; }   # a line that is right already stays as it is written
 if [ "$KEEP_ENV" = 0 ] && [ "$DRY" = 0 ]; then
   # Without these keys nothing that is stored encrypted could be read again.
@@ -557,6 +565,13 @@ if [ "$KEEP_ENV" = 0 ] && [ "$DRY" = 0 ]; then
   [ "$DB" = sqlite ] && set_env .env DB_MIGRATIONS_TABLE migrations
   set_env .env LEGACY_SLUG_UNTIL ""
   set_env .env BIO_ENABLED false   # bio pages are BioHop's now; its old copy in packages/bio stays off
+  # The check against bots needs keys from Cloudflare. Without them it is switched off on purpose, or no guest could make a link.
+  if [ -n "${TURNSTILE_SITE_KEY:-}" ] && [ -n "${TURNSTILE_SECRET_KEY:-}" ]; then
+    set_env .env TURNSTILE_ENABLED true; set_env .env TURNSTILE_SITE_KEY "$TURNSTILE_SITE_KEY"; set_env .env TURNSTILE_SECRET_KEY "$TURNSTILE_SECRET_KEY"
+  else
+    set_env .env TURNSTILE_ENABLED false
+    case "$URL" in https://*) warn "No check against bots on the guest form (Cloudflare Turnstile): rate limits only. To add it, set TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY and TURNSTILE_ENABLED=true in .env." ;; esac
+  fi
   OLD_URL=''
   ok "Wrote .env (private to you; never committed)"
 fi
@@ -565,7 +580,7 @@ if [ "$DRY" = 0 ]; then   # the answers above, in a new .env and in one that is 
   if [ "$URL" != "$OLD_URL" ]; then
     set_env .env APP_URL "$URL"
     for k in PUBLIC_URL LINKHOP_URL; do case "$(get_env .env $k)" in ''|"$OLD_URL") put $k "$URL" ;; esac; done   # another domain for short links stays
-    # The apps force https in the "production" environment, so a plain http address (a trial on this computer) runs as "local".
+    # A plain http address (a trial on this computer, a home network) runs as "local".
     # Production logs warnings and up; only a trial on this computer (local) keeps the debug level.
     case "$URL" in https://*) put APP_ENV production; put LOG_LEVEL warning; put SESSION_SECURE_COOKIE true ;; *) put APP_ENV local; put LOG_LEVEL debug; put SESSION_SECURE_COOKIE false ;; esac
   fi
@@ -586,6 +601,7 @@ if [ "$DRY" = 0 ]; then   # the answers above, in a new .env and in one that is 
   fi
 fi
 if [ "$DRY" = 0 ]; then
+  no_made_up_keys
   set_env .env HOP_APP linkhop
   [ -n "$(get_env .env DB_QUEUE)" ] || set_env .env DB_QUEUE linkhop   # its own queue: the hub and BioHop use the same jobs table
   set_env .env HOP_HUB_URL "$HUB_URL"

@@ -21,7 +21,7 @@
     <p>{{ __('We keep your report, your email address and your IP address. The IP address is deleted after :ip days, the report :closed days after it is closed.', ['ip' => \App\Console\Commands\PrunePersonalData::ABUSE_REPORT_IP_DAYS, 'closed' => \App\Console\Commands\PrunePersonalData::CLOSED_ABUSE_REPORT_DAYS]) }}</p>
     <h2>{{ __('What other services see') }}</h2>
     <p>{{ __('The address a link goes to is checked against outside block lists: Spamhaus, and Google Safe Browsing and URLhaus when the owner of the server has set them up. For a guest link the age of the domain is looked up too. They see the address or its domain, not who made the link or who opens it.') }}</p>
-    @if (config('services.turnstile.secret'))
+    @if (\App\Services\TurnstileService::siteKey())
         <p>{{ __('The forms for guest links and reports use Cloudflare Turnstile to keep bots out. Cloudflare receives your IP address when you send one of them.') }}</p>
     @endif
     <p>{{ __('The map in Analytics is loaded from OpenStreetMap, which sees the IP address of the member who opens it.') }}</p>

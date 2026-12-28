@@ -21,7 +21,7 @@
         <div class="min-w-0">
         <div class="h-tool-box {{ $card }} p-2 text-left shadow-xl shadow-indigo-500/10 ring-1 ring-indigo-500/10 dark:shadow-2xl dark:shadow-black/30 dark:ring-0">
             <form
-                x-data="turnstileForm(@js(config('services.turnstile.site_key')))"
+                x-data="turnstileForm(@js(\App\Services\TurnstileService::siteKey()))"
                 x-on:submit="handleSubmit($event)"
                 method="POST"
                 action="{{ route('shorten.store') }}"
@@ -42,7 +42,7 @@
                 </div>
                 {{-- Kept rendered (Turnstile needs a live container); the row grows from 0 to its height when a challenge or an error shows. --}}
                 <div class="grid px-2 transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none"
-                    x-bind:class="challenge || status === 'error' ? 'grid-rows-[1fr] pt-3' : 'grid-rows-[0fr]'">
+                    x-bind:class="challenge || status === 'error' || @js(\App\Services\TurnstileService::missing()) ? 'grid-rows-[1fr] pt-3' : 'grid-rows-[0fr]'">
                     <div class="min-h-0 overflow-hidden">
                         <x-turnstile class="w-[300px] max-w-full max-sm:mx-auto" />
                     </div>

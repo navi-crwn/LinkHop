@@ -39,7 +39,7 @@ class PublicLinkController extends Controller
     public function store(ShortenLinkRequest $request)
     {
         if (! $this->turnstile->verify($request->input('cf-turnstile-response'), $request->ip())) {
-            return back()->withErrors(['turnstile' => __('Security verification failed. Please try again.')])->withInput();
+            return back()->withErrors(['turnstile' => TurnstileService::message()])->withInput();
         }
         $data = $request->validated();
         // The guest policy (config/shortener.php, guest_policy): refuse, or allow with a warning page until scanned.

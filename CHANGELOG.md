@@ -132,6 +132,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Import.** If the second file you choose cannot be read, the preview of the first one is gone, so you cannot create those links by mistake.
 - **API.** A problem with `alias` is reported under `alias` in `messages`. It used to come under `slug`.
 - **Images and health checks.** They no longer set a session cookie, so a cache in between can keep the images, and a health check every minute leaves nothing behind in the database.
+- **Your own server: guest links without captcha keys.** The guest form and the abuse report work on a new install without Cloudflare Turnstile keys. `.env.example` used to hold made-up keys, so Cloudflare refused every guest. The new setting `TURNSTILE_ENABLED=false` goes without the check and keeps the rate limits; `install.sh` sets it when you give no keys and removes the made-up ones from older installs.
+- **Your own server on plain http.** With `APP_ENV=production` and an `http://` address, links stay on http. They used to point to https, where nothing answered.
+- **Installer: comments.** A line such as `# KEY=off goes without it` above a setting is no longer mistaken for the setting.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
