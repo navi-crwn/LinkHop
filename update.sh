@@ -107,6 +107,8 @@ get_env() {
   [ -f "$1" ] || return 0
   sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1 | sed -e '/^"/!b' -e 's/^"//; s/"$//; s/\\\(["$\\]\)/\1/g'
 }
+# A path in a line that is printed for copying: quoted, so that a space in it does not cut it in two.
+q() { printf '%q' "$1"; }
 
 port_free() {
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
@@ -207,7 +209,7 @@ backup_sqlite() {
     (umask 077; cp -p "$dbf" "$out"; [ ! -f "$dbf-wal" ] || cp -p "$dbf-wal" "$out-wal") || { no_backup "Copying the SQLite file failed."; return 0; }
   fi
   chmod 600 "$out" 2>/dev/null || true
-  RESTORE_HINT="cp $out '$dbf'   (stop the queue worker first)"
+  RESTORE_HINT="cp $out $(q "$dbf")   (stop the queue worker first)"
   ok "Database copied to $out"
 }
 backup_mysql() {
@@ -239,7 +241,7 @@ backup_mysql() {
   done
   if [ "$done_" = 1 ]; then
     chmod 600 "$out" 2>/dev/null || true
-    RESTORE_HINT="mysql '$name' < $out   (with the same user as in .env)"
+    RESTORE_HINT="mysql $(q "$name") < $out   (with the same user as in .env)"
     ok "Database dumped to $out"
   else
     rm -f "$out"
@@ -279,12 +281,13 @@ restore_previous() {
 manual_steps() {
   say ""; bad "The site stays in maintenance mode. Nothing more was changed after the failure."
   say "  To go back to the version before this update ($BEFORE):"
+  say "    0. cd $(q "$SELF_DIR")"
   say "    1. Restore the database:  ${RESTORE_HINT:-(restore your own backup)}"
   say "    2. git reset --hard $BEFORE_SHA"
-  say "    3. $PHP_BIN \$(command -v composer) install --no-dev --optimize-autoloader"
+  say "    3. $(q "$PHP_BIN") \$(command -v composer) install --no-dev --optimize-autoloader"
   say "    4. npm ci && npm run build"
-  say "    5. $PHP_BIN artisan optimize:clear && $PHP_BIN artisan up"
-  if [ "$STATE" = migrating ]; then say "  Or, if you can fix the cause: fix it, run  $PHP_BIN artisan migrate --force  and then  $PHP_BIN artisan up."; fi
+  say "    5. $(q "$PHP_BIN") artisan optimize:clear && $(q "$PHP_BIN") artisan up"
+  if [ "$STATE" = migrating ]; then say "  Or, if you can fix the cause: fix it, run  $(q "$PHP_BIN") artisan migrate --force  and then  $(q "$PHP_BIN") artisan up."; fi
   [ -n "$LOCAL_PATCH" ] && say "  Your own changes to tracked files were saved in $LOCAL_PATCH."
   return 0
 }

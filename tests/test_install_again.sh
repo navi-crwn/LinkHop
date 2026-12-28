@@ -115,4 +115,17 @@ sed -i.bak 's/^TURNSTILE_ENABLED=.*//; s/^TURNSTILE_SITE_KEY=.*/TURNSTILE_SITE_K
 check "the made-up keys of an older install are taken out" "$([ "$rc" = 0 ] && ! grep -q your-turnstile "$tmp/app/.env" && has TURNSTILE_ENABLED=false && echo 1 || echo 0)"
 sed -i.bak 's/^TURNSTILE_ENABLED=.*/TURNSTILE_ENABLED=true/; s/^TURNSTILE_SITE_KEY=.*/TURNSTILE_SITE_KEY=mine/; s/^TURNSTILE_SECRET_KEY=.*/TURNSTILE_SECRET_KEY=mine2/' "$tmp/app/.env"; inst
 check "real keys stay" "$(all TURNSTILE_ENABLED=true TURNSTILE_SITE_KEY=mine TURNSTILE_SECRET_KEY=mine2)"
+
+# lines to copy, for a folder with a space and a percent sign in its name; and start.sh next to a copy that still runs
+fresh; mkdir -p "$tmp/my 50% links"; cp -R "$tmp/app/." "$tmp/my 50% links/"
+rc=0; (cd "$tmp/my 50% links" && env -i LK_MODS="" HOME="$tmp" PATH="$tmp/bin:$PATH" PHP_BIN=php NO_FAMILY=1 bash ./install.sh --yes --no-star --hub existing --hub-dir "$tmp/hub" --port 18932 </dev/null) >"$tmp/log" 2>&1 || rc=$?
+line="$(sed -n 's/.*Start it:[^c]*\(cd .*\) && .*/\1/p' "$tmp/log")"
+check "the line to start it can be copied" "$([ "$rc" = 0 ] && (eval "$line" && [ "$(pwd -P)" = "$(cd "$tmp/my 50% links" && pwd -P)" ]) && echo 1 || echo 0)"
+line="$(sed -n 's/.*cron line:.*\* \(cd .*\) && .*/\1/p' "$tmp/log")"   # cron turns \% into % before the shell sees the line
+check "so can the cron line" "$(case "$line" in *\\%*) (eval "$(printf '%s' "$line" | sed 's/\\%/%/g')" && [ "$(pwd -P)" = "$(cd "$tmp/my 50% links" && pwd -P)" ]) && echo 1 || echo 0 ;; *) echo 0 ;; esac)"
+if command -v python3 >/dev/null; then
+  (cd "$tmp" && exec python3 -m http.server 18932 --bind 127.0.0.1 >/dev/null 2>&1) & old=$!; for i in 1 2 3 4 5 6 7 8 9 10; do (exec 3<>/dev/tcp/127.0.0.1/18932) 2>/dev/null && break; sleep 0.3; done
+  : >"$tmp/php"; rc=0; (cd / && PATH="$tmp/bin:$PATH" bash "$tmp/my 50% links/start.sh") >"$tmp/log" 2>&1 || rc=$?; kill "$old" 2>/dev/null || true
+  check "start.sh next to a copy that still runs: says so and starts nothing" "$([ "$rc" = 1 ] && grep -q 'already answers on port 18932' "$tmp/log" && [ ! -s "$tmp/php" ] && echo 1 || echo 0)"
+fi
 exit "$bad"
