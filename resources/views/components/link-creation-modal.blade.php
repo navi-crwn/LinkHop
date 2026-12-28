@@ -470,7 +470,7 @@
                                         <div class="p-4">
                                             <p class="text-sm font-semibold text-slate-900 dark:text-white line-clamp-2" x-text="ogData.title || @js(__('Link Title'))"></p>
                                             <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 line-clamp-3" x-text="ogData.description || @js(__('Link description will appear here when you enter a URL or add custom text'))"></p>
-                                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">hel.ink</p>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-3" dir="ltr">{{ public_host() }}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -887,7 +887,7 @@
                         <div class="p-4 bg-white dark:bg-slate-800">
                             <p class="text-sm font-semibold text-slate-900 dark:text-white line-clamp-2 mb-2" x-text="ogData.title || @js(__('Link Title'))"></p>
                             <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-3" x-text="ogData.description || @js(__('Link description will appear here'))"></p>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">hel.ink</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-3" dir="ltr">{{ public_host() }}</p>
                         </div>
                     </div>
                 </div>

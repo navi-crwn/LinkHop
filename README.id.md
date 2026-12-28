@@ -101,6 +101,7 @@ Semua yang dibutuhkan LinkHop ada di repositori publik: tanpa repositori privat,
 
 - **Urutan pemasangan**: [hub](https://github.com/navi-crwn/HEL.ink) dulu, lalu LinkHop. `./install.sh --hub new` memasang keduanya.
 - **Pengaturan minimum**: `APP_URL`, `PUBLIC_URL`, `HOP_APP=linkhop`, `HOP_HUB_URL`, `HOP_SSO_SECRET` (sama dengan hub), `DB_*` (database hub), `HOP_TRUSTED_HOSTS` (nama host-mu); dengan Imperium: `HOP_CONTROL_URL`.
+- **Jalankan terus**: `php artisan queue:work` (menghitung klik, mengirim email) dan `php artisan schedule:work` (menghapus rincian klik setelah 30 hari, tautan tamu lama, pemeriksaan keamanan ulang, backup setiap malam). Sebagai ganti yang kedua, pakai cron: `* * * * * cd /path/to/LinkHop && php artisan schedule:run`.
 - **Sendiri atau dalam keluarga**: LinkHop tidak berjalan tanpa hub. Dalam keluarga, ia berbagi database dan `HOP_SSO_SECRET` dengan hub.
 - **Tanpa Imperium**: `/admin` hanya menampilkan pemberitahuan. Kelola akun di halaman admin milik hub, dan gunakan API bertanda tangan `/api/hop/*` dan perintah artisan.
 <!-- self-hosting:end -->

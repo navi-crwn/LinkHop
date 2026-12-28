@@ -172,10 +172,13 @@ Google sign-in, two-factor and password reset are the hub's; there is nothing to
 
 **Visitor addresses:** where a visitor comes from is worked out on your own server: the country from Cloudflare's `CF-IPCountry` header when it is in front, the city and the network from a file that `php artisan geolite:update` downloads every week. Outside services are asked only when you switch each one on with its `SEND_VISITOR_IP_TO_…=true` line in `.env.example`; all are off, and a key alone switches nothing on. With them off, a visit counts as VPN or proxy only by the name of its network or when Cloudflare marks it as Tor, so the VPN and proxy numbers in Analytics drop. Nothing is blocked on that number.
 
-**Production:** keep a queue worker running.
+**Production:** keep two commands running, for example as systemd services. The worker counts clicks and sends mail. The scheduler deletes click details after 30 days, removes old guest links, repeats the safety checks and makes the nightly backup.
 ```bash
 php artisan queue:work
+php artisan schedule:work
 ```
+Instead of `schedule:work` a cron line does the same: `* * * * * cd /path/to/LinkHop && php artisan schedule:run >> /dev/null 2>&1`. The backup needs the program `sqlite3` with SQLite, or `mysqldump` with MySQL and MariaDB.
+
 LinkHop's jobs are in the queue `linkhop` (`DB_QUEUE`), because the hub, LinkHop and BioHop use the same `jobs` table. Before they had a queue each, one app's worker could take another's jobs. If your service runs the worker with `--queue=default`, change that to `--queue=linkhop`. Jobs that still wait in the old queue are taken over by themselves (`php artisan queue:claim`, every ten minutes).
 
 </details>

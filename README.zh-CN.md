@@ -99,6 +99,7 @@ LinkHop 所需的一切都在公开仓库中：不需要私有仓库、令牌或
 
 - **安装顺序**：先装[中心](https://github.com/navi-crwn/HEL.ink)，再装 LinkHop。`./install.sh --hub new` 会同时安装两者。
 - **最少设置**：`APP_URL`, `PUBLIC_URL`, `HOP_APP=linkhop`, `HOP_HUB_URL`, `HOP_SSO_SECRET` (与中心相同), `DB_*` (中心的数据库), `HOP_TRUSTED_HOSTS` (你自己的主机名); 使用 Imperium 时: `HOP_CONTROL_URL`。
+- **需要一直运行**：`php artisan queue:work`（统计点击、发送邮件）和 `php artisan schedule:work`（30 天后删除点击明细、清理旧的访客链接、重复安全检查、每晚备份）。后者也可以用 cron 代替：`* * * * * cd /path/to/LinkHop && php artisan schedule:run`。
 - **单独运行或加入家族**：LinkHop 不能脱离中心运行。在家族中，它与中心共用数据库和 `HOP_SSO_SECRET`。
 - **没有 Imperium 时**：`/admin` 只显示一条说明。账户可在中心自己的管理页面中管理，另可使用 签名的 `/api/hop/*` API 和 artisan 命令。
 <!-- self-hosting:end -->

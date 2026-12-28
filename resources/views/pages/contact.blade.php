@@ -30,7 +30,7 @@
 
         <div class="rounded-3xl border border-slate-200/80 bg-white/70 p-6 dark:border-white/10 dark:bg-white/[0.03]">
             <h2 class="text-base font-bold text-slate-900 dark:text-white">{{ __('Email Inquiries') }}</h2>
-            <p class="mt-2 text-sm text-slate-600 dark:text-white/70">{{ __('For inquiries where GitHub is unsuitable, email us at:') }} <!--email_off--><a href="mailto:support@hel.ink" class="font-mono text-sky-600 underline dark:text-sky-400">support@hel.ink</a><!--/email_off-->.</p>
+            <p class="mt-2 text-sm text-slate-600 dark:text-white/70">{{ __('For inquiries where GitHub is unsuitable, email us at:') }} <!--email_off--><a href="mailto:{{ config('mail.addresses.support') }}" class="font-mono text-sky-600 underline dark:text-sky-400">{{ config('mail.addresses.support') }}</a><!--/email_off-->.</p>
         </div>
     </div>
 </x-info-page>

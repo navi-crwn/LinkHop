@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Bio\ShortlinkCreatorAdapter;
 use App\Bio\UrlSafetyAdapter;
 use App\Http\Controllers\BrandAssetController;
+use App\Http\Controllers\RedirectController;
 use App\Http\Middleware\ThrottleByNetwork;
 use App\Models\Link;
 use App\Observers\LinkWebhookObserver;
@@ -15,6 +16,7 @@ use App\Services\UserAgentService;
 use App\Services\UserDeletion;
 use App\Support\ClientNetwork;
 use App\Support\EncryptedNoteLink;
+use App\Support\FamilyApps;
 use Hop\Auth\HopEvents;
 use Hop\Bio\Contracts\GeoLookup;
 use Hop\Bio\Contracts\ShortlinkCreator;
@@ -24,9 +26,12 @@ use Hop\Safety\LinkSafety;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -60,6 +65,14 @@ class AppServiceProvider extends ServiceProvider
             });
         }
         Link::observe(LinkWebhookObserver::class);
+        // Self-hosted: the other apps of this install, for every page and mail that lists them. Not on the way of a visitor
+        // who only follows a short link.
+        Event::listen(function (RouteMatched $event): void {
+            if (! str_starts_with($event->route->getActionName(), RedirectController::class)) {
+                FamilyApps::load();
+            }
+        });
+        View::composer('mail::*', fn () => FamilyApps::load());
         // Account events from the hub (POST /hop/events). hop/auth already ends the sessions and rotates the remember
         // token on session.revoked and account.deleted; these are what LinkHop adds.
         HopEvents::on('account.deleted', function (array $data): void {

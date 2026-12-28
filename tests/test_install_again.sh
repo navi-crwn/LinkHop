@@ -9,16 +9,18 @@ check() { if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; sed 's/^/  
 is() { if "$@" >/dev/null 2>&1; then echo 1; else echo 0; fi; }
 stub() { printf '#!/bin/sh\n%s\n' "$2" >"$tmp/bin/$1"; chmod +x "$tmp/bin/$1"; }
 secret=0123456789012345678901234567890123456789
+mods='ctype curl dom fileinfo filter gd hash iconv intl json libxml mbstring openssl pcre PDO pdo_mysql pdo_sqlite session tokenizer xml zip'
 newsecret=abcdefghijabcdefghijabcdefghijabcdefghij
 
 fresh() {   # a clone, a hub in $tmp/hub, and stand-ins for the programs
   rm -rf "$tmp/bin" "$tmp/app" "$tmp/hub" "$tmp/hel-hub"; mkdir -p "$tmp/bin" "$tmp/app" "$tmp/hub/database"; rm -f "$tmp/cloned" "$tmp/php"
   stub composer :; stub npm :; stub node 'echo v24.0.0'
-  stub git 'case "$*" in *clone*) echo "$*" >>"'"$tmp"'/cloned"; exit 1;; esac; echo v1'
-  stub php 'echo "$*" >>"'"$tmp"'/php"
+  # "git clone" fails, so an unasked download shows; with $tmp/source it copies that folder
+  stub git 'case "$*" in *clone*) echo "$*" >>"'"$tmp"'/cloned"; [ -d "'"$tmp"'/source" ] || exit 1; for d in "$@"; do :; done; mkdir -p "$d"; cp -R "'"$tmp"'/source/." "$d/"; exit 0;; esac; echo v1'
+  stub php 'mods="'"$mods"'"; echo "$*" >>"'"$tmp"'/php"
 case "$*" in
   *PHP_VERSION*) echo 8.4.1 ;;
-  -m) for m in mbstring openssl pdo tokenizer xml ctype fileinfo curl dom intl; do echo $m; done ;;
+  -m) for m in ${LK_MODS:-$mods}; do echo $m; done ;;
   *"list --raw"*) echo "hop:app-add x" ;;
   *hop:app-add*) echo '"$newsecret"' ;;
 esac'
@@ -26,12 +28,13 @@ esac'
   printf 'APP_URL=http://localhost:18930\nAPP_KEY=base64:hubkey\nDB_CONNECTION=sqlite\nDB_DATABASE=%s/hub/database/hub.sqlite\n' "$tmp" >"$tmp/hub/.env"
   : >"$tmp/hub/artisan"; : >"$tmp/hub/database/hub.sqlite"
 }
-inst() { rc=0; (cd "$tmp/app" && env -i HOME="$tmp" PATH="$tmp/bin:$PATH" PHP_BIN=php bash ./install.sh --yes --no-star "$@" </dev/null) >"$tmp/log" 2>&1 || rc=$?; }
+inst() { rc=0; (cd "$tmp/app" && env -i LK_MODS="${LK_MODS:-}" HOP_DB_PASSWORD="${HOP_DB_PASSWORD:-}" HOME="$tmp" PATH="$tmp/bin:$PATH" PHP_BIN=php bash ./install.sh --yes --no-star "$@" </dev/null) >"$tmp/log" 2>&1 || rc=$?; }
 has() { grep -qxF "$1" "$tmp/app/.env"; }
 all() { [ "$rc" = 0 ] || { echo 0; return; }; for l in "$@"; do has "$l" || { echo "missing: $l" >>"$tmp/log"; echo 0; return; }; done; echo 1; }
 
 fresh; inst --hub existing --hub-dir "$tmp/hub" --port 18931 --admin me@example.test
 check "first install" "$(all APP_URL=http://localhost:18931 PUBLIC_URL=http://localhost:18931 LINKHOP_URL=http://localhost:18931 "HOP_HUB_DIR=$tmp/hub" HOP_HUB_URL=http://localhost:18930 "HOP_SSO_SECRET=$newsecret" "DB_DATABASE=$tmp/hub/database/hub.sqlite" DB_QUEUE=linkhop APP_ENV=local MAIL_MAILER=log)"
+check "a new .env hides no app of the family" "$(is grep -qE '^(BIOHOP|PIXELHOP)_ENABLED=false' "$tmp/app/.env" | tr 01 10)"
 echo 'APP_KEY=base64:mine' >"$tmp/key"; sed -i.bak 's#^APP_KEY=.*#APP_KEY=base64:mine#' "$tmp/app/.env"; cp "$tmp/app/.env" "$tmp/before"; rm -f "$tmp/php"
 
 inst
@@ -78,5 +81,28 @@ check "a new hub with --db mysql: refused, nothing downloaded" "$([ "$rc" = 1 ] 
 for o in --port --hub-url --db --mail-host; do
   fresh; inst "$o"
   check "$o without a value: says so and stops" "$([ "$rc" = 2 ] && is grep -q -- "$o needs a value" "$tmp/log" || echo 0)"
+done
+# what is missing is named, with the package that brings it, before anything is downloaded
+fresh; LK_MODS="$(echo "$mods" | sed 's/ gd / /; s/ zip$//')" inst --hub existing --hub-dir "$tmp/hub"
+check "gd and zip missing: named, with their packages" "$([ "$rc" = 1 ] && is grep -qzE 'extensions missing: gd zip.*php-gd php-zip' "$tmp/log" || echo 0)"
+fresh; LK_MODS="$(echo "$mods" | sed 's/ pdo_sqlite / /')" inst --hub existing --hub-dir "$tmp/hub"
+check "no SQLite driver: says so and names its package" "$([ "$rc" = 1 ] && is grep -q 'sudo apt install php-sqlite3 ' "$tmp/log" || echo 0)"
+
+# the script on its own, an empty folder: it downloads LinkHop there and starts without any .env
+fresh; mkdir -p "$tmp/source" "$tmp/empty"; cp "$root/install.sh" "$root/.env.example" "$tmp/source/"; : >"$tmp/source/artisan"; rm "$tmp/app/.env.example" "$tmp/app/artisan"
+inst --dir "$tmp/empty" --hub existing --hub-dir "$tmp/hub" --port 18931
+check "first install in an empty folder" "$([ "$rc" = 0 ] && is grep -qxF APP_URL=http://localhost:18931 "$tmp/empty/.env" || echo 0)"
+rm -rf "$tmp/source" "$tmp/empty"
+
+# a password with a quote, a backslash and a dollar sign: written so that Laravel reads the same password, and still so after
+# a second run. Straight from the file: get_env would undo a fault of set_env.
+pass='a\b"c$d'; line='DB_PASSWORD="a\\b\"c\$d"'
+fresh; HOP_DB_PASSWORD="$pass" inst --hub existing --hub-url https://hub.example.test --hub-secret "$secret" --db mysql --db-host db.example.test --db-name hop --db-user hop --url https://links.example.test
+check "a password like $pass is written whole" "$([ "$rc" = 0 ] && has "$line" && echo 1 || echo 0)"
+inst; check "and stays so when install.sh runs again" "$([ "$rc" = 0 ] && has "$line" && echo 1 || echo 0)"
+for f in install update uninstall; do   # the three scripts carry the same two functions
+  sed -n '/^cleanup_env_tmp()/p; /^set_env()/,/^}/p; /^get_env()/,/^}/p' "$root/$f.sh" >"$tmp/fn"; rm -f "$tmp/x"
+  r="$(cd "$tmp" && P="$pass" bash -c 'set -eu; set -o pipefail; _ENV_TMP=""; . ./fn; v="$(get_env x A)"; [ -z "$v" ]; printf "DB_PASSWORD=\n" >x; set_env x DB_PASSWORD "$P"; [ "$(get_env x DB_PASSWORD)" = "$P" ]; cat x' 2>&1 || true)"
+  echo "$r" >"$tmp/log"; check "$f.sh: no .env yet is no error, and the password goes in and out whole" "$([ "$r" = "$line" ] && echo 1 || echo 0)"
 done
 exit "$bad"

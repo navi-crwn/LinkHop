@@ -92,7 +92,7 @@ Content-Type: application/json</code></pre>
                         <pre tabindex="0" role="region" aria-label="{{ __('Code example') }}" class="{{ $code }}"><code>{
   "success": true,
   "data": {
-    "url": "https://hel.ink/l/abc123",
+    "url": "{{ public_url('l') }}/abc123",
     "slug": "abc123",
     "target_url": "https://example.com/...",
     "title": null,
@@ -195,7 +195,7 @@ X-LinkHop-Signature: sha256=3f7a...c91
   "created_at": "2026-11-05T10:00:00+00:00",
   "data": {
     "link": {
-      "id": 42, "slug": "abc123", "short_url": "https://hel.ink/l/abc123",
+      "id": 42, "slug": "abc123", "short_url": "{{ public_url('l') }}/abc123",
       "target_url": "https://example.com/page", "status": "active",
       "clicks": 0, "max_clicks": null, "expires_at": null, "password_protected": false
     }
@@ -275,7 +275,7 @@ const ok = Math.abs(Date.now() / 1000 - Number(req.get('X-LinkHop-Timestamp'))) 
             </section>
 
             <section class="glass-card flex flex-wrap gap-2">
-                <a href="mailto:support@hel.ink" class="btn-soft btn-sm">{{ __('Email support') }}</a>
+                <a href="mailto:{{ config('mail.addresses.support') }}" class="btn-soft btn-sm">{{ __('Email support') }}</a>
                 <a href="https://github.com/navi-crwn/LinkHop/issues" target="_blank" rel="noopener" class="btn-ghost btn-sm">{{ __('Report an issue') }}</a>
             </section>
         </aside>
