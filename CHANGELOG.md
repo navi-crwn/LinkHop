@@ -135,6 +135,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Your own server: guest links without captcha keys.** The guest form and the abuse report work on a new install without Cloudflare Turnstile keys. `.env.example` used to hold made-up keys, so Cloudflare refused every guest. The new setting `TURNSTILE_ENABLED=false` goes without the check and keeps the rate limits; `install.sh` sets it when you give no keys and removes the made-up ones from older installs.
 - **Your own server on plain http.** With `APP_ENV=production` and an `http://` address, links stay on http. They used to point to https, where nothing answered.
 - **Installer: comments.** A line such as `# KEY=off goes without it` above a setting is no longer mistaken for the setting.
+- **Footer and language menu.** The small grey letters are darker, and a screen reader hears "Language: EN" on the language button.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
