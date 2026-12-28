@@ -4,42 +4,47 @@ namespace App\Services;
 
 use App\Models\Link;
 use App\Models\User;
+use App\Support\ClientNetwork;
+use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class QuotaService
 {
-    public function incrementIpUsage(string $ip): array
-    {
-        $minuteKey = "quota:ip:minute:{$ip}:".now()->format('YmdHi');
-        $dayKey = "quota:ip:day:{$ip}:".now()->format('Ymd');
-        $minute = Cache::increment($minuteKey);
-        $day = Cache::increment($dayKey);
-        Cache::put($minuteKey, $minute, now()->addMinute());
-        Cache::put($dayKey, $day, now()->endOfDay());
-
-        return [$minute, $day];
-    }
-
+    /** Whether this connection may make another guest link. Asking changes nothing: countGuestLink() counts the ones made. */
     public function checkGuestLimits(string $ip): bool
     {
-        $limits = config('limits');
-        [$perMinute, $perDay] = $this->incrementIpUsage($ip);
-        if ($perMinute > $limits['ip']['creates_per_minute'] || $perDay > $limits['ip']['creates_per_day']) {
-            return false;
-        }
-        $todayKey = "quota:guest:day:{$ip}:".now()->format('Ymd');
-        $totalKey = "quota:guest:total:{$ip}";
-        $today = Cache::increment($todayKey);
-        $total = Cache::increment($totalKey);
-        Cache::put($todayKey, $today, now()->endOfDay());
-        Cache::put($totalKey, $total, now()->addDays(7));
-        if ($today > $limits['guest']['max_links_per_day'] || $total > $limits['guest']['max_total_links']) {
-            return false;
+        foreach ($this->guestCounters($ip) as $key => [$max]) {
+            if ((int) Cache::get($key) >= $max) {
+                return false;
+            }
         }
 
         return true;
+    }
+
+    /** Called once for every link a guest made. */
+    public function countGuestLink(string $ip): void
+    {
+        foreach ($this->guestCounters($ip) as $key => [, $until]) {
+            // add() first: a counter that does not exist yet cannot be raised on the database cache store
+            Cache::add($key, 0, $until);
+            Cache::increment($key);
+        }
+    }
+
+    /** @return array<string, array{0: int, 1: CarbonInterface}> cache key => [limit, when the counter starts over] */
+    private function guestCounters(string $ip): array
+    {
+        $ip = ClientNetwork::key($ip);
+        $limits = config('limits');
+
+        return [
+            "quota:ip:minute:{$ip}:".now()->format('YmdHi') => [(int) $limits['ip']['creates_per_minute'], now()->addMinute()],
+            "quota:guest:day:{$ip}:".now()->format('Ymd') => [min((int) $limits['ip']['creates_per_day'], (int) $limits['guest']['max_links_per_day']), now()->endOfDay()],
+            "quota:guest:week:{$ip}" => [(int) $limits['guest']['max_total_links'], now()->addDays(7)],
+        ];
     }
 
     /** What an account can have only so many of, and the config key (limits.user) that says how many. */

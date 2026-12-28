@@ -13,6 +13,7 @@ use App\Models\Link;
 use App\Models\LinkClick;
 use App\Models\User;
 use App\Services\LinkService;
+use App\Support\ClientNetwork;
 use App\Support\GuestDigest;
 use App\Support\LinkModeration;
 use App\Support\ServerErrorAlert;
@@ -21,6 +22,7 @@ use Hop\Bio\Models\BioLink;
 use Hop\Bio\Models\BioPage;
 use Hop\Bio\Support\BioUploads;
 use Hop\Safety\Models\DomainBlacklist;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -421,13 +423,17 @@ class HopContentController extends Controller
                 if (! filter_var($ip, FILTER_VALIDATE_IP)) {
                     return $this->fail('bad_params', 'params.ip must be an IP address', 422);
                 }
+                // The full address is kept, one spelling each: the hub and older apps compare it as it stands. Here it holds for its whole network.
+                $ip = ClientNetwork::address($ip);
                 $ban = IpBan::updateOrCreate(['ip_address' => $ip], ['reason' => (string) ($p['reason'] ?? $request->input('reason') ?? ''), 'expires_at' => ! empty($p['expires_at']) ? $p['expires_at'] : null]);
                 IpBan::forgetCache($ip);
                 HopAudit::create($audit + ['params' => $p]);
 
                 return response()->json(['ok' => true, 'data' => ['id' => $ban->id, 'ip' => $ip]]);
             case 'unban':
-                $n = IpBan::where('ip_address', (string) ($p['ip'] ?? ''))->orWhere('id', (int) ($p['id'] ?? 0))->get()->each(function (IpBan $b) {
+                // Any ban inside the same network keeps the person out, so lifting one lifts them all.
+                $ip = (string) (($p['ip'] ?? '') ?: IpBan::find((int) ($p['id'] ?? 0))?->ip_address);
+                $n = ($ip === '' ? new Collection : ClientNetwork::rows(IpBan::query(), $ip))->each(function (IpBan $b) {
                     IpBan::forgetCache($b->ip_address);
                     $b->delete();
                 })->count();
@@ -435,7 +441,8 @@ class HopContentController extends Controller
 
                 return response()->json(['ok' => true, 'data' => ['deleted' => $n]]);
             case 'unwatch':
-                $n = IpWatchlist::where('ip_address', (string) ($p['ip'] ?? ''))->orWhere('id', (int) ($p['id'] ?? 0))->delete();
+                $ip = (string) (($p['ip'] ?? '') ?: IpWatchlist::find((int) ($p['id'] ?? 0))?->ip_address);
+                $n = $ip === '' ? 0 : ClientNetwork::rows(IpWatchlist::query(), $ip)->each->delete()->count();
                 HopAudit::create($audit + ['params' => $p]);
 
                 return response()->json(['ok' => true, 'data' => ['deleted' => $n]]);

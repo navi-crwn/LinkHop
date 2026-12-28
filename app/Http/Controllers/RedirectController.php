@@ -8,6 +8,7 @@ use App\Models\RetiredSlug;
 use App\Services\LinkService;
 use App\Services\UserAgentService;
 use App\Support\ClickSource;
+use App\Support\ClientNetwork;
 use App\Support\DeepLinks;
 use App\Support\EncryptedNoteLink;
 use App\Support\LinkRouting;
@@ -63,7 +64,7 @@ class RedirectController extends Controller
         if ($link->requiresPassword() && session($passwordKey) !== hash('sha256', $link->password_hash)) {
             if ($request->isMethod('post')) {
                 $request->validate(['password' => ['required', 'string']]);
-                $key = 'link-password:'.$link->id.':'.$request->ip();
+                $key = 'link-password:'.$link->id.':'.ClientNetwork::key($request->ip());
                 if (RateLimiter::tooManyAttempts($key, 10)) {
                     return back()->withErrors(['password' => 'Too many attempts. Try again in '.ceil(RateLimiter::availableIn($key) / 60).' min.']);
                 }

@@ -88,7 +88,7 @@ Route::middleware('ip.ban')->group(function () {
         Route::post('links/bulk', BulkLinkController::class)->middleware('throttle:30,1,links-bulk')->name('links.bulk');
         // Guest links made in this browser before signing in (hop_claim cookie): one claim, rate limited.
         Route::post('links/claim', GuestClaimController::class)->middleware('throttle:6,1,link-claim')->name('links.claim');
-        Route::post('links/fetch-og', [LinkController::class, 'fetchOgData'])->name('links.fetch-og');
+        Route::post('links/fetch-og', [LinkController::class, 'fetchOgData'])->middleware('throttle:30,1,fetch-og')->name('links.fetch-og');
         // CSV import and the editor helpers (slug check, command palette): above the links resource, whose {link} would catch them.
         Route::get('links/import', [LinkImportController::class, 'show'])->name('links.import');
         Route::get('links/import/sample', [LinkImportController::class, 'sample'])->name('links.import.sample');

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Limits and bans for IPv6.** Limits and bans now count a whole IPv6 connection (its /64) as one visitor. A connection has so many addresses that a new one per request used to get around both. Bans that are already there hold for the connection they were given to, and lifting one lifts every ban on that connection. IPv4 is as before, and visitor counts do not change.
 - **Links that a moderator switched off or marked.** The owner can no longer switch such a link on or choose a weaker content warning. A stronger warning is fine, and a link you switched off yourself stays yours to switch on. The name of such a link does not become free when it is deleted or renamed.
 - **Safety check of links.** New and changed links are scanned every hour as before. In the same run, up to 300 older links now have their turn with the outside lists of harmful sites, so an address that turns bad later is found too. The terms and the feature page say it this way. On your own server the numbers are LINK_RESCAN_PER_RUN and LINK_RESCAN_SECONDS in .env.
 - **Safety check next to BioHop.** When BioHop is installed next to LinkHop, only BioHop scans the bio pages.
@@ -23,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Short links without an account.** The limit per connection was asked once in 10 minutes, and on a server that keeps its cache in the database it never counted at all. It now counts every link a guest makes.
+- **Title and preview of a page.** LinkHop reads at most the first 512 KB of a page for its title and preview, and an account can ask for 30 a minute.
+- **QR code after a rename.** Changing the name of a link left the picture of its old QR code on the server. The old file is now deleted.
 - **Safety check, every address of a link.** The check looked at the main destination only. It now covers routing rules, A/B addresses, the fallback, app addresses and the WhatsApp rotator, both when a link is saved and in the scans after that.
 - **Safety check, findings an admin dismissed.** A dismissed finding used to keep the link out of every later scan. It now covers only the address and the signs it was about. A hit on the block list is always acted on.
 - **Import links, double click.** Pressing "Create the links" twice, or sending the page again after it broke off, could make every link twice. Each row is now made once. The button is off while the import runs, a second try shows how far the first one is, and an import that stopped halfway has a Continue button for the rest.

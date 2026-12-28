@@ -5,9 +5,9 @@ namespace App\Services;
 use App\Models\AbuseFlag;
 use App\Models\GuestLinkLog;
 use App\Models\Link;
+use App\Support\ClientNetwork;
 use App\Support\GuestDestination;
 use App\Support\PhishingShape;
-use App\Support\VisitorHash;
 
 /**
  * What a guest (no account) may shorten, on top of hop/safety's rules for everyone (config/shortener.php,
@@ -38,7 +38,7 @@ class GuestLinkPolicy
     public function decide(string $url, ?string $ip): array
     {
         $cfg = (array) config('shortener.guest_policy', []);
-        $hash = VisitorHash::make($ip);
+        $hash = $ip === null || $ip === '' ? null : ClientNetwork::hash($ip);
         $allow = fn (?string $status, ?bool $burst = null) => [
             'allowed' => true, 'reason' => null, 'message' => null, 'safety_status' => $status,
             'creator_hash' => $hash, 'burst' => $burst ?? false,

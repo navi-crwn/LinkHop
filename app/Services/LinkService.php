@@ -38,6 +38,11 @@ class LinkService
             $qr = $this->overlayLogo($qr, $link->qr_logo_url);
         }
         Storage::disk('public')->put($path, $qr);
+        // The link has a new name: the picture under the old one is nobody's now, unless another link took that name.
+        $old = $link->qr_code_path;
+        if ($old && $old !== $path && ! Link::where('qr_code_path', $old)->whereKeyNot($link->id)->exists()) {
+            Storage::disk('public')->delete($old);
+        }
         $link->forceFill(['qr_code_path' => $path])->saveQuietly();
     }
 

@@ -249,7 +249,6 @@ class HopContentApiTest extends TestCase
         $id = IpBan::where('ip_address', '203.0.113.50')->value('id');
         $this->signed('POST', '/api/hop/x/ip/actions', ['action' => 'unban', 'params' => ['id' => $id]])->assertOk();
         $this->assertNotSame(403, $visit()->getStatusCode());
-        $this->assertSame('ip-ban:203.0.113.50', IpBan::cacheKey('203.0.113.50'));
     }
 
     public function test_ip_and_domain_extensions(): void

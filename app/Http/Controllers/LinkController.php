@@ -23,7 +23,6 @@ use App\Support\QrPng;
 use App\Support\Reminders;
 use App\Support\RemoteUrl;
 use App\Support\WhatsAppRotator;
-use GuzzleHttp\Client;
 use Hop\Safety\UrlGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -718,18 +717,7 @@ class LinkController extends Controller
             ], 422);
         }
         try {
-            $client = new Client([
-                'timeout' => 10,
-                'curl' => PinnedFetch::curl($request->url),
-                'verify' => true,
-                'allow_redirects' => false,
-            ]);
-            $response = $client->get($fetchUrl, [
-                'headers' => [
-                    'User-Agent' => 'Mozilla/5.0 (compatible; HEL.ink/1.0; +https://hel.ink)',
-                ],
-            ]);
-            $html = (string) $response->getBody();
+            $html = PinnedFetch::page($fetchUrl, 10, 'Mozilla/5.0 (compatible; HEL.ink/1.0; +https://hel.ink)');
             $ogData = [
                 'title' => '',
                 'description' => '',

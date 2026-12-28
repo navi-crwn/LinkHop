@@ -9,7 +9,6 @@ use App\Services\PinnedFetch;
 use App\Services\QuotaService;
 use App\Support\EncryptedNoteLink;
 use App\Support\LinkRouting;
-use GuzzleHttp\Client;
 use Hop\Bio\Contracts\ShortlinkCreator;
 use Hop\Safety\LinkSafety;
 use Hop\Safety\UrlGuard;
@@ -126,13 +125,7 @@ class LinkController extends Controller
             return response()->json(['title' => null], 422);
         }
         try {
-            $client = new Client(['timeout' => 5, 'curl' => PinnedFetch::curl($url), 'verify' => true, 'allow_redirects' => false]);
-            $response = $client->get($url, [
-                'headers' => [
-                    'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-                ],
-            ]);
-            $html = (string) $response->getBody();
+            $html = PinnedFetch::page($url, 5, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36');
             if (preg_match('/<title>(.*?)<\/title>/i', $html, $matches)) {
                 return response()->json(['title' => html_entity_decode(trim($matches[1]))]);
             }

@@ -29,7 +29,7 @@ Route::middleware(['web', 'hop.auth'])->group(function () {
     Route::post('/shorten-web', [LinkController::class, 'shorten'])->middleware(['throttle:shorten', 'quota']);
     // POST /api/bio/shorten is registered by the hop/bio package (packages/bio/routes/bio.php) when bio is on.
     // Utility to fetch title from URL
-    Route::post('/utils/fetch-title', [LinkController::class, 'fetchTitle']);
+    Route::post('/utils/fetch-title', [LinkController::class, 'fetchTitle'])->middleware('throttle:30,1,fetch-title');
 });
 // Content moderation for the HOP control center (Imperium): links, the abuse
 // queue, IP bans, the domain blacklist and site settings (HOP App Protocol,
