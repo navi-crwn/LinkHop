@@ -214,8 +214,9 @@ backup_sqlite() {
     warn "No consistent copy possible (sqlite3 is not installed and VACUUM INTO failed): copying the file as it is. Stop the queue worker first if the site is busy."
     (umask 077; cp -p "$dbf" "$out"; [ ! -f "$dbf-wal" ] || cp -p "$dbf-wal" "$out-wal") || { no_backup "Copying the SQLite file failed."; return 0; }
   fi
-  chmod 600 "$out" 2>/dev/null || true
-  RESTORE_HINT="cp $out $(q "$dbf")   (stop the queue worker first)"
+  chmod 600 "$out" 2>/dev/null || true; [ ! -f "$out-wal" ] || chmod 600 "$out-wal"
+  # -wal and -shm next to the database belong to the state of now, not to the copy
+  RESTORE_HINT="rm -f $(q "$dbf-wal") $(q "$dbf-shm") && cp $out $(q "$dbf")$([ ! -f "$out-wal" ] || echo " && cp $out-wal $(q "$dbf-wal")")   (stop the queue worker first)"
   ok "Database copied to $out"
 }
 backup_mysql() {

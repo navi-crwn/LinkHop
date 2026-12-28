@@ -216,7 +216,7 @@ rm_() { for p in "$@"; do if [ -e "$p" ] || [ -L "$p" ]; then if [ "$DRY" = 1 ];
 [ "$DRY" = 1 ] || "$PHP_BIN" artisan queue:restart >/dev/null 2>&1 || true
 rm_ vendor node_modules public/build public/hot public/storage start.sh bootstrap/cache/*.php
 if [ "$PURGE" = 1 ]; then
-  rm_ .env .env.backup-* backups/database-*.sqlite backups/database-*.sql backups/local-changes-*.patch storage/app/changelog.json storage/app/GeoLite2-*.mmdb
+  rm_ .env .env.backup-* backups/database-*.sqlite backups/database-*.sqlite-wal backups/database-*.sql backups/local-changes-*.patch storage/app/changelog.json storage/app/GeoLite2-*.mmdb
   [ "$DRY" = 1 ] || rmdir backups 2>/dev/null || true
   # The .gitignore files in these folders belong to the program: without them update.sh sees a changed copy and stops.
   for d in storage/app/public storage/app/private storage/app/backup-temp storage/logs storage/framework/sessions storage/framework/cache; do

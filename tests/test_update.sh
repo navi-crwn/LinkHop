@@ -10,7 +10,7 @@ stub() { printf '#!/bin/sh\n%s\n' "$2" >"$tmp/bin/$1"; chmod +x "$tmp/bin/$1"; }
 g() { git -c user.name=t -c user.email=t@example.test -c init.defaultBranch=main "$@"; }
 mkdir -p "$tmp/bin" "$tmp/source"
 stub composer :; stub npm :; stub node 'echo v24.0.0'; stub sqlite3 'case "$*" in *integrity*) echo ok ;; *.backup*) f=${2#*\'"'"'}; : >"${f%\'"'"'}" ;; esac'
-stub php 'echo "$*" >>"'"$tmp"'/php"; case "$*" in *PHP_VERSION*) echo 8.4.1 ;; -m) printf "pdo_sqlite\n" ;; esac'
+stub php 'echo "$*" >>"'"$tmp"'/php"; [ ! -e "'"$tmp"'/broken" ] || case "$*" in *VACUUM*|*migrate*) exit 1 ;; esac; case "$*" in *PHP_VERSION*) echo 8.4.1 ;; -m) printf "pdo_sqlite\n" ;; esac'
 cp "$root/update.sh" "$root/.gitignore" "$tmp/source/"; : >"$tmp/source/artisan"
 (cd "$tmp/source" && g init -q && g add -A && g commit -qm one); g clone -q "$tmp/source" "$app"
 (cd "$tmp/source" && echo new >news && g add -A && g commit -qm two)
@@ -34,4 +34,9 @@ fi
 sed -i.bak 's/^BIOHOP_ENABLED=.*/BIOHOP_ENABLED=false/; s/^PIXELHOP_ENABLED=.*/PIXELHOP_ENABLED=false/' "$app/.env"
 run
 check "nothing runs: no such warning, and BioHop left out on purpose stays out" "$([ "$rc" = 0 ] && grep -qx BIOHOP_ENABLED=false "$app/.env" && grep -q migrate "$tmp/php" && ! grep -q 'still answers' "$tmp/log" && grep -q 'start it again' "$tmp/log" && echo 1 || echo 0)"
+
+# the tables cannot be updated, and only a plain copy was possible: the steps back name the copy and its -wal file
+stub sqlite3 'exit 1'; : >"$tmp/broken"; echo wal >"$tmp/disk/hub.sqlite-wal"; (cd "$tmp/source" && echo newer >news && g commit -qam three); run
+line="$(sed -n 's/.*Restore the database:  \(.*\)   (stop.*/\1/p' "$tmp/log")"; copy="$(cd "$app" && ls -t backups/database-*.sqlite | sed -n 1p)"; db="$(printf %q "$tmp/disk/hub.sqlite")"
+check "a failed update: the copy is whole, and the steps back are right" "$([ "$rc" = 1 ] && [ "$(cat "$app/$copy-wal")" = wal ] && [ "$line" = "rm -f $db-wal $db-shm && cp $copy $db && cp $copy-wal $db-wal" ] && echo 1 || { echo "$line" >>"$tmp/log"; echo 0; })"
 exit "$bad"
