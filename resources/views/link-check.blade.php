@@ -109,7 +109,7 @@
                         @endif
                         <p class="mt-5 border-t border-white/10 pt-4 text-xs text-white/70">
                             {{ $link->user_id ? __('Created :time.', ['time' => $link->created_at?->diffForHumans()]) : __('Created :time by a guest.', ['time' => $link->created_at?->diffForHumans()]) }}
-                            {{ __('Something wrong?') }} <a href="{{ route('report.create', ['slug' => $link->slug]) }}" class="underline hover:text-white">{{ __('Report this link') }}</a>.
+                            {{ __('Something wrong?') }} <a href="{{ route('report.create', ['url' => $link->short_url]) }}" class="underline hover:text-white">{{ __('Report this link') }}</a>.
                         </p>
                         @break
                 @endswitch

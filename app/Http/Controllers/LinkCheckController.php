@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Link;
 use App\Support\AbSplit;
+use App\Support\OwnAddress;
 use App\Support\WhatsAppRotator;
 use Hop\Bio\Models\BioPage;
 use Hop\Safety\LinkSafety;
@@ -27,18 +28,10 @@ class LinkCheckController extends Controller
 
     private function resolve(string $input, LinkSafety $safety): array
     {
-        // Both the app host (APP_URL) and the public host (PUBLIC_URL) are ours.
-        $ownHosts = array_unique([preg_replace('/^www\./', '', strtolower((string) parse_url(config('app.url'), PHP_URL_HOST))), strtolower(public_host())]);
-        $path = $input;
-        if (preg_match('#^https?://#i', $input) || preg_match('#^[^/\s]+\.[^/\s]+(?:/|$)#', $input)) {
-            $url = parse_url(preg_match('#^https?://#i', $input) ? $input : 'https://'.$input);
-            $host = strtolower($url['host'] ?? '');
-            if (! in_array(preg_replace('/^www\./', '', $host), $ownHosts, true)) {
-                return ['type' => 'foreign', 'host' => $host];
-            }
-            $path = $url['path'] ?? '';
+        $path = OwnAddress::path($input);
+        if ($path === null) {
+            return ['type' => 'foreign', 'host' => OwnAddress::host($input)];
         }
-        $path = trim(strtok($path, '?#') ?: '', '/');
 
         if (preg_match('#^b/([A-Za-z0-9]+)$#', $path, $m)) {
             if (! bio_enabled()) {
