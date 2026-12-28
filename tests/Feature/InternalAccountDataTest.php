@@ -236,9 +236,13 @@ test('the purge needs no user row: links that still point at a vanished account 
     // id that has no user (the test runs in a transaction, where the check is only put off until commit).
     $user = accountWithData('gone01');
     $ghost = $user->id + 1000;
-    DB::statement('PRAGMA defer_foreign_keys = ON');
+    $sqlite = DB::getDriverName() === 'sqlite';
+    DB::statement($sqlite ? 'PRAGMA defer_foreign_keys = ON' : 'SET FOREIGN_KEY_CHECKS = 0');
     foreach (['links', 'folders', 'tags', 'webhook_endpoints', 'api_idempotency_keys'] as $table) {
         DB::table($table)->where('user_id', $user->id)->update(['user_id' => $ghost]);
+    }
+    if (! $sqlite) {
+        DB::statement('SET FOREIGN_KEY_CHECKS = 1');
     }
     expect(User::find($ghost))->toBeNull()->and(rowsLeftFor($ghost)['links'])->toBe(1);
 
