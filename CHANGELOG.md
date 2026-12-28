@@ -102,6 +102,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Links removed by an admin.** The name of a link that an admin or the abuse scan deletes stays closed for 90 days, like every other name. It was free at once, so somebody else could take it and catch the visitors of the old link.
 - **Running it yourself, one database for several apps.** The hub, LinkHop and BioHop took jobs from the same queue, so a click or a message could end up with an app that cannot read it and get lost or arrive minutes late. LinkHop has its own queue now ("linkhop", DB_QUEUE), and takes over what still waits in the old one. If your worker runs with --queue=default, change that to --queue=linkhop.
 - **Running install.sh again on your own server.** It keeps the hub, the database, the address, the port, the mail settings and the keys of the LinkHop that is there, unless you give a flag. Before, install.sh --yes installed a second, empty hub and pointed LinkHop at its database, so all links and accounts seemed gone. An option without its value gets a clear message, and so does a new hub with --db mysql, which became SQLite without a word. Database passwords with $, " or \ work now.
+- **uninstall.sh --purge.** It no longer says that it deletes the database, which is the hub's and always stayed. It also removes the copies of .env, which hold passwords, and leaves the files of LinkHop itself alone, so update.sh works in the same folder afterwards.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
