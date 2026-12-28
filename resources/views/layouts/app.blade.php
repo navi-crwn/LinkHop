@@ -54,8 +54,9 @@
             <div x-data="{ nav: false }" x-init="$watch('nav', open => $nextTick(() => (open ? $refs.navClose : $refs.navOpen).focus({ preventScroll: true })))" @keydown.escape.window="nav = false" class="lg:pl-68">
                 {{-- Sidebar: floating glass panel on desktop, drawer on mobile --}}
                 <div x-show="nav" x-cloak x-transition.opacity @click="nav = false" class="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-xs lg:hidden"></div>
-                <aside class="fixed inset-y-0 left-0 z-50 w-68 p-3 transition-[translate,visibility] duration-300 lg:translate-x-0"
-                       :class="nav ? 'translate-x-0' : '-translate-x-full max-lg:invisible'"
+                {{-- Closed on phones from the first paint: Alpine takes the two classes off when the menu opens. --}}
+                <aside class="fixed inset-y-0 left-0 z-50 w-68 p-3 transition-[translate,visibility] duration-300 -translate-x-full max-lg:invisible lg:translate-x-0"
+                       :class="{ '-translate-x-full max-lg:invisible': ! nav }"
                        @click="if ($event.target.closest('a')) nav = false">
                     <div class="glass flex h-full flex-col rounded-3xl">
                         <div class="flex h-16 items-center justify-between px-5">

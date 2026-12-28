@@ -113,3 +113,13 @@ test('the closed phone menu takes no Tab stop; opened it has the focus and gives
   await expect(opener).toBeFocused();
   await context.close();
 });
+
+test('on a phone the menu is closed from the first paint, before any script has run', async ({ browser }) => {
+  const { page, context } = await open(browser, { member: true, width: 390 });
+  await context.route(/\/build\/assets\/app-.*\.js/, route => route.abort());
+  await page.goto('/dashboard');
+  await expect(page.locator('aside')).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 800 });   // on a wide screen it is always there
+  await expect(page.locator('aside')).toBeInViewport();
+  await context.close();
+});
