@@ -16,6 +16,7 @@ use App\Services\GuestLinkPolicy;
 use App\Services\LinkService;
 use App\Support\ClientNetwork;
 use App\Support\GuestDigest;
+use App\Support\LinkLimits;
 use App\Support\LinkModeration;
 use App\Support\ServerErrorAlert;
 use Carbon\Carbon;
@@ -439,9 +440,20 @@ class HopContentController extends Controller
                 if (! filter_var($ip, FILTER_VALIDATE_IP)) {
                     return $this->fail('bad_params', 'params.ip must be an IP address', 422);
                 }
+                $until = null;
+                if (! blank($p['expires_at'] ?? null)) {
+                    if (validator($p, ['expires_at' => 'string|date'])->fails()) {
+                        return $this->fail('bad_params', 'params.expires_at must be a date, for example 2027-01-31 or 2027-01-31T18:00:00Z', 422);
+                    }
+                    // In the zone the column is kept in; the offset of an ISO date would otherwise be dropped.
+                    $until = Carbon::parse($p['expires_at'])->setTimezone(config('app.timezone'));
+                    if ($until->isPast() || $until->gt(LinkLimits::DATES[1])) {
+                        return $this->fail('bad_params', 'params.expires_at must be in the future and before 2038', 422);
+                    }
+                }
                 // The full address is kept, one spelling each: the hub and older apps compare it as it stands. Here it holds for its whole network.
                 $ip = ClientNetwork::address($ip);
-                $ban = IpBan::updateOrCreate(['ip_address' => $ip], ['reason' => (string) ($p['reason'] ?? $request->input('reason') ?? ''), 'expires_at' => ! empty($p['expires_at']) ? $p['expires_at'] : null]);
+                $ban = IpBan::updateOrCreate(['ip_address' => $ip], ['reason' => (string) ($p['reason'] ?? $request->input('reason') ?? ''), 'expires_at' => $until]);
                 IpBan::forgetCache($ip);
                 HopAudit::create($audit + ['params' => $p]);
 
