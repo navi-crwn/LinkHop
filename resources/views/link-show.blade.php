@@ -272,7 +272,7 @@
                         $proxyBadge = $click->is_proxy ? '<span class="chip-red">'.e(__('Proxy')).'</span>' : '<span class="chip-green">'.e(__('Clean')).'</span>';
                         return [
                             'id' => $click->id,
-                            'time' => ($click->clicked_at ?? $click->created_at)->translatedFormat('j M H:i'),
+                            'time' => local_date($click->clicked_at ?? $click->created_at, 'MMMdHm'),
                             'location' => $location,
                             'device' => click_label($ua['device'] ?? '-'),
                             'referrer' => Str::limit($click->referer ?? click_label('(direct)'), 25),

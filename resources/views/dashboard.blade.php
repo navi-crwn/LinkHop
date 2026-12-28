@@ -96,7 +96,7 @@
                         @php $d = now()->subDays(6 - $i); @endphp
                         <div class="flex min-w-0 flex-1 flex-col items-center gap-1">
                             <div class="flex w-full flex-1 items-end">
-                                <div class="w-full rounded-t-md bg-indigo-500/80" style="height: {{ max(4, round($n / $week['max'] * 100)) }}%" title="{{ $d->translatedFormat('D j M') }}: {{ $n }}"></div>
+                                <div class="w-full rounded-t-md bg-indigo-500/80" style="height: {{ max(4, round($n / $week['max'] * 100)) }}%" title="{{ local_date($d, 'MMMEd') }}: {{ $n }}"></div>
                             </div>
                             <span class="text-[10px] text-muted">{{ $d->isoFormat('dd') }}</span>
                         </div>

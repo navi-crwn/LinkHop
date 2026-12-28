@@ -64,7 +64,7 @@ class AnalyticsController extends Controller
             ->orderBy('bucket')
             ->get()
             ->mapWithKeys(fn ($row) => [
-                Carbon::parse($row->bucket)->translatedFormat($daily ? 'j M' : 'H:i') => (int) $row->total,
+                local_date(Carbon::parse($row->bucket), $daily ? 'MMMd' : 'Hm') => (int) $row->total,
             ]);
         // Top links only ranks links that still work; expired/disabled ones are listed separately.
         $topLinks = $clicksQuery
