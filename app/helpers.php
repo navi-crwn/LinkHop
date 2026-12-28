@@ -162,3 +162,27 @@ if (! function_exists('local_date')) {
         return IntlDateFormatter::formatObject(IntlCalendar::fromDateTime(DateTime::createFromInterface($date), $locale), $pattern, $locale);
     }
 }
+
+if (! function_exists('default_mailbox')) {
+    /**
+     * The address config/mail.php uses when .env names none. hel.ink's own servers use the mailboxes at hel.ink. No other
+     * server may write there or send its visitors there: its notices go to the owner, and visitors see the sender address.
+     */
+    function default_mailbox(string $name): string
+    {
+        $host = strtolower((string) parse_url((string) env('APP_URL', ''), PHP_URL_HOST));
+        if ($host === 'hel.ink' || str_ends_with($host, '.hel.ink')) {
+            return $name.'@hel.ink';
+        }
+        $sender = (string) env('MAIL_FROM_ADDRESS', 'hello@example.com');
+
+        return $name === 'support' ? $sender : (string) (env('ADMIN_EMAIL') ?: env('SUPERADMIN_EMAIL') ?: $sender);
+    }
+}
+if (! function_exists('with_support_address')) {
+    /** A translated text that names support@hel.ink, with this install's own address in it. */
+    function with_support_address(string $html): string
+    {
+        return str_replace('support@hel.ink', e((string) config('mail.addresses.support')), $html);
+    }
+}

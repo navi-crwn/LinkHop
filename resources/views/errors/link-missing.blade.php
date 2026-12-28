@@ -46,7 +46,7 @@
         <p class="mt-8 border-t border-slate-200 pt-6 text-center text-sm text-slate-600 dark:border-white/10 dark:text-white/60">
             {{ __('Need help? Contact us at') }}
             {{-- <!--email_off--> keeps Cloudflare's Email Obfuscation from rewriting the address into "[email protected]". --}}
-            <!--email_off--><a href="mailto:{{ config('mail.addresses.support', 'support@hel.ink') }}" class="font-medium text-blue-600 hover:underline dark:text-blue-400">{{ config('mail.addresses.support', 'support@hel.ink') }}</a><!--/email_off-->
+            <!--email_off--><a href="mailto:{{ config('mail.addresses.support') }}" class="font-medium text-blue-600 hover:underline dark:text-blue-400">{{ config('mail.addresses.support') }}</a><!--/email_off-->
         </p>
     </div>
 </x-marketing-layout>

@@ -122,6 +122,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Contrast.** Small grey and green texts on the home page, the information pages, the QR studio and the pages for ended or missing links are darker in the light theme.
 - **Screen readers.** The fields of the Create dialog, the campaign tags, routing rules and WhatsApp numbers are read with their names.
 - **Date fields.** The calendar button of a date field can be seen in the dark theme.
+- **Installer: passwords.** A database or mail password with a backslash, a quote or a dollar sign is saved as you typed it. Before, a backslash could get lost, and LinkHop could not sign in to the database.
+- **Installer: PHP extensions.** It checks everything LinkHop needs, `gd` and `zip` included, and names the packages to install. Before, Composer could stop half-way on a clean Ubuntu. It also says when the program for the nightly backup (`sqlite3` or `mysqldump`) is missing.
+- **Your own server without https.** Pages load their styles and scripts at a plain `http://` address, for example on a home network.
+- **Your own server: the other apps.** NoteHop, FileHop, PayHop, BioHop and PixelHop show up in the app switcher once they are installed next to LinkHop, and Imperium shows up for admins.
+- **Your own server: mail.** Notices about reports, broken links and backups go to you, and visitors see your support address (`SUPPORT_EMAIL`). Without a setting they used to go to hel.ink.
+- **Self-hosting guide.** The README says in all nine languages that the scheduler has to run too, and `.env.example` lists the settings for limits, safety checks, trusted hosts and mail addresses.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 

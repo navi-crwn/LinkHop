@@ -99,6 +99,7 @@ Todo lo que LinkHop necesita está en repositorios públicos: ningún repositori
 
 - **Orden de instalación**: primero el [hub](https://github.com/navi-crwn/HEL.ink), luego LinkHop. `./install.sh --hub new` instala ambos.
 - **Ajustes mínimos**: `APP_URL`, `PUBLIC_URL`, `HOP_APP=linkhop`, `HOP_HUB_URL`, `HOP_SSO_SECRET` (el del hub), `DB_*` (la base de datos del hub), `HOP_TRUSTED_HOSTS` (tus nombres de host); con Imperium: `HOP_CONTROL_URL`.
+- **Déjalos en marcha**: `php artisan queue:work` (cuenta los clics y envía los correos) y `php artisan schedule:work` (borra los detalles de los clics a los 30 días y los enlaces de invitado antiguos, repite las comprobaciones de seguridad y hace la copia de cada noche). En lugar del segundo puedes usar cron: `* * * * * cd /path/to/LinkHop && php artisan schedule:run`.
 - **Solo o en la familia**: LinkHop no funciona sin un hub. En la familia comparte la base de datos y el `HOP_SSO_SECRET` del hub.
 - **Sin Imperium**: `/admin` muestra un aviso. Gestiona las cuentas en las páginas de administración del propio hub y usa la API firmada `/api/hop/*` y los comandos artisan.
 <!-- self-hosting:end -->

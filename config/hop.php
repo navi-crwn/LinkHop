@@ -46,7 +46,9 @@ return [
     'ticket_ttl' => 120,
 
     // The apps, in launcher order. `url` empty: the app is not configured and is
-    // skipped everywhere (launcher, SSO, watchdog).
+    // skipped everywhere (launcher, SSO, watchdog). On a self-hosted install an address on hel.ink counts as not
+    // configured, and the apps that are installed next to this one are read from the hub's `apps` table
+    // (App\Support\FamilyApps).
     'apps' => [
         'linkhop' => [
             'name' => 'LinkHop',
@@ -96,6 +98,30 @@ return [
             'color' => 'sky',
             'repo' => null,
             'enabled' => (bool) env('PIXELHOP_ENABLED', true),
+        ],
+        'notehop' => [
+            'name' => 'NoteHop',
+            'tagline' => 'Encrypted notes you share with a link.',
+            'url' => env('NOTEHOP_URL', 'https://note.hel.ink'),
+            'icon' => 'note',
+            'color' => 'emerald',
+            'enabled' => (bool) env('NOTEHOP_ENABLED', true),
+        ],
+        'filehop' => [
+            'name' => 'FileHop',
+            'tagline' => 'Convert files in your browser; nothing is uploaded.',
+            'url' => env('FILEHOP_URL', 'https://file.hel.ink'),
+            'icon' => 'file',
+            'color' => 'amber',
+            'enabled' => (bool) env('FILEHOP_ENABLED', true),
+        ],
+        'payhop' => [
+            'name' => 'PayHop',
+            'tagline' => 'Make a payment QR and split a bill; nothing leaves your browser.',
+            'url' => env('PAYHOP_URL', 'https://pay.hel.ink'),
+            'icon' => 'pay',
+            'color' => 'teal',
+            'enabled' => (bool) env('PAYHOP_ENABLED', true),
         ],
     ],
 

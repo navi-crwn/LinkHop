@@ -34,7 +34,7 @@
                     @csrf
                     <div>
                         <label for="freport-1" class="label">{{ __('Page address') }}</label>
-                        <input id="freport-1" type="url" name="url" value="{{ old('url', $url) }}" class="input" placeholder="https://hel.ink/..." required>
+                        <input id="freport-1" type="url" name="url" value="{{ old('url', $url) }}" class="input" placeholder="{{ public_url('l') }}/…" required>
                     </div>
                     <div>
                         <label for="freport-2" class="label">{{ __('Your email') }} {{ __('(so we can follow up)') }}</label>

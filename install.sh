@@ -94,14 +94,19 @@ set_env() {
   # cp -p carries over mode and group (and the owner when allowed); its content is replaced next
   if [ -f "$f" ]; then cp -p "$f" "$_ENV_TMP" 2>/dev/null || chmod 600 "$_ENV_TMP"; fi
   if grep -qE "^#?[[:space:]]*${k}=" "$f" 2>/dev/null; then
-    awk -v k="$k" -v v="$v" 'BEGIN{d=0} { if (!d && $0 ~ "^#?[ \t]*" k "=") { print k "=" v; d=1 } else print }' "$f" >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
+    # through the environment: awk -v would read the backslashes in the value as escapes
+    K="$k" V="$v" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]} { if (!d && $0 ~ "^#?[ \t]*" k "=") { print k "=" v; d=1 } else print }' "$f" >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
   else
     { cat "$f" 2>/dev/null || true; printf '%s=%s\n' "$k" "$v"; } >"$_ENV_TMP" || { cleanup_env_tmp; return 1; }
   fi
   mv -f "$_ENV_TMP" "$f" || { cleanup_env_tmp; return 1; }
   _ENV_TMP=''
 }
-get_env() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1 | sed -e '/^"/!b' -e 's/^"//; s/"$//; s/\\\(["$\\]\)/\1/g'; }   # the reverse of set_env
+# The reverse of set_env. No file yet: nothing, not an error (set -e would end the script without a word).
+get_env() {
+  [ -f "$1" ] || return 0
+  sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1 | sed -e '/^"/!b' -e 's/^"//; s/"$//; s/\\\(["$\\]\)/\1/g'
+}
 
 port_free() {
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
@@ -371,16 +376,18 @@ say "${D}Free and open source. Nothing is sent anywhere; this script only runs o
 # --- 1. Checks ---------------------------------------------------------------
 hdr "Checking this computer"
 PROBLEMS=0
+APT_PHP="php-cli php-mbstring php-xml php-curl php-intl php-gd php-zip php-sqlite3 php-mysql"
 need() { bad "$1"; say "     ${D}$2${Z}"; PROBLEMS=$((PROBLEMS + 1)); }
 if have "$PHP_BIN"; then
   PHPV="$("$PHP_BIN" -r 'echo PHP_VERSION;')"
   if version_ge "$PHPV" "8.3"; then ok "PHP $PHPV ($PHP_BIN)"; else need "PHP $PHPV is too old (need 8.3 or newer)" "macOS: brew install php   ·   Debian/Ubuntu: https://deb.sury.org   ·   Windows: use WSL"; fi
   MISSING=''
   MODS="$("$PHP_BIN" -m 2>/dev/null)"
-  for e in mbstring openssl pdo tokenizer xml ctype fileinfo curl dom intl; do printf '%s\n' "$MODS" | grep -qi "^$e\$" || MISSING="$MISSING $e"; done
-  [ -n "$MISSING" ] && need "PHP extensions missing:$MISSING" "Debian/Ubuntu: sudo apt install php-mbstring php-xml php-curl php-intl php-sqlite3 php-mysql   ·   macOS (brew) has them"
+  # Everything composer.lock asks for (tests/Feature/InstallScriptsTest.php compares the two), and pdo.
+  for e in ctype curl dom fileinfo filter gd hash iconv intl json libxml mbstring openssl pcre pdo session tokenizer xml zip; do printf '%s\n' "$MODS" | grep -qi "^$e\$" || MISSING="$MISSING $e"; done
+  [ -n "$MISSING" ] && need "PHP extensions missing:$MISSING" "Debian/Ubuntu: sudo apt install $APT_PHP   ·   macOS (brew) has them"
 else
-  need "PHP is not installed" "macOS: brew install php   ·   Debian/Ubuntu: sudo apt install php-cli php-mbstring php-xml php-curl php-intl php-sqlite3"
+  need "PHP is not installed" "macOS: brew install php   ·   Debian/Ubuntu: sudo apt install $APT_PHP"
 fi
 have composer && ok "Composer $(composer_run --version 2>/dev/null | awk '{print $3}')" || need "Composer is not installed" "https://getcomposer.org/download/"
 if have node && have npm; then
@@ -464,6 +471,17 @@ else
   ask DB_PATH "SQLite file?" "$DIR/database/database.sqlite"
 fi
 
+if have "$PHP_BIN"; then
+  D=pdo_sqlite; [ "$DB" = mysql ] && D=pdo_mysql
+  "$PHP_BIN" -m 2>/dev/null | grep -qix "$D" || die "PHP has no $D, which this database needs. Debian/Ubuntu: sudo apt install $([ "$DB" = mysql ] && echo php-mysql || echo php-sqlite3)   (then run this again)"
+fi
+# The nightly backup (artisan backup:run) copies the database with these programs. Everything else works without them.
+if [ "$DB" = mysql ]; then
+  have mysqldump || have mariadb-dump || warn "mysqldump is not installed: the nightly backup needs it. Debian/Ubuntu: sudo apt install mariadb-client"
+else
+  have sqlite3 || warn "sqlite3 is not installed: the nightly backup needs it. Debian/Ubuntu: sudo apt install sqlite3   ·   macOS has it"
+fi
+
 ask ADMIN "Your e-mail (you become the owner)?" ""
 if [ -z "$MAIL_HOST" ] && confirm "Set up outgoing e-mail now? (sign-up confirmation and password reset need it; you can do it later in .env)" n; then
   ask MAIL_HOST "SMTP host?" ""
@@ -538,7 +556,6 @@ if [ "$KEEP_ENV" = 0 ] && [ "$DRY" = 0 ]; then
   set_env .env SESSION_COOKIE linkhop_session
   [ "$DB" = sqlite ] && set_env .env DB_MIGRATIONS_TABLE migrations
   set_env .env LEGACY_SLUG_UNTIL ""
-  set_env .env BIOHOP_ENABLED false; set_env .env PIXELHOP_ENABLED false
   set_env .env BIO_ENABLED false   # bio pages are BioHop's now; its old copy in packages/bio stays off
   OLD_URL=''
   ok "Wrote .env (private to you; never committed)"
