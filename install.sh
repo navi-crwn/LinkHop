@@ -101,7 +101,7 @@ set_env() {
   mv -f "$_ENV_TMP" "$f" || { cleanup_env_tmp; return 1; }
   _ENV_TMP=''
 }
-get_env() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1 | sed 's/^"//; s/"$//'; }
+get_env() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1 | sed -e '/^"/!b' -e 's/^"//; s/"$//; s/\\\(["$\\]\)/\1/g'; }   # the reverse of set_env
 
 port_free() {
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
@@ -350,6 +350,10 @@ U
 }
 while [ $# -gt 0 ]; do
   case "$1" in
+    --dir|--name|--url|--port|--run|--hub|--hub-*|--db|--db-*|--admin|--apps|--mail-*)
+      case "${2:-}" in ''|--*) bad "$1 needs a value"; usage; exit 2 ;; esac ;;
+  esac
+  case "$1" in
     -y|--yes) YES=1 ;; --dry-run) DRY=1 ;; --star) STAR=yes ;; --no-star) STAR=no ;;
     --dir) DIR="$2"; shift ;; --name) NAME="$2"; shift ;; --url) URL="$2"; shift ;; --port) PORT="$2"; shift ;;
     --run) RUN="$2"; shift ;; --hub) HUB="$2"; shift ;; --hub-url) HUB_URL="$2"; shift ;; --hub-secret) HUB_SECRET="$2"; shift ;;
@@ -392,16 +396,54 @@ hdr "A few questions (press Enter for the suggestion)"
 if [ -f "$SELF_DIR/artisan" ] && [ -z "$DIR" ]; then DIR="$SELF_DIR"; fi
 ask DIR "Install into which folder?" "$HOME/linkhop"
 case "$DIR" in "~"*) DIR="$HOME${DIR#\~}" ;; esac
+# Run again over an install: what is there stays (hub, database, address, port, mail) unless a flag says otherwise. A new
+# hub next to the old one would leave everybody without their account and their links.
+OLD_URL=''; OLD_PORT=''
+if [ -f "$DIR/.env" ]; then
+  old() { get_env "$DIR/.env" "$1"; }
+  OLD_URL="$(old APP_URL)"; OLD_URL="${OLD_URL%/}"
+  if [ -f "$DIR/start.sh" ]; then OLD_PORT="$(sed -n 's/.* serve .*--port=\([0-9]*\).*/\1/p' "$DIR/start.sh" | head -1)"; fi
+  PORT="${PORT:-$OLD_PORT}"; NAME="${NAME:-$(old APP_NAME)}"; ADMIN="${ADMIN:-$(old SUPERADMIN_EMAIL)}"
+  if [ -z "$MAIL_HOST" ] && [ "$(old MAIL_MAILER)" = smtp ]; then
+    MAIL_HOST="$(old MAIL_HOST)"; MAIL_PORT="${MAIL_PORT:-$(old MAIL_PORT)}"; MAIL_USER="${MAIL_USER:-$(old MAIL_USERNAME)}"
+    MAIL_PASS="${MAIL_PASS:-$(old MAIL_PASSWORD)}"; MAIL_FROM="${MAIL_FROM:-$(old MAIL_FROM_ADDRESS)}"
+  fi
+  OLD_HUB="$(old HOP_HUB_URL)"; OLD_SECRET="$(old HOP_SSO_SECRET)"
+  if [ -n "$OLD_HUB" ] && [ "${#OLD_SECRET}" -ge 32 ] && [ -z "$HUB_DIR$HUB_URL" ] && { [ -z "$HUB" ] || [ "$HUB" = existing ]; }; then
+    HUB=existing; HUB_DIR="$(old HOP_HUB_DIR)"
+    if [ -z "$HUB_DIR" ] || [ ! -f "$HUB_DIR/artisan" ] || [ ! -f "$HUB_DIR/.env" ]; then
+      HUB_DIR=''; HUB_URL="$OLD_HUB"; HUB_SECRET="${HUB_SECRET:-$OLD_SECRET}"
+      # the hub's database, as this install reaches it
+      OLD_DB="$(old DB_CONNECTION)"; [ "$OLD_DB" = mariadb ] && OLD_DB=mysql
+      if [ "$OLD_DB" = "${DB:-$OLD_DB}" ]; then
+        DB="$OLD_DB"
+        if [ "$DB" = mysql ]; then
+          DB_HOST="${DB_HOST:-$(old DB_HOST)}"; DB_PORT="${DB_PORT:-$(old DB_PORT)}"; DB_NAME="${DB_NAME:-$(old DB_DATABASE)}"
+          DB_USER="${DB_USER:-$(old DB_USERNAME)}"; DB_PASS="${DB_PASS:-$(old DB_PASSWORD)}"
+        else DB_PATH="${DB_PATH:-$(old DB_DATABASE)}"; DB_PATH="${DB_PATH:-$DIR/database/database.sqlite}"; fi
+      fi
+    fi
+    say "  ${D}Keeping the hub from the existing .env: $OLD_HUB (--hub changes it)${Z}"
+  fi
+fi
 ask NAME "What do you want to call your site?" "LinkHop"
 ask PORT "Port for the built-in server?" "8001"
 case "$PORT" in ''|*[!0-9]*) die "Port must be a number" ;; esac
-if [ -z "$URL" ] && [ -f "$DIR/.env" ]; then URL="$(get_env "$DIR/.env" APP_URL)"; [ -n "$URL" ] && say "  ${D}Keeping the address from the existing .env: $URL${Z}"; fi
+if [ -z "$URL" ] && [ -n "$OLD_URL" ]; then
+  URL="$OLD_URL"
+  if [ -n "$OLD_PORT" ]; then case "$URL" in "http://localhost:$OLD_PORT"|"http://127.0.0.1:$OLD_PORT") URL="${URL%:*}:$PORT" ;; esac; fi   # it names the port
+  say "  ${D}Keeping the address from the existing .env: $URL${Z}"
+fi
 ask URL "Public address of LinkHop?" "http://localhost:$PORT"
 URL="${URL%/}"
 if [ -z "${NO_HUB_QUESTION:-}" ]; then
   hub_questions
   case "$HUB" in
-    new) DB=sqlite; DB_PATH="(the hub's database)" ;;
+    new)
+      if [ "$DB" = mysql ] && [ ! -f "$HUB_DIR/.env" ]; then
+        die "$APP uses the hub's database, and a new hub made here gets SQLite. For MySQL or MariaDB install the hub first with its own install.sh --db mysql, then run this with --hub existing --hub-dir DIR."
+      fi
+      DB=sqlite; DB_PATH="(the hub's database)" ;;
     existing) hub_db_from_hub ;;   # with the hub's folder: its database settings (shared database)
   esac
 fi
@@ -474,58 +516,64 @@ step "Building the front end" npm run build --silent
 if [ -f .env ] && [ "$DRY" = 0 ]; then
   if confirm ".env already exists. Keep it and only add what is missing?" y; then KEEP_ENV=1; else (umask 077; cp .env ".env.backup-$(date +%Y%m%d%H%M%S)"); KEEP_ENV=0; ok "Old .env saved next to it"; fi
 else KEEP_ENV=0; fi
+put() { [ "$(get_env .env "$1")" = "$2" ] || set_env .env "$1" "$2"; }   # a line that is right already stays as it is written
 if [ "$KEEP_ENV" = 0 ] && [ "$DRY" = 0 ]; then
+  # Without these keys nothing that is stored encrypted could be read again.
+  OLD_KEY=''; OLD_HUB_KEY=''
+  if [ -f .env ]; then OLD_KEY="$(get_env .env APP_KEY)"; OLD_HUB_KEY="$(get_env .env HOP_HUB_APP_KEY)"; fi
   # private from the first byte: the secrets below are written into a file only the owner can read
   (umask 077; cp .env.example .env) && chmod 600 .env
-  set_env .env APP_NAME "$NAME"
-  set_env .env APP_URL "$URL"
-  # The apps force https in the "production" environment, so a plain http address (a trial on this computer) runs as "local".
-  # Production logs warnings and up; only a trial on this computer (local) keeps the debug level.
-  case "$URL" in https://*) set_env .env APP_ENV production; set_env .env LOG_LEVEL warning ;; *) set_env .env APP_ENV local; set_env .env LOG_LEVEL debug ;; esac
+  [ -n "$OLD_KEY" ] && set_env .env APP_KEY "$OLD_KEY"
+  [ -n "$OLD_HUB_KEY" ] && set_env .env HOP_HUB_APP_KEY "$OLD_HUB_KEY"
   set_env .env APP_DEBUG false
-  case "$URL" in https://*) set_env .env SESSION_SECURE_COOKIE true ;; *) set_env .env SESSION_SECURE_COOKIE false ;; esac
   # The reverse proxy (nginx or Apache) runs on this machine; trust only it for X-Forwarded-For.
   set_env .env TRUSTED_PROXIES 127.0.0.1
   set_env .env LOG_CHANNEL daily
-  [ -n "$ADMIN" ] && set_env .env SUPERADMIN_EMAIL "$ADMIN"
-  [ -n "$ADMIN" ] && set_env .env ADMIN_EMAIL "$ADMIN"
-  if [ -n "$MAIL_HOST" ]; then
-    set_env .env MAIL_MAILER smtp; set_env .env MAIL_HOST "$MAIL_HOST"; set_env .env MAIL_PORT "$MAIL_PORT"
-    set_env .env MAIL_USERNAME "$MAIL_USER"; set_env .env MAIL_PASSWORD "$MAIL_PASS"; set_env .env MAIL_FROM_ADDRESS "$MAIL_FROM"
-  else
+  if [ -z "$MAIL_HOST" ]; then
     # No mail server yet: messages go to the log (shown at the debug level, so on a local trial only).
     set_env .env MAIL_MAILER log
     case "$URL" in https://*) warn "No mail server set: in production the e-mail log is off, so confirmation and reset messages are not delivered. Set MAIL_* in .env." ;; esac
   fi
-  HOSTONLY="$(printf '%s' "$URL" | sed -E 's#^[a-z]+://##; s#[:/].*$##')"
-
-  set_env .env PUBLIC_URL "$URL"
+  set_env .env PUBLIC_URL "$URL"; set_env .env LINKHOP_URL "$URL"
   set_env .env SESSION_COOKIE linkhop_session
   [ "$DB" = sqlite ] && set_env .env DB_MIGRATIONS_TABLE migrations
   set_env .env LEGACY_SLUG_UNTIL ""
   set_env .env BIOHOP_ENABLED false; set_env .env PIXELHOP_ENABLED false
-  set_env .env LINKHOP_URL "$URL"
   set_env .env BIO_ENABLED false   # bio pages are BioHop's now; its old copy in packages/bio stays off
-
+  OLD_URL=''
+  ok "Wrote .env (private to you; never committed)"
+fi
+if [ "$DRY" = 0 ]; then   # the answers above, in a new .env and in one that is kept
+  put APP_NAME "$NAME"
+  if [ "$URL" != "$OLD_URL" ]; then
+    set_env .env APP_URL "$URL"
+    for k in PUBLIC_URL LINKHOP_URL; do case "$(get_env .env $k)" in ''|"$OLD_URL") put $k "$URL" ;; esac; done   # another domain for short links stays
+    # The apps force https in the "production" environment, so a plain http address (a trial on this computer) runs as "local".
+    # Production logs warnings and up; only a trial on this computer (local) keeps the debug level.
+    case "$URL" in https://*) put APP_ENV production; put LOG_LEVEL warning; put SESSION_SECURE_COOKIE true ;; *) put APP_ENV local; put LOG_LEVEL debug; put SESSION_SECURE_COOKIE false ;; esac
+  fi
+  if [ -n "$ADMIN" ]; then put SUPERADMIN_EMAIL "$ADMIN"; [ -n "$(get_env .env ADMIN_EMAIL)" ] && [ "$KEEP_ENV" = 1 ] || put ADMIN_EMAIL "$ADMIN"; fi
+  if [ -n "$MAIL_HOST" ]; then
+    put MAIL_MAILER smtp; put MAIL_HOST "$MAIL_HOST"; put MAIL_PORT "$MAIL_PORT"
+    put MAIL_USERNAME "$MAIL_USER"; put MAIL_PASSWORD "$MAIL_PASS"; put MAIL_FROM_ADDRESS "$MAIL_FROM"
+  fi
   if [ "$DB" = sqlite ]; then
     [ -n "$DB_PATH" ] || DB_PATH="$DIR/database/database.sqlite"
     mkdir -p "$(dirname "$DB_PATH")"; [ -f "$DB_PATH" ] || : >"$DB_PATH"
-    set_env .env DB_CONNECTION sqlite
-    set_env .env DB_DATABASE "$DB_PATH"
+    put DB_CONNECTION sqlite
+    put DB_DATABASE "$DB_PATH"
   else
-    set_env .env DB_CONNECTION mysql
-    set_env .env DB_HOST "$DB_HOST"; set_env .env DB_PORT "$DB_PORT"; set_env .env DB_DATABASE "$DB_NAME"
-    set_env .env DB_USERNAME "$DB_USER"; set_env .env DB_PASSWORD "$DB_PASS"
+    [ "$(get_env .env DB_CONNECTION)" = mariadb ] || put DB_CONNECTION mysql
+    put DB_HOST "$DB_HOST"; put DB_PORT "$DB_PORT"; put DB_DATABASE "$DB_NAME"
+    put DB_USERNAME "$DB_USER"; put DB_PASSWORD "$DB_PASS"
   fi
-  chmod 600 .env
-  ok "Wrote .env (private to you; never committed)"
 fi
 if [ "$DRY" = 0 ]; then
   set_env .env HOP_APP linkhop
-  set_env .env DB_QUEUE linkhop   # its own queue: the hub and BioHop use the same jobs table
+  [ -n "$(get_env .env DB_QUEUE)" ] || set_env .env DB_QUEUE linkhop   # its own queue: the hub and BioHop use the same jobs table
   set_env .env HOP_HUB_URL "$HUB_URL"
   set_env .env HOP_SSO_SECRET "$HUB_SECRET"
-  if [ -n "$HUB_DIR" ]; then set_env .env HOP_HUB_DIR "$HUB_DIR"; fi   # for update.sh and uninstall.sh
+  put HOP_HUB_DIR "$HUB_DIR"   # for update.sh and uninstall.sh; empty for a hub on another computer
   hub_db_to_env
 fi
 grep -qE '^APP_KEY=.+' .env 2>/dev/null || step "Creating the app key" "$PHP_BIN" artisan key:generate --force
