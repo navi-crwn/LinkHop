@@ -1795,5 +1795,6 @@
     "(and :count more error)": "（ほか :count 件のエラー）",
     "(and :count more errors)": "（ほか :count 件のエラー）",
     "This file is too large": "ファイルが大きすぎます",
-    "Nothing was sent. Go back and choose a smaller file.": "まだ何も送信されていません。前のページに戻り、小さいファイルを選んでください。"
+    "Nothing was sent. Go back and choose a smaller file.": "まだ何も送信されていません。前のページに戻り、小さいファイルを選んでください。",
+    "Link status": "リンクの状態"
 }

@@ -1795,5 +1795,6 @@
     "(and :count more error)": "(e mais :count erro)",
     "(and :count more errors)": "(e mais :count erros)",
     "This file is too large": "Este arquivo é grande demais",
-    "Nothing was sent. Go back and choose a smaller file.": "Nada foi enviado. Volte e escolha um arquivo menor."
+    "Nothing was sent. Go back and choose a smaller file.": "Nada foi enviado. Volte e escolha um arquivo menor.",
+    "Link status": "Status do link"
 }

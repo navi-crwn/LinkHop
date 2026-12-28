@@ -294,3 +294,14 @@ test('a short date has the order of the language of the page', function () {
     }
     expect(local_date($date, 'MMMdHm'))->toContain('10:36');
 });
+
+test('the status of a link is not called the status of the service', function () {
+    $user = User::factory()->create();
+    $link = Link::create(['user_id' => $user->id, 'slug' => 'haru', 'target_url' => 'https://example.com', 'status' => Link::STATUS_ACTIVE]);
+
+    // "Status" alone is the name of the page about the service, in the footer and the menu.
+    foreach (['ja' => 'リンクの状態', 'zh-CN' => '链接状态'] as $locale => $label) {
+        $this->actingAs($user)->withUnencryptedCookie('hop_lang', $locale)->get(route('links.edit', $link))->assertOk()
+            ->assertSee('<label class="label" for="status">'.$label.'</label>', false);
+    }
+});

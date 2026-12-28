@@ -1795,5 +1795,6 @@
     "(and :count more error)": "(dan :count kesalahan lain)",
     "(and :count more errors)": "(dan :count kesalahan lain)",
     "This file is too large": "File ini terlalu besar",
-    "Nothing was sent. Go back and choose a smaller file.": "Belum ada yang terkirim. Kembali, lalu pilih file yang lebih kecil."
+    "Nothing was sent. Go back and choose a smaller file.": "Belum ada yang terkirim. Kembali, lalu pilih file yang lebih kecil.",
+    "Link status": "Status tautan"
 }
