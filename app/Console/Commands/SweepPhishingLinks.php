@@ -7,6 +7,7 @@ use App\Models\Link;
 use App\Models\User;
 use App\Services\LinkService;
 use App\Support\EncryptedNoteLink;
+use App\Support\LinkModeration;
 use App\Support\PhishingShape;
 use Carbon\Carbon;
 use Hop\Safety\LinkSafety;
@@ -176,20 +177,21 @@ class SweepPhishingLinks extends Command
             if ($link->status !== Link::STATUS_ACTIVE) {
                 continue;
             }
-            // An admin restored this link after an earlier finding: that decision stands.
-            if (AbuseFlag::where('subject_type', 'link')->where('subject_id', $link->id)->where('status', AbuseFlag::STATUS_DISMISSED)->exists()) {
+            // An admin dismissed this about this address: that decision stands. A block list hit is never dismissed for good.
+            if (LinkModeration::isDismissed('link', $link->id, [$link->target_url], $row['reasons'])) {
                 $row['action'] = 'skipped_dismissed';
 
                 continue;
             }
             $link->forceFill(['status' => Link::STATUS_INACTIVE, 'safety_status' => $link->safety_status ? Link::SAFETY_FLAGGED : null])->save();
             $this->links->forgetCache($link);
-            AbuseFlag::create([
+            $flag = AbuseFlag::create([
                 'subject_type' => 'link', 'subject_id' => $link->id, 'user_id' => $link->user_id,
                 'score' => min(100, $row['score']), 'signals' => $row['reasons'],
                 'action' => AbuseFlag::ACTION_DISABLED, 'status' => AbuseFlag::STATUS_OPEN,
                 'summary' => mb_substr('/'.$link->slug.' -> '.$row['host'].' [links:sweep-phishing]', 0, 255),
             ]);
+            LinkModeration::note($flag, [$link->target_url], [], 'on');
             $row['action'] = 'disabled';
             $disabled++;
         }

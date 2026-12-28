@@ -52,6 +52,29 @@ class HopContentApiTest extends TestCase
         return $this->signed('POST', "/api/hop/content/$type/$id/actions", ['action' => $action, 'reason' => 'test', 'params' => $params]);
     }
 
+    public function test_what_the_control_center_decides_about_a_link_stands_against_its_owner(): void
+    {
+        $owner = User::factory()->create(['email_verified_at' => now()]);
+        $link = Link::create(['slug' => 'decided', 'target_url' => 'https://example.com/a', 'user_id' => $owner->id, 'status' => 'active', 'content_warning' => 'none']);
+        $form = ['target_url' => 'https://example.com/a', 'slug' => 'decided'];
+
+        $this->act('link', $link->id, 'disable')->assertOk();
+        $this->act('link', $link->id, 'mark_nsfw')->assertOk();
+        $this->actingAs($owner)->put(route('links.update', $link), $form + ['status' => 'active', 'content_warning' => 'none'])->assertSessionHasErrors(['status', 'content_warning']);
+        $this->actingAs($owner)->postJson(route('links.bulk'), ['action' => 'activate', 'ids' => [$link->id]])->assertJson(['updated' => 0]);
+        $this->assertSame(['inactive', 'adult'], [$link->fresh()->status, $link->fresh()->content_warning]);
+
+        $this->act('link', $link->id, 'enable')->assertOk();
+        $this->act('link', $link->id, 'unmark_nsfw')->assertOk();
+        $this->actingAs($owner)->put(route('links.update', $link), $form + ['status' => 'inactive', 'content_warning' => 'none'])->assertSessionHasNoErrors();
+        $this->assertSame(['inactive', 'none'], [$link->fresh()->status, $link->fresh()->content_warning]);
+
+        // a finding that only asked for a look does not switch on what the owner has off
+        $flag = AbuseFlag::create(['subject_type' => 'link', 'subject_id' => $link->id, 'score' => 30, 'signals' => ['risky_tld'], 'action' => 'flagged', 'status' => 'open']);
+        $this->signed('POST', "/api/hop/reports/flag/{$flag->id}/actions", ['action' => 'restore'])->assertOk()->assertJsonPath('data.status', 'dismissed');
+        $this->assertSame('inactive', $link->fresh()->status);
+    }
+
     public function test_manifest_and_content_list(): void
     {
         $u = User::factory()->create(['username' => 'rani']);

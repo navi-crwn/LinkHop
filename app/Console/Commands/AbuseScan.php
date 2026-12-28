@@ -4,11 +4,13 @@ namespace App\Console\Commands;
 
 use App\Helpers\SocialUrlHelper;
 use App\Models\AbuseFlag;
+use App\Models\HopApp;
 use App\Models\Link;
 use App\Models\User;
 use App\Services\LinkHopSafety;
 use App\Services\LinkService;
 use App\Services\NotificationService;
+use App\Support\LinkModeration;
 use Hop\Bio\Models\BioLink;
 use Hop\Bio\Models\BioPage;
 use Hop\Safety\LinkSafety;
@@ -42,6 +44,14 @@ class AbuseScan extends Command
     /** @var array<int, string> */
     private array $notable = [];
 
+    /** How long one run may spend asking outside services about the addresses besides the destination. */
+    private const REMOTE_SECONDS = 600;
+
+    private float $extraSeconds = 0;
+
+    /** @var array<string, array{score: int, signals: array<int, string>}> */
+    private array $extras = [];
+
     public function __construct(
         private readonly LinkSafety $safety,
         private readonly LinkService $links,
@@ -55,14 +65,15 @@ class AbuseScan extends Command
         $this->remote = $this->option('remote') || ! $this->option('full');
         $since = $this->option('full') ? null : $this->parseWindow((string) $this->option('since'));
         $this->safety->forgetBlacklist();
-        if ($this->safety instanceof LinkHopSafety) {
-            // The scan may wait for a registry: a domain registered days ago adds to the score (guest_policy.weights).
-            $this->safety->withDomainAge($this->remote);
-        }
+        // The scan may wait for a registry: a domain registered days ago adds to the score (guest_policy.weights).
+        $this->domainAge($this->remote);
         $protected = $this->protectedUserIds();
 
         $this->scanLinks($since, $protected);
-        if (bio_enabled()) {
+        if ($since !== null) {
+            $this->scanOlderLinks($protected);
+        }
+        if ($this->ownsBio()) {
             $this->scanBioPages($since, $protected);
             $this->scanBioLinks($since, $protected);
         }
@@ -114,20 +125,124 @@ class AbuseScan extends Command
         foreach ($passes as $owners) {
             $owners(Link::query()->where('status', Link::STATUS_ACTIVE))->chunkById(500, function ($links) {
                 foreach ($links as $link) {
-                    $text = implode(' ', array_filter([$link->slug, $link->custom_title, $link->custom_description]));
-                    $result = $this->safety->assess($link->target_url, $text, $this->remote);
-                    $summary = '/'.$link->slug.' -> '.($this->safety->host($link->target_url) ?? '?');
-                    $disabled = $this->judge('link', $link->id, $link->user_id, $result, $summary, function () use ($link) {
-                        $link->forceFill(['status' => Link::STATUS_INACTIVE, 'safety_status' => $link->safety_status ? Link::SAFETY_FLAGGED : null])->save();
-                        $this->links->forgetCache($link);
-                    });
-                    if (! $disabled && $link->isPendingSafety() && ! $this->dryRun) {
-                        $link->forceFill(['safety_status' => Link::SAFETY_SAFE, 'last_safety_scan_at' => now()])->save();
-                        $this->links->forgetCache($link);
-                    }
+                    $this->scanLink($link);
                 }
+                $this->stamp($links->modelKeys());
             });
         }
+    }
+
+    private function scanLink(Link $link): void
+    {
+        $result = $this->assessLink($link);
+        $summary = '/'.$link->slug.' -> '.($this->safety->host($result['worst']) ?? '?');
+        $disabled = $this->judge('link', $link->id, $link->user_id, $result, $summary, function () use ($link) {
+            $link->forceFill(['status' => Link::STATUS_INACTIVE, 'safety_status' => $link->safety_status ? Link::SAFETY_FLAGGED : null])->save();
+            $this->links->forgetCache($link);
+        });
+        if (! $disabled && $link->isPendingSafety() && ! $this->dryRun) {
+            $link->forceFill(['safety_status' => Link::SAFETY_SAFE, 'last_safety_scan_at' => now()])->save();
+            $this->links->forgetCache($link);
+        }
+    }
+
+    /**
+     * The hourly scan reads links that are new or changed. An address that was clean then can turn bad later, and only
+     * the outside lists know: so every run also takes a batch of the other links, the longest-unchecked first, and
+     * works its way round all of them. The batch and the time it may take are in config/shortener.php (rescan).
+     */
+    private function scanOlderLinks(array $protected): void
+    {
+        $until = microtime(true) + (int) config('shortener.rescan.seconds', 300);
+        // the age of a domain says nothing about a link that has been here for a while, and asking takes seconds
+        $this->domainAge(false);
+        Link::query()->where('status', Link::STATUS_ACTIVE)
+            ->where(fn (Builder $q) => $q->whereNull('user_id')->orWhereNotIn('user_id', $protected))
+            ->where(fn (Builder $q) => $q->whereNull('last_safety_scan_at')->orWhere('last_safety_scan_at', '<', now()->subDay()))
+            ->orderByRaw('last_safety_scan_at is not null')->orderBy('last_safety_scan_at')->orderBy('id')
+            ->limit(max(0, (int) config('shortener.rescan.per_run', 300)))->get()
+            ->each(function (Link $link) use ($until) {
+                if (microtime(true) >= $until) {
+                    return false;
+                }
+                $this->scanLink($link);
+                $this->stamp([$link->id]);
+            });
+        $this->domainAge($this->remote);
+    }
+
+    /** When a link was last held against the outside lists. Not a change of the link, so updated_at stays. */
+    private function stamp(array $ids): void
+    {
+        if ($this->remote && ! $this->dryRun) {
+            Link::whereKey($ids)->toBase()->update(['last_safety_scan_at' => now()]);
+        }
+    }
+
+    private function domainAge(bool $on): void
+    {
+        if ($this->safety instanceof LinkHopSafety) {
+            $this->safety->withDomainAge($on);
+        }
+    }
+
+    /**
+     * Every address the link can send someone to (Link::destinations). The score is that of the worst one, not the sum:
+     * two addresses that are each a little odd are not one bad link. The words of the link count with its destination.
+     *
+     * @return array{score: int, signals: list<string>, destinations: list<string>, worst: string}
+     */
+    private function assessLink(Link $link): array
+    {
+        $out = ['score' => 0, 'signals' => [], 'destinations' => [], 'worst' => (string) $link->target_url];
+        foreach ($link->destinations() as $field => $url) {
+            $result = $field === 'target_url' ? $this->safety->assess($url, $link->safetyText(), $this->remote) : $this->assessExtra($url);
+            if ($result['signals'] === []) {
+                continue;
+            }
+            if ($result['score'] > $out['score']) {
+                $out['score'] = $result['score'];
+                $out['worst'] = $url;
+            }
+            $out['signals'] = array_values(array_unique([...$out['signals'], ...$result['signals']]));
+            $out['destinations'][] = $url;
+        }
+
+        return $out;
+    }
+
+    /**
+     * The other addresses of a link. Many links share them (the same store page, the same fallback), so each is looked
+     * at once per run. The lookups outside the app (Safe Browsing, URLhaus, Spamhaus) stop after REMOTE_SECONDS for
+     * these, so one account with many rules cannot hold up the hourly scan; the block list and the rules inside the app
+     * always run.
+     *
+     * @return array{score: int, signals: array<int, string>}
+     */
+    private function assessExtra(string $url): array
+    {
+        if (isset($this->extras[$url])) {
+            return $this->extras[$url];
+        }
+        // the address of a WhatsApp number is made here: only its message can say something
+        $remote = $this->remote && $this->extraSeconds < self::REMOTE_SECONDS && ! str_starts_with($url, 'https://wa.me/');
+        $started = microtime(true);
+        $result = $this->safety->assess($url, '', $remote);
+        $this->extraSeconds += microtime(true) - $started;
+        if (count($this->extras) >= 5000) {
+            $this->extras = [];
+        }
+
+        return $this->extras[$url] = $result;
+    }
+
+    /**
+     * Bio pages are BioHop's to scan when it is installed next to this app: it knows every address a block can hold,
+     * and two scans over the same tables would undo each other's decisions. Without BioHop this app scans its own.
+     */
+    private function ownsBio(): bool
+    {
+        return bio_enabled() && HopApp::find_('biohop') === null;
     }
 
     private function scanBioPages(?\DateTimeInterface $since, array $protected): void
@@ -137,14 +252,17 @@ class AbuseScan extends Command
             foreach ($pages as $page) {
                 $text = implode(' ', array_filter([$page->slug, $page->title, $page->bio, $page->seo_title, $page->seo_description]));
                 $result = $this->safety->assess(null, $text);
+                $addresses = [];
                 foreach ((array) $page->social_links as $social) {
                     $value = trim((string) ($social['value'] ?? ''));
                     $url = $value === '' ? '' : SocialUrlHelper::buildUrl((string) ($social['platform'] ?? ''), $value);
                     if ($url !== '' && $this->safety->scheme($url) !== null) {
-                        $result = $this->merge($result, $this->safety->assess($url, '', $this->remote));
+                        $found = $this->safety->assess($url, '', $this->remote);
+                        $result = $this->merge($result, $found);
+                        $addresses = $found['signals'] === [] ? $addresses : [...$addresses, $url];
                     }
                 }
-                $this->judge('bio_page', $page->id, $page->user_id, $result, '/b/'.$page->slug, function () use ($page) {
+                $this->judge('bio_page', $page->id, $page->user_id, $result + ['destinations' => $addresses], '/b/'.$page->slug, function () use ($page) {
                     $page->forceFill(['is_published' => false])->save();
                 });
             }
@@ -164,7 +282,7 @@ class AbuseScan extends Command
                 ]));
                 $result = $this->safety->assess($url, $text, $this->remote);
                 $summary = '/b/'.$block->bioPage?->slug.' block #'.$block->id.' -> '.($this->safety->host($url) ?? $block->type);
-                $this->judge('bio_link', $block->id, $block->bioPage?->user_id, $result, $summary, function () use ($block) {
+                $this->judge('bio_link', $block->id, $block->bioPage?->user_id, $result + ['destinations' => array_filter([(string) $url])], $summary, function () use ($block) {
                     $block->forceFill(['is_active' => false])->save();
                 });
             }
@@ -182,8 +300,9 @@ class AbuseScan extends Command
         if ($score < 10) {
             return false;
         }
-        // An admin dismissed a previous finding for this subject: trust that decision.
-        if (AbuseFlag::where('subject_type', $type)->where('subject_id', $id)->where('status', AbuseFlag::STATUS_DISMISSED)->exists()) {
+        // An admin dismissed exactly this: the same signals about the same addresses. Anything new is looked at again.
+        $destinations = $result['destinations'];
+        if (LinkModeration::isDismissed($type, $id, $destinations, $result['signals'])) {
             return false;
         }
         $isCsam = in_array('csam', $result['signals'], true);
@@ -195,8 +314,8 @@ class AbuseScan extends Command
             $this->owners[$userId]['disabled'] = ($this->owners[$userId]['disabled'] ?? 0) + ($shouldDisable ? 1 : 0);
         }
         if (! $shouldDisable) {
-            $alreadyFlagged = AbuseFlag::where('subject_type', $type)->where('subject_id', $id)->exists();
-            if (! $alreadyFlagged) {
+            $earlier = AbuseFlag::where('subject_type', $type)->where('subject_id', $id)->where('action', '!=', AbuseFlag::ACTION_MARKED)->get();
+            if (! $earlier->contains(fn (AbuseFlag $flag) => LinkModeration::covers($flag, $destinations, $result['signals']))) {
                 $this->stats['flagged']++;
                 $this->notable[] = 'REVIEW '.$label;
                 $this->record($type, $id, $userId, $result, AbuseFlag::ACTION_FLAGGED, $summary);
@@ -247,11 +366,12 @@ class AbuseScan extends Command
 
     private function purge(): void
     {
+        $bio = $this->ownsBio();
         $cutoff = now()->subDays((int) config('safety.purge_after_days', 30));
         AbuseFlag::where('action', AbuseFlag::ACTION_DISABLED)
             ->where('status', '!=', AbuseFlag::STATUS_DISMISSED)
             ->where('created_at', '<', $cutoff)
-            ->chunkById(200, function ($flags) {
+            ->chunkById(200, function ($flags) use ($bio) {
                 foreach ($flags as $flag) {
                     // CSAM evidence (metadata) must be retained for reporting.
                     if ($flag->isCsam()) {
@@ -259,8 +379,8 @@ class AbuseScan extends Command
                     }
                     $subject = match ($flag->subject_type) {
                         'link' => Link::where('id', $flag->subject_id)->where('status', Link::STATUS_INACTIVE)->first(),
-                        'bio_page' => bio_enabled() ? BioPage::where('id', $flag->subject_id)->where('is_published', false)->first() : null,
-                        'bio_link' => bio_enabled() ? BioLink::where('id', $flag->subject_id)->where('is_active', false)->first() : null,
+                        'bio_page' => $bio ? BioPage::where('id', $flag->subject_id)->where('is_published', false)->first() : null,
+                        'bio_link' => $bio ? BioLink::where('id', $flag->subject_id)->where('is_active', false)->first() : null,
                         default => null,
                     };
                     if (! $subject) {
@@ -285,7 +405,7 @@ class AbuseScan extends Command
         if ($this->dryRun) {
             return;
         }
-        AbuseFlag::create([
+        $flag = AbuseFlag::create([
             'subject_type' => $type,
             'subject_id' => $id,
             'user_id' => $userId,
@@ -295,6 +415,9 @@ class AbuseScan extends Command
             'status' => AbuseFlag::STATUS_OPEN,
             'summary' => mb_substr($summary, 0, 255),
         ]);
+        if (isset($result['destinations'])) {
+            LinkModeration::note($flag, $result['destinations'], [], $action === AbuseFlag::ACTION_DISABLED ? 'on' : null);
+        }
     }
 
     private function merge(array $a, array $b): array

@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\Folder;
 use App\Models\Link;
 use App\Models\LinkClick;
+use App\Models\RetiredSlug;
 use App\Services\LinkService;
 use App\Services\PinnedFetch;
 use App\Services\QuotaService;
@@ -16,6 +17,7 @@ use App\Support\DashboardStats;
 use App\Support\DeepLinks;
 use App\Support\EncryptedNoteLink;
 use App\Support\FamilyAnnouncements;
+use App\Support\LinkModeration;
 use App\Support\LinkRouting;
 use App\Support\QrPng;
 use App\Support\Reminders;
@@ -98,6 +100,7 @@ class LinkController extends Controller
                 'sort' => $sort,
             ],
             'sparks' => DashboardStats::sparklines($links->pluck('id')->all()),
+            'moderated' => LinkModeration::reasonsFor($links->pluck('id')),
         ]);
     }
 
@@ -294,18 +297,15 @@ class LinkController extends Controller
         $before = $link->getAttributes();
         $originalSlug = $link->slug;
         $originalTags = $link->tags->pluck('id')->toArray();
-        $save = fn () => $link->update($this->mapPayload($data, $link));
-        // Switching a link on takes one of the account's active links; an admin on a member's link is not held to it.
-        if ($data['status'] === Link::STATUS_ACTIVE && $link->status !== Link::STATUS_ACTIVE && (int) $link->user_id === (int) $request->user()->id) {
-            $this->quotas->activateWithinLimits((int) $link->user_id, fn (int $room) => $room > 0
-                ? $save() : throw ValidationException::withMessages(['status' => $this->quotas->activeMessage()]));
-        } else {
-            $save();
-        }
+        $this->saveChanges($request, $link, $this->mapPayload($data, $link));
         $this->syncRelations($link, $request);
         if ($originalSlug !== $link->slug) {
             $this->links->generateQr($link);
             $this->links->forgetCacheBySlug($originalSlug);
+            // The name of a link under moderation is not free again: it would be a way around the decision.
+            if (! $request->moderates() && LinkModeration::stands($link)) {
+                RetiredSlug::retire($originalSlug);
+            }
         }
         $changes = $this->describeChanges($before, $link);
         $newTags = $link->fresh()->tags->pluck('id')->toArray();
@@ -318,6 +318,33 @@ class LinkController extends Controller
         }
 
         return redirect()->route('links.show', $link)->with('status', __('Link updated.'));
+    }
+
+    /** Save the form, under the rules for whoever sent it: the owner within the active-link cap, an admin as a moderator. */
+    private function saveChanges(ManageLinkRequest $request, Link $link, array $payload): void
+    {
+        $wasOn = $link->status === Link::STATUS_ACTIVE;
+        $warning = $link->content_warning ?? Link::WARNING_NONE;
+        $on = $payload['status'] === Link::STATUS_ACTIVE;
+        if (! $request->moderates()) {
+            if ($on && ! $wasOn && $link->user_id) {
+                $this->quotas->activateWithinLimits((int) $link->user_id, fn (int $room) => $room > 0
+                    ? $link->update($payload) : throw ValidationException::withMessages(['status' => $this->quotas->activeMessage()]));
+            } else {
+                $link->update($payload);
+            }
+
+            return;
+        }
+        // What an admin switches off or marks here stands against the owner, as it does from the control center.
+        $link->update($payload);
+        if ($on !== $wasOn) {
+            $on ? LinkModeration::dismissFindings($link) : LinkModeration::hold($link, true);
+        }
+        if ($payload['content_warning'] !== $warning) {
+            $payload['content_warning'] === Link::WARNING_NONE
+                ? LinkModeration::unmark($link, Link::WARNING_NONE) : LinkModeration::mark($link, $payload['content_warning'], $warning);
+        }
     }
 
     /**
@@ -388,7 +415,11 @@ class LinkController extends Controller
         }
         $link->tags()->detach();
         $link->comments()->delete();
+        $moderated = LinkModeration::stands($link);
         $link->delete();
+        if ($moderated) {
+            RetiredSlug::retire($slug);
+        }
         $this->links->forgetCache($link);
         $this->logLink($link, 'deleted', "Deleted link: {$slug}", $linkId);
         // Handle AJAX requests

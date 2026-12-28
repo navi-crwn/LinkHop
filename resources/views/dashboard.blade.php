@@ -156,6 +156,8 @@
                                 <a href="{{ route('links.show', $link) }}" class="truncate text-sm font-semibold text-ink hover:text-indigo-600 dark:hover:text-indigo-300">/l/{{ $link->slug }}</a>
                                 @if ($link->isExpired())
                                     <span class="chip-red">{{ __('Expired') }}</span>
+                                @elseif ($link->status !== 'active' && \App\Models\AbuseFlag::locks('link', $link->id))
+                                    <span class="chip-red whitespace-nowrap">{{ __('Switched off by moderation') }}</span>
                                 @elseif ($link->status !== 'active')
                                     <span class="chip-gray">{{ ucfirst($link->status) }}</span>
                                 @endif

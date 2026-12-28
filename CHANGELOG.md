@@ -10,15 +10,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Your links, a link that moderation switched off.** The link page and the edit page now say that a moderator or the safety check switched it off, since when and why, and where to ask for a review. The lists show "Switched off by moderation" next to the link.
 - **Folders, tags and notes.** An account can have 200 folders and 500 tags, and a link can have 200 notes. If you already have more, you keep all of them and only cannot add another. On your own server the numbers are LIMIT_USER_FOLDERS, LIMIT_USER_TAGS and LIMIT_LINK_COMMENTS in .env.
 
 ### Changed
 
+- **Links that a moderator switched off or marked.** The owner can no longer switch such a link on or choose a weaker content warning. A stronger warning is fine, and a link you switched off yourself stays yours to switch on. The name of such a link does not become free when it is deleted or renamed.
+- **Safety check of links.** New and changed links are scanned every hour as before. In the same run, up to 300 older links now have their turn with the outside lists of harmful sites, so an address that turns bad later is found too. The terms and the feature page say it this way. On your own server the numbers are LINK_RESCAN_PER_RUN and LINK_RESCAN_SECONDS in .env.
+- **Safety check next to BioHop.** When BioHop is installed next to LinkHop, only BioHop scans the bio pages.
 - **Links you make in a day.** The daily allowance counts every link you made that day, also the ones you deleted again. Deleting a link used to give the place back.
 - **Links that are switched on.** The limit of 1,000 active links now also holds when you switch links on, from the edit page or for several links at once. The page says how many you can have. Links that are on stay on, also above the limit.
 
 ### Fixed
 
+- **Safety check, every address of a link.** The check looked at the main destination only. It now covers routing rules, A/B addresses, the fallback, app addresses and the WhatsApp rotator, both when a link is saved and in the scans after that.
+- **Safety check, findings an admin dismissed.** A dismissed finding used to keep the link out of every later scan. It now covers only the address and the signs it was about. A hit on the block list is always acted on.
 - **Import links, double click.** Pressing "Create the links" twice, or sending the page again after it broke off, could make every link twice. Each row is now made once. The button is off while the import runs, a second try shows how far the first one is, and an import that stopped halfway has a Continue button for the rest.
 - **Import links, long files.** A long import stops by itself after about 40 seconds and offers to go on, so the web server no longer cuts it off in the middle.
 

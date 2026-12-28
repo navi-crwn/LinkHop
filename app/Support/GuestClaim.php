@@ -93,7 +93,7 @@ class GuestClaim
                 // a report about a bio page that happens to share the slug says nothing about this link
                 ->when(Schema::hasColumn('abuse_reports', 'source'), fn ($r) => $r->where('abuse_reports.source', 'linkhop')))
             ->whereNotExists(fn ($q) => $q->from('abuse_flags')->where('abuse_flags.subject_type', 'link')->whereColumn('abuse_flags.subject_id', 'links.id')
-                ->where('abuse_flags.action', AbuseFlag::ACTION_DISABLED)->where('abuse_flags.status', '!=', AbuseFlag::STATUS_DISMISSED));
+                ->whereIn('abuse_flags.action', AbuseFlag::LOCKING)->where('abuse_flags.status', '!=', AbuseFlag::STATUS_DISMISSED));
     }
 
     public static function pending(Request $request): int

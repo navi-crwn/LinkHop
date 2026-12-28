@@ -9,6 +9,7 @@
     </x-page-header>
 
     <x-link-owner-banner :link="$link" />
+    <x-link-moderation-notice :link="$link" />
     <x-flash />
 
     <div class="grid grid-cols-1 gap-3 lg:grid-cols-4">
@@ -33,6 +34,8 @@
                     {{-- The state a visitor meets, not only the on/off switch: an exhausted or expired link is not "Active". --}}
                     @if ($link->isExpired())
                         <span class="chip-red">{{ __('Expired') }}</span>
+                    @elseif ($link->status !== 'active' && \App\Models\AbuseFlag::locks('link', $link->id))
+                        <span class="chip-red">{{ __('Switched off by moderation') }}</span>
                     @elseif ($link->status !== 'active')
                         <span class="chip-gray">{{ __('Inactive') }}</span>
                     @elseif ($link->isLimitReached())

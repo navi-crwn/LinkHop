@@ -7,11 +7,14 @@ use App\Http\Controllers\HandlesSlugs;
 use App\Models\ActivityLog;
 use App\Models\Folder;
 use App\Models\Link;
+use App\Models\RetiredSlug;
 use App\Services\LinkService;
 use App\Services\QuotaService;
 use App\Support\DeepLinks;
+use App\Support\DestinationCheck;
 use App\Support\EncryptedNoteLink;
 use App\Support\LinkLimits;
+use App\Support\LinkModeration;
 use App\Support\LinkRouting;
 use Hop\Safety\LinkSafety;
 use Illuminate\Http\JsonResponse;
@@ -96,7 +99,11 @@ class ShortenController extends Controller
         }
         $link->tags()->detach();
         $link->comments()->delete();
+        $moderated = LinkModeration::stands($link);
         $link->delete();
+        if ($moderated) {
+            RetiredSlug::retire($link->slug);
+        }
         $this->links->forgetCache($link);
         ActivityLog::log('deleted', 'Link', $link->id, "Deleted link via API: {$link->slug}");
 
@@ -171,6 +178,9 @@ class ShortenController extends Controller
             LinkRouting::check($v, $request->all());
             DeepLinks::check($v, $request->all());
             app(EncryptedNoteLink::class)->refuseIn($v, $request->all(), ['warning_reason', 'folder']);
+            if (! $v->errors()->any()) {
+                DestinationCheck::refuse($v, $request->except('wa_mode', 'wa_numbers', 'target_url'));
+            }
         });
         if ($validator->fails()) {
             return response()->json([

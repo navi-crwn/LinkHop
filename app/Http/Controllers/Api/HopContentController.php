@@ -14,6 +14,7 @@ use App\Models\LinkClick;
 use App\Models\User;
 use App\Services\LinkService;
 use App\Support\GuestDigest;
+use App\Support\LinkModeration;
 use App\Support\ServerErrorAlert;
 use Carbon\Carbon;
 use Hop\Bio\Models\BioLink;
@@ -224,25 +225,19 @@ class HopContentController extends Controller
             }
             switch ($action) {
                 case 'disable':
-                    $l->forceFill(['status' => Link::STATUS_INACTIVE])->save();
-                    $this->links->forgetCache($l);
+                    LinkModeration::hold($l);
                     break;
                 case 'enable':
-                    $l->forceFill(['status' => Link::STATUS_ACTIVE])->save();
-                    $this->links->forgetCache($l);
-                    AbuseFlag::where('subject_type', 'link')->where('subject_id', $l->id)->update(['status' => AbuseFlag::STATUS_DISMISSED]);
+                    LinkModeration::lift($l);
                     break;
                 case 'mark_nsfw':
-                    $l->forceFill(['content_warning' => 'adult'])->save();
-                    $this->links->forgetCache($l);
+                    LinkModeration::mark($l, Link::WARNING_ADULT);
                     break;
                 case 'unmark_nsfw':
-                    $l->forceFill(['content_warning' => 'none'])->save();
-                    $this->links->forgetCache($l);
+                    LinkModeration::unmark($l, Link::WARNING_NONE);
                     break;
                 case 'mark_sensitive':
-                    $l->forceFill(['content_warning' => 'sensitive'])->save();
-                    $this->links->forgetCache($l);
+                    LinkModeration::mark($l, Link::WARNING_SENSITIVE);
                     break;
                 case 'delete':
                     if ($l->qr_code_path) {
@@ -364,15 +359,12 @@ class HopContentController extends Controller
             if ($action === 'confirm') {
                 $f->update(['status' => AbuseFlag::STATUS_CONFIRMED]);
             } elseif ($action === 'restore' || $action === 'dismiss') {
+                // A finding that only asked for a look, or a mark, never took a page or a block offline.
+                $wasOff = bio_enabled() && in_array($f->action, AbuseFlag::LOCKING, true);
                 match ($f->subject_type) {
-                    'link' => tap(Link::find($f->subject_id), function (?Link $link) {
-                        if ($link) {
-                            $link->forceFill(['status' => Link::STATUS_ACTIVE])->save();
-                            $this->links->forgetCache($link);
-                        }
-                    }),
-                    'bio_page' => bio_enabled() ? BioPage::whereKey($f->subject_id)->update(['is_published' => true]) : null,
-                    'bio_link' => bio_enabled() ? BioLink::whereKey($f->subject_id)->update(['is_active' => true]) : null,
+                    'link' => $this->restoreLink($f),
+                    'bio_page' => $wasOff ? BioPage::whereKey($f->subject_id)->update(['is_published' => true]) : null,
+                    'bio_link' => $wasOff ? BioLink::whereKey($f->subject_id)->update(['is_active' => true]) : null,
                     'user' => User::whereKey($f->subject_id)->update(['status' => User::STATUS_ACTIVE]),
                     default => null,
                 };
@@ -386,6 +378,22 @@ class HopContentController extends Controller
         }
 
         return $this->fail('unknown_type', 'kind must be report or flag', 422);
+    }
+
+    /**
+     * Undo a finding about a link: a mark comes off, a link that was switched off goes back on. A finding that only
+     * asked for a look never switched anything, so a link its owner has off stays off.
+     */
+    private function restoreLink(AbuseFlag $flag): void
+    {
+        $link = Link::find($flag->subject_id);
+        if ($link && $flag->status !== AbuseFlag::STATUS_DISMISSED) {
+            match (true) {
+                $flag->action === AbuseFlag::ACTION_MARKED => LinkModeration::unmark($link),
+                in_array($flag->action, AbuseFlag::LOCKING, true) => LinkModeration::lift($link, asItIs: false),
+                default => null,
+            };
+        }
     }
 
     // ---- extensions: ip, domains, queue -----------------------------------------

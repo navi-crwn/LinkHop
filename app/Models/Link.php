@@ -5,7 +5,9 @@ namespace App\Models;
 use App\Services\LinkService;
 use App\Services\QuotaService;
 use App\Support\ClickSource;
+use App\Support\DeepLinks;
 use App\Support\LinkLimits;
+use App\Support\WhatsAppRotator;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -172,6 +174,42 @@ class Link extends Model
             .(isset($parts['port']) ? ':'.$parts['port'] : '')
             .$path
             .(isset($parts['query']) ? '?'.$parts['query'] : '');
+    }
+
+    /**
+     * Every address a visitor of this link can be sent to, by the field it stands in: the destination, the routing
+     * rules, the A/B addresses, the fallback, the app and store addresses, and the numbers of the WhatsApp rotator.
+     * The safety checks go through this list (when a link is saved, and abuse:scan later), so a new way to send
+     * visitors somewhere has to be added here.
+     *
+     * @return array<string, string>
+     */
+    public function destinations(): array
+    {
+        $out = ['target_url' => $this->target_url, 'fallback_url' => $this->fallback_url];
+        foreach (['routing_rules', 'ab_variants'] as $list) {
+            foreach ((array) $this->{$list} as $i => $row) {
+                $out["{$list}.{$i}.url"] = is_array($row) ? ($row['url'] ?? null) : null;
+            }
+        }
+        foreach (['ios', 'android', 'ios_store', 'android_store'] as $key) {
+            foreach (DeepLinks::webAddresses((string) ($this->app_links[$key] ?? '')) as $i => $url) {
+                $out["app_links.{$key}".($i ? ".{$i}" : '')] = $url;
+            }
+        }
+        foreach ((array) $this->wa_numbers as $i => $row) {
+            if ($this->wa_mode !== null && is_array($row) && filled($row['number'] ?? null)) {
+                $out["wa_numbers.{$i}"] = WhatsAppRotator::url((string) $row['number'], (string) ($row['message'] ?? ''));
+            }
+        }
+
+        return array_filter($out, fn ($url) => is_string($url) && $url !== '');
+    }
+
+    /** The words of the link that the safety check reads next to its destination. */
+    public function safetyText(): string
+    {
+        return implode(' ', array_filter([$this->slug, $this->custom_title, $this->custom_description]));
     }
 
     /** The public form of the link: PUBLIC_URL/l/{slug} (see config/shortener.php). */
