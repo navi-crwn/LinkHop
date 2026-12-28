@@ -22,7 +22,7 @@ class ActivityText
     /** What was changed (LinkController::describeChanges) => the word the dashboard uses for it. */
     public const WORDS = [
         'fields' => [
-            'slug' => 'Slug', 'destination' => 'Destination', 'status' => 'Status', 'redirect type' => 'Redirect type', 'folder' => 'Folder', 'title' => 'Title',
+            'slug' => 'Slug', 'destination' => 'Destination', 'status' => 'Link status', 'redirect type' => 'Redirect type', 'folder' => 'Folder', 'title' => 'Title',
             'expires' => 'Expires at', 'starts' => 'Starts at', 'click limit' => 'Click limit', 'fallback' => 'Fallback', 'content warning' => 'Content warning',
         ],
         'changes' => [

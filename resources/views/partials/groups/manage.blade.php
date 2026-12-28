@@ -55,7 +55,7 @@
                     <tr>
                         <th>{{ __('Link') }}</th>
                         <th class="text-right">{{ __('Clicks') }}</th>
-                        <th class="hidden sm:table-cell">{{ __('Status') }}</th>
+                        <th class="hidden sm:table-cell">{{ __('Link status') }}</th>
                         <th class="text-right"><span class="sr-only">{{ __('Actions') }}</span></th>
                     </tr>
                 </thead>

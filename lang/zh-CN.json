@@ -1795,5 +1795,6 @@
     "(and :count more error)": "（还有 :count 个错误）",
     "(and :count more errors)": "（还有 :count 个错误）",
     "This file is too large": "文件太大",
-    "Nothing was sent. Go back and choose a smaller file.": "内容没有发送。请返回并选择小一点的文件。"
+    "Nothing was sent. Go back and choose a smaller file.": "内容没有发送。请返回并选择小一点的文件。",
+    "Link status": "链接状态"
 }
