@@ -12,6 +12,7 @@ use App\Models\LinkClick;
 use App\Models\User;
 use App\Support\HopSignature;
 use App\Support\ServerErrorAlert;
+use Hop\Bio\Models\BioLink;
 use Hop\Bio\Models\BioPage;
 use Hop\Safety\Models\DomainBlacklist;
 use Illuminate\Database\Schema\Blueprint;
@@ -164,7 +165,11 @@ class HopContentApiTest extends TestCase
         $this->act('bio', $p->id, 'unpublish')->assertOk()->assertJsonPath('data.status', 'draft');
         $this->assertTrue(AbuseFlag::where('subject_type', 'bio_page')->where('subject_id', $p->id)->where('status', 'confirmed')->exists());
         $this->act('bio', $p->id, 'publish')->assertOk()->assertJsonPath('data.status', 'published');
-        $this->signed('GET', '/api/hop/content/bio/'.$p->id)->assertOk()->assertJsonPath('data.slug', 'me');
+        foreach (['second' => 2, 'first' => 1] as $title => $order) {
+            BioLink::create(['bio_page_id' => $p->id, 'title' => $title, 'url' => 'https://example.com/'.$title, 'type' => 'link', 'order' => $order, 'is_active' => true]);
+        }
+        $page = $this->signed('GET', '/api/hop/content/bio/'.$p->id)->assertOk()->assertJsonPath('data.slug', 'me');
+        $this->assertSame(['first', 'second'], array_column($page->json('data.blocks'), 'title'), 'the blocks come in the order of the page');
         $this->act('bio', $p->id, 'delete')->assertOk();
         $this->assertDatabaseMissing('bio_pages', ['id' => $p->id]);
     }

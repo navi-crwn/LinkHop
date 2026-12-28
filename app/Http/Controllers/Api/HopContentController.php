@@ -199,7 +199,7 @@ class HopContentController extends Controller
                 return $this->fail('not_found', 'no such bio page', 404);
             }
             $row = $this->bioRow($p) + [
-                'blocks' => BioLink::where('bio_page_id', $p->id)->orderBy('position')->limit(100)->get(['id', 'title', 'url', 'type', 'is_active'])->all(),
+                'blocks' => BioLink::where('bio_page_id', $p->id)->orderBy('order')->orderBy('id')->limit(100)->get(['id', 'title', 'url', 'type', 'is_active'])->all(),
                 'findings' => $this->flagsFor('bio_page', $p->id),
                 'theme' => $p->theme,
                 'adult' => (bool) $p->is_adult_content,
