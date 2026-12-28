@@ -119,6 +119,9 @@ The Link in Bio feature was inspired by these amazing open-source projects:
   - Usage: Alternative login method
 
 ### Geolocation & IP Intelligence
+LinkHop works out where a visitor is on the server itself. The services below are given a visitor's IP address only when
+the operator switches them on (`SEND_VISITOR_IP_TO_…` in `.env`); all of them are off by default.
+
 - **IP-API.com** - IP geolocation API
   - License: Free tier for non-commercial use
   - Usage: Fallback IP location service
@@ -133,7 +136,7 @@ The Link in Bio feature was inspired by these amazing open-source projects:
 
 - **ProxyCheck.io** - VPN/Proxy detection service
   - License: Free tier (1,000 requests/day)
-  - Usage: Abuse prevention
+  - Usage: VPN and proxy share in the click statistics
 
 ### Media & Assets
 - **FlagCDN.com** - Country flag images
@@ -193,7 +196,7 @@ The Link in Bio feature was inspired by these amazing open-source projects:
 | **CC0 1.0** | 1 | Simple Icons (brand icons) |
 | **BSD-2-Clause** | 1 | Leaflet.js |
 | **BSD-3-Clause** | 3 | Redis, Sentry, Mockery |
-| **Apache-2.0** | 1 | GeoIP2 (legacy, not actively used) |
+| **Apache-2.0** | 1 | GeoIP2 (reads the location file on the server) |
 | **SIL OFL 1.1** | 2 | Inter font, Figtree font |
 | **GPLv2** | 1 | MySQL |
 | **PostgreSQL** | 1 | PostgreSQL |

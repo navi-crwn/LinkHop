@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Link;
+use App\Support\AbSplit;
+use App\Support\WhatsAppRotator;
 use Hop\Bio\Models\BioPage;
 use Hop\Safety\LinkSafety;
 use Illuminate\Http\Request;
@@ -57,20 +59,29 @@ class LinkCheckController extends Controller
         }
         $state = match (true) {
             $link->user?->isSuspended() => 'suspended',
-            $link->status !== Link::STATUS_ACTIVE => 'inactive',
-            $link->isExpired() => 'expired',
-            default => 'active',
+            // the same test, in the same order, as the short link itself
+            default => $link->visitorBlock() ?? 'active',
         };
-        // A link that no longer redirects keeps its destination private too.
+        // A link that does not open keeps its destination private too: not yet, no longer, or switched off. One that ran
+        // out may send its visitors to a fallback page instead; that address is public, the short link leads there.
         if ($state !== 'active') {
-            return ['type' => 'link', 'link' => $link, 'state' => $state, 'protected' => false, 'hidden' => true];
+            $fallback = in_array($state, ['expired', 'limit'], true) && ! $link->isGuestExpired() && preg_match('#^https?://#i', (string) $link->fallback_url)
+                ? $safety->host($link->fallback_url) : null;
+
+            return ['type' => 'link', 'link' => $link, 'state' => $state, 'protected' => false, 'hidden' => true, 'fallback' => $fallback];
         }
         // Never reveal where a password-protected link points.
         if ($link->requiresPassword()) {
             return ['type' => 'link', 'link' => $link, 'state' => $state, 'protected' => true];
         }
-        $assessment = $safety->assess($link->target_url, implode(' ', array_filter([$link->custom_title, $link->custom_description])), remote: true);
-        $blocked = array_values(array_intersect($assessment['signals'], config('safety.block_categories', [])));
+        $signals = $safety->assess($link->target_url, implode(' ', array_filter([$link->custom_title, $link->custom_description])), remote: true)['signals'];
+        // Routing rules and the A/B split send some visitors, or all, to another address: those are checked and shown too.
+        $others = $this->otherAddresses($link);
+        foreach ($others as $i => $url) {
+            // the outside block lists are asked about the first few only, so the page stays quick
+            $signals = [...$signals, ...$safety->assess($url, '', remote: $i < 5)['signals']];
+        }
+        $signals = array_values(array_unique($signals));
 
         return [
             'type' => 'link',
@@ -78,8 +89,23 @@ class LinkCheckController extends Controller
             'state' => $state,
             'protected' => false,
             'host' => $safety->host($link->target_url),
-            'signals' => $assessment['signals'],
-            'blocked' => $blocked,
+            'others' => $others,
+            'signals' => $signals,
+            'blocked' => array_values(array_intersect($signals, config('safety.block_categories', []))),
         ];
+    }
+
+    /** @return list<string> where a visitor can end up besides the link's own address, in the order the link looks at them */
+    private function otherAddresses(Link $link): array
+    {
+        // a WhatsApp rotator ignores both (RedirectController)
+        if (WhatsAppRotator::active($link)) {
+            return [];
+        }
+
+        return collect([...(array) $link->routing_rules, ...AbSplit::variants($link)])
+            ->map(fn ($row) => is_array($row) ? (string) ($row['url'] ?? '') : '')
+            ->filter(fn (string $url) => preg_match('#^https?://#i', $url) && $url !== $link->target_url)
+            ->unique()->values()->all();
     }
 }

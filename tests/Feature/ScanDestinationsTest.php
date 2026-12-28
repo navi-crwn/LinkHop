@@ -161,3 +161,22 @@ test('bio pages are left to BioHop when it is installed, and scanned here when i
     $this->artisan('abuse:scan', ['--full' => true])->assertSuccessful();
     expect($block->fresh()->is_active)->toBeFalse();
 })->group('bio');
+
+test('"Scan again" checks every address too, and a dismissed finding does not answer for a block list hit', function () {
+    $link = Link::create(['user_id' => User::factory()->create()->id, 'slug' => 'again', 'target_url' => 'https://example.com', 'fallback_url' => 'https://turned-bad.example/x', 'status' => 'active']);
+    AbuseFlag::create(['subject_type' => 'link', 'subject_id' => $link->id, 'score' => 60, 'signals' => ['phishing', 'blacklisted'], 'action' => 'disabled', 'status' => 'dismissed', 'summary' => '/again -> turned-bad.example']);
+    $this->artisan('abuse:scan', ['--link' => $link->id])->assertSuccessful();
+    expect($link->fresh()->status)->toBe('active');
+    badHost();
+    $this->artisan('abuse:scan', ['--link' => $link->id])->assertSuccessful();
+    expect($link->fresh()->status)->toBe('inactive');
+});
+
+test('lifting a decision lets a held guest link through, and a hold on it stays out of a claim', function () {
+    $link = Link::create(['slug' => 'guest', 'target_url' => 'https://example.com', 'status' => 'active', 'safety_status' => 'pending']);
+    AbuseFlag::create(['subject_type' => 'link', 'subject_id' => $link->id, 'score' => 0, 'signals' => ['guest_burst'], 'action' => 'flagged', 'status' => 'open']);
+    LinkModeration::hold($link);
+    expect(AbuseFlag::locks('link', $link->id))->toBeTrue();
+    LinkModeration::lift($link->fresh());
+    expect($link->fresh()->status)->toBe('active')->and($link->fresh()->safety_status)->toBe('safe');
+});

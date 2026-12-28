@@ -12,6 +12,7 @@ use App\Models\IpWatchlist;
 use App\Models\Link;
 use App\Models\LinkClick;
 use App\Models\User;
+use App\Services\GuestLinkPolicy;
 use App\Services\LinkService;
 use App\Support\ClientNetwork;
 use App\Support\GuestDigest;
@@ -25,6 +26,7 @@ use Hop\Safety\Models\DomainBlacklist;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
@@ -222,7 +224,7 @@ class HopContentController extends Controller
             if (! $l) {
                 return $this->fail('not_found', 'no such link', 404);
             }
-            if ($l->user && $l->user->isOwner() && in_array($action, ['disable', 'delete'], true)) {
+            if ($l->user && $l->user->isOwner() && in_array($action, ['disable', 'delete', 'rescan'], true)) {
                 return $this->fail('owner_protected', "The owner's links are not moderated through the API.", 403);
             }
             switch ($action) {
@@ -260,7 +262,18 @@ class HopContentController extends Controller
                     $result = ['to' => (string) $to->id];
                     break;
                 case 'rescan':
-                    $l->forceFill(['last_safety_scan_at' => null])->save();
+                    if ($l->status !== Link::STATUS_ACTIVE) {
+                        return $this->fail('not_active', 'The link is switched off; only a link that is on is scanned.', 422);
+                    }
+                    $findings = AbuseFlag::where('subject_type', 'link')->where('subject_id', $l->id)->count();
+                    if (Artisan::call('abuse:scan', ['--link' => $l->id]) !== 0) {
+                        return $this->fail('scan_failed', 'the link could not be scanned', 422);
+                    }
+                    $l->refresh();
+                    $result = [
+                        'found' => AbuseFlag::where('subject_type', 'link')->where('subject_id', $l->id)->count() > $findings,
+                        'status' => $l->status,
+                    ];
                     break;
                 default:
                     return $this->fail('unknown_action', 'disable, enable, delete, transfer or rescan', 422);
@@ -371,6 +384,9 @@ class HopContentController extends Controller
                     default => null,
                 };
                 $f->update(['status' => AbuseFlag::STATUS_DISMISSED]);
+                if ($f->subject_type === 'link' && $link = Link::find($f->subject_id)) {
+                    GuestLinkPolicy::release($link);
+                }
             } else {
                 return $this->fail('unknown_action', 'confirm or restore', 422);
             }
@@ -564,7 +580,7 @@ class HopContentController extends Controller
         $rows = [];
         $rows[] = ['key' => ServerErrorAlert::SETTING, 'type' => 'string', 'value' => ServerErrorAlert::recipient(), 'default' => null, 'description' => 'Email for server errors (500), at most one per kind of error per hour. Empty on an own install: no mail', 'restart_required' => false, 'readonly' => false];
         $env = [
-            'guest_link_max_days' => config('shortener.guest_link_max_days'), 'guest_link_idle_days' => config('shortener.guest_link_idle_days'),
+            'guest_link_max_days' => config('shortener.guest_max_days'), 'guest_link_idle_days' => config('shortener.guest_idle_days'),
             'retired_slug_days' => config('shortener.retired_slug_days'), 'bio_slug_min_length' => config('bio.slug_min_length'),
             'abuse.threshold_disable' => config('safety.thresholds.disable'), 'abuse.threshold_suspend_user' => config('safety.thresholds.suspend_user'),
             'abuse.register_per_ip_per_hour' => config('safety.register_per_ip_per_hour'),

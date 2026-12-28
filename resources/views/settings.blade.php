@@ -136,7 +136,7 @@
                         </form>
                         <div class="mt-4 rounded-xl bg-indigo-500/10 p-3">
                             <p class="text-xs text-muted">
-                                <strong>{{ __('Complete export includes:') }}</strong> {{ __('Short URL, Destination URL, Redirect type, Folder, Tags, Password status, Status, Total clicks, Unique visitors, Created date, Expiration date, Last clicked date') }}
+                                <strong>{{ __('Complete export includes:') }}</strong> {{ __('Short URL, Destination URL, Redirect type, Folder, Tags, Password status, Status, Total clicks, Unique visitors (last 30 days), Created date, Expiration date, Last clicked date') }}
                             </p>
                         </div>
                     </div>
@@ -177,7 +177,7 @@
                     <div class="flex items-center justify-between">
                         <div>
                             <h3 class="text-base font-semibold text-ink">{{ __('Activity log') }}</h3>
-                            <p class="text-sm text-muted">{{ __('Recent actions performed on your account (max 1 month)') }}</p>
+                            <p class="text-sm text-muted">{{ __('What was created, changed or deleted in LinkHop in the last :days days', ['days' => \App\Console\Commands\PrunePersonalData::ACTIVITY_LOG_DAYS]) }}</p>
                         </div>
                     </div>
                     <form method="GET" action="{{ route('settings') }}#activity" class="glass-inset rounded-xl p-4">

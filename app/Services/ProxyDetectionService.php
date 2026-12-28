@@ -8,6 +8,7 @@ use App\Services\ProxyDetection\Detectors\IpQualityScoreDetector;
 use App\Services\ProxyDetection\Detectors\IspPatternDetector;
 use App\Services\ProxyDetection\Detectors\ProxyCheckDetector;
 use App\Services\ProxyDetection\Detectors\VpnApiDetector;
+use App\Support\VisitorHash;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
@@ -32,7 +33,7 @@ class ProxyDetectionService
 
     public function detect(string $ip): array
     {
-        $cacheKey = "proxy:detection:{$ip}";
+        $cacheKey = 'proxy:detection:'.VisitorHash::make($ip);
         $cached = Cache::get($cacheKey);
         if ($cached !== null) {
             return $cached;
@@ -76,13 +77,6 @@ class ProxyDetectionService
             }
             $totalConfidence += $result['confidence'];
             $allDetails[$detectorName] = $result['details'] ?? [];
-            Log::info('Proxy detection result', [
-                'ip' => $ip,
-                'detector' => $detectorName,
-                'is_proxy' => $result['is_proxy'],
-                'type' => $result['type'],
-                'confidence' => $result['confidence'],
-            ]);
         }
         if ($detectorCount === 0) {
             $finalResult = [

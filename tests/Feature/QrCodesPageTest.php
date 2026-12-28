@@ -52,7 +52,7 @@ test('a member sees their own codes and their links, and the page is never store
     Link::create(['user_id' => $user->id, 'slug' => 'noqr001', 'target_url' => 'https://example.com/b', 'status' => 'active']);
 
     $res = $this->actingAs($user)->get('/qr-codes')->assertOk();
-    $res->assertSee('My office Wi-Fi')->assertSee('/withqr1')->assertDontSee('/noqr001');
+    $res->assertSee('My office Wi-Fi')->assertSee('/withqr1')->assertSee('/noqr001'); // an imported link has no stored picture; its code is drawn
     expect($res->headers->get('Cache-Control'))->toContain('no-store');
     // inside the dashboard frame: the sidebar is there and the page is not the public tool
     $res->assertSee('qr-codes', false)->assertSee(route('dashboard'), false);

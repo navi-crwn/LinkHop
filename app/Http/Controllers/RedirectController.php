@@ -13,6 +13,7 @@ use App\Support\ClientNetwork;
 use App\Support\DeepLinks;
 use App\Support\EncryptedNoteLink;
 use App\Support\LinkRouting;
+use App\Support\VisitorCountry;
 use App\Support\Webhooks;
 use App\Support\WhatsAppRotator;
 use Illuminate\Http\Request;
@@ -189,7 +190,8 @@ class RedirectController extends Controller
             $request->userAgent(),
             $counted,
             $variant,
-            ClickSource::fromRequest($request)
+            ClickSource::fromRequest($request),
+            VisitorCountry::header($request)
         );
     }
 

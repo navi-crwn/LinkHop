@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\AbuseFlag;
 use App\Models\Link;
 use App\Models\LinkFlagScope;
+use App\Services\GuestLinkPolicy;
 use Hop\Safety\LinkSafety;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -71,6 +72,8 @@ final class LinkModeration
                 self::note($flag, $destinations, $signals);
             }
         }
+        // a guest link behind the warning page is let through with it
+        GuestLinkPolicy::release($link);
     }
 
     /** An admin marks a link as adult or sensitive. A new mark replaces the one before. $before: what its owner had chosen. */
