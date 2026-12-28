@@ -164,6 +164,10 @@ class ShortenController extends Controller
         // Validate the request
         $request->merge(LinkRouting::tidy($request->all()));
         $request->merge(DeepLinks::tidy($request->all()));
+        if (is_string($request->input('url'))) {
+            // Add https:// if missing, before the rule below asks for a complete address.
+            $request->merge(['url' => LinkRouting::address($request->input('url'))]);
+        }
         $minSlugLength = config('shortener.min_custom_slug_length', 3);
         $validator = Validator::make($request->all(), [
             'url' => 'required|url|max:2048',
@@ -213,10 +217,6 @@ class ShortenController extends Controller
             ], 403);
         }
         $targetUrl = $request->input('url');
-        // Add https:// if missing
-        if (! preg_match('/^https?:\/\//i', $targetUrl)) {
-            $targetUrl = LinkRouting::address($targetUrl);
-        }
         // A destination on this site's own /l/ path would send visitors in a circle.
         if (LinkLimits::pointsAtShortLinks($targetUrl)) {
             return $this->invalid(['url' => [__('This is already a short link. Paste the final page address instead.')]]);
