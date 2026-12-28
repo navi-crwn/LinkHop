@@ -54,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Click statistics.** A click no longer stores the visitor hash that stayed the same every day, only the one that changes daily. Visits can no longer be tied together from day to day. Older clicks still have it until they are deleted after 30 days.
 - **Suspended accounts.** Their short links stop at once. They could keep working for up to five minutes. The same goes for a link that is changed or switched off and was opened with other capital letters.
 - **Addresses inside a private network.** When LinkHop reads the title of a page, checks a destination or calls a webhook, it now also refuses shared provider addresses (100.64.0.0/10), ranges for tests and internal use (198.18.0.0/15, 192.0.0.0/24), and IPv6 addresses that carry a private IPv4 one. Webhooks already refused the first kind; the other two did not.
+- **PHP packages.** The packages that check e-mail addresses and read HTML pages are updated to versions without the faults reported on 28 December.
 
 ### Fixed
 
