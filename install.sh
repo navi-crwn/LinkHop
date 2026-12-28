@@ -553,6 +553,13 @@ no_made_up_keys() {
   set_env .env TURNSTILE_SITE_KEY ""; set_env .env TURNSTILE_SECRET_KEY ""; set_env .env TURNSTILE_ENABLED false
   ok "Took the made-up Turnstile keys out of .env: the guest form works, with rate limits only"
 }
+# Older installers wrote these two for everybody, installed or not. Now an app shows up when it is installed, and "false"
+# leaves it out on purpose. Without DB_QUEUE this .env is still from an older installer.
+old_hidden_apps() {
+  [ -z "$(get_env .env DB_QUEUE)" ] && [ "$(get_env .env BIOHOP_ENABLED)" = false ] && [ "$(get_env .env PIXELHOP_ENABLED)" = false ] || return 0
+  set_env .env BIOHOP_ENABLED true; set_env .env PIXELHOP_ENABLED true
+  ok "BioHop and PixelHop are in the app menu when they are installed here (BIOHOP_ENABLED=false or PIXELHOP_ENABLED=false in .env leaves one out)"
+}
 put() { [ "$(get_env .env "$1")" = "$2" ] || set_env .env "$1" "$2"; }   # a line that is right already stays as it is written
 if [ "$KEEP_ENV" = 0 ] && [ "$DRY" = 0 ]; then
   # Without these keys nothing that is stored encrypted could be read again.
@@ -611,6 +618,7 @@ if [ "$DRY" = 0 ]; then   # the answers above, in a new .env and in one that is 
 fi
 if [ "$DRY" = 0 ]; then
   no_made_up_keys
+  old_hidden_apps
   set_env .env HOP_APP linkhop
   [ -n "$(get_env .env DB_QUEUE)" ] || set_env .env DB_QUEUE linkhop   # its own queue: the hub and BioHop use the same jobs table
   set_env .env HOP_HUB_URL "$HUB_URL"

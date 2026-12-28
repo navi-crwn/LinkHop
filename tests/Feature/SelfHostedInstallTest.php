@@ -31,6 +31,16 @@ it('lists the apps that are installed next to it, whatever .env says', function 
         ->and(config('hop.control_url'))->toBe('https://imperium.example.test');
 });
 
+it('leaves an app out when .env says so, also when it is installed', function () {
+    ownServer(['notehop' => [], 'biohop' => [], 'imperium' => ['hidden' => true]]);
+    config(['hop.apps.biohop.enabled' => false]);
+
+    $this->actingAs(User::factory()->create())->get('/dashboard')->assertOk()
+        ->assertSee('https://notehop.example.test/auth/sso')->assertDontSee('biohop.example.test');
+    expect(collect(Apps::all())->pluck('slug')->all())->toBe(['hub', 'notehop'])
+        ->and(collect(Apps::family())->pluck('slug')->all())->not->toContain('biohop');
+});
+
 it('lets an own address in .env go before the registry, and shows nothing that is not installed', function () {
     ownServer(['notehop' => []]);
     config(['hop.apps.notehop.url' => 'https://notes.example.test']);

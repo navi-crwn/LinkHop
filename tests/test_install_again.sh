@@ -129,6 +129,12 @@ check "the made-up keys of an older install are taken out" "$([ "$rc" = 0 ] && !
 sed -i.bak 's/^TURNSTILE_ENABLED=.*/TURNSTILE_ENABLED=true/; s/^TURNSTILE_SITE_KEY=.*/TURNSTILE_SITE_KEY=mine/; s/^TURNSTILE_SECRET_KEY=.*/TURNSTILE_SECRET_KEY=mine2/' "$tmp/app/.env"; inst
 check "real keys stay" "$(all TURNSTILE_ENABLED=true TURNSTILE_SITE_KEY=mine TURNSTILE_SECRET_KEY=mine2)"
 
+# older installers hid BioHop and PixelHop for everybody; a line that somebody wrote later stays
+fresh; inst --hub existing --hub-dir "$tmp/hub"; sed -i.bak '/^DB_QUEUE=/d; s/^BIOHOP_ENABLED=.*/BIOHOP_ENABLED=false/; s/^PIXELHOP_ENABLED=.*/PIXELHOP_ENABLED=false/' "$tmp/app/.env"; inst
+check "an older .env hides no app any more" "$(all BIOHOP_ENABLED=true PIXELHOP_ENABLED=true DB_QUEUE=linkhop)"
+sed -i.bak 's/^BIOHOP_ENABLED=.*/BIOHOP_ENABLED=false/; s/^PIXELHOP_ENABLED=.*/PIXELHOP_ENABLED=false/' "$tmp/app/.env"; inst
+check "an app that you leave out stays out" "$(all BIOHOP_ENABLED=false PIXELHOP_ENABLED=false)"
+
 # lines to copy, for a folder with a space and a percent sign in its name; and start.sh next to a copy that still runs
 fresh; mkdir -p "$tmp/my 50% links"; cp -R "$tmp/app/." "$tmp/my 50% links/"
 rc=0; (cd "$tmp/my 50% links" && env -i LK_MODS="" HOME="$tmp" PATH="$tmp/bin:$PATH" PHP_BIN=php NO_FAMILY=1 bash ./install.sh --yes --no-star --hub existing --hub-dir "$tmp/hub" --port 19202 </dev/null) >"$tmp/log" 2>&1 || rc=$?
