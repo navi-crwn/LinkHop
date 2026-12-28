@@ -4,7 +4,7 @@
             <h2 id="shorten" class="text-xl font-bold">{{ __('Shorten a link') }}</h2>
             <ol class="mt-4 space-y-2.5">
                 <li>{!! __('Paste the long link on the <a href=":url">home page</a>.', ['url' => route('home')]) !!}</li>
-                <li>{{ __('Optional: pick your own slug, a password or an expiry date.') }}</li>
+                <li>{{ __('Optional: pick your own slug. Signed in, you can also add a password or an expiry date.') }}</li>
                 <li>{!! __('Press <strong>Shorten</strong> and copy your link, or download its QR code.') !!}</li>
             </ol>
         </section>

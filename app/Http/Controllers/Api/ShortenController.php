@@ -71,12 +71,12 @@ class ShortenController extends Controller
         ])->header('Cache-Control', 'no-store');
     }
 
-    /** GET /api/links/{slug}: one of the caller's links with its click count. */
+    /** GET /api/links/{slug}: one of the caller's links with every click it ever had (not only the ones still in the log). */
     public function show(Request $request, string $slug): JsonResponse
     {
         $link = $this->ownLink($request, $slug);
 
-        return response()->json(['success' => true, 'data' => $this->payload($link) + ['clicks' => $link->clicks()->count()]]);
+        return response()->json(['success' => true, 'data' => $this->payload($link) + ['clicks' => (int) $link->clicks]]);
     }
 
     /**

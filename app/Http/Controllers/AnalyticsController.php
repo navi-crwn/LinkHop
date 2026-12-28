@@ -47,7 +47,10 @@ class AnalyticsController extends Controller
             return $query;
         };
         $clicksQuery = $filtered()->where('clicked_at', '>=', $start)->when($end, fn ($q) => $q->where('clicked_at', '<', $end));
-        $previousClicks = $filtered()->where('clicked_at', '>=', $start->copy()->subHours($spanHours))->where('clicked_at', '<', $start)->count();
+        // Only when the clicks of the period before are still all there: they are deleted after self::keptDays() days.
+        $before = $start->copy()->subHours($spanHours);
+        $previousClicks = $before->lt(now()->subDays(self::keptDays())) ? null
+            : $filtered()->where('clicked_at', '>=', $before)->where('clicked_at', '<', $start)->count();
         // Up to three days the chart counts per hour; a longer period counts per day.
         $daily = $spanHours > 72;
         $heatmap = array_fill(0, 7, array_fill(0, 24, 0));
@@ -219,7 +222,10 @@ class AnalyticsController extends Controller
             ? Link::where('user_id', $user->id)->whereKey((int) $linkFilter)->first(['id', 'slug'])
             : null;
 
+        $keptDays = self::keptDays();
+
         return view('analytics', compact(
+            'keptDays',
             'topLinks',
             'endedLinks',
             'referers',
@@ -253,14 +259,17 @@ class AnalyticsController extends Controller
     }
 
     /** The preset periods, in hours. */
-    public const RANGES = ['24h' => 24, '7d' => 168, '30d' => 720, '90d' => 2160];
+    public const RANGES = ['24h' => 24, '7d' => 168, '30d' => 720];
 
-    /** The longest period a custom range or an old ?hours= link may ask for. */
-    private const MAX_DAYS = 366;
+    /** How long a click stays in the log (clicks:purge). Nothing older can be shown, so no period reaches further back. */
+    public static function keptDays(): int
+    {
+        return (int) config('shortener.analytics_days', 30);
+    }
 
     /**
      * The period to show: a preset (?range=7d, the default), a custom range of whole days (?range=custom&from=&to=,
-     * at most a year, never in the future), or an old ?hours= link (kept so bookmarks still work).
+     * no further back than the log, never in the future), or an old ?hours= link (kept so bookmarks still work).
      *
      * @return array{0: Carbon, 1: ?Carbon, 2: string, 3: string, 4: string} start, end (null: up to now), range key, from, to (Y-m-d)
      */
@@ -275,16 +284,21 @@ class AnalyticsController extends Controller
                 if ($from->gt($to)) {
                     [$from, $to] = [$to, $from];
                 }
-                $to = $to->min($now->copy()->startOfDay());
-                $from = $from->max($to->copy()->subDays(self::MAX_DAYS - 1))->min($to);
+                $today = $now->copy()->startOfDay();
+                $oldest = $today->copy()->subDays(self::keptDays());
+                $to = $to->min($today)->max($oldest);
+                $from = $from->max($oldest)->min($to);
                 $end = $to->copy()->addDay();
 
                 return [$from, $end->gte($now) ? null : $end, 'custom', $from->toDateString(), $to->toDateString()];
             }
             $key = '7d';
         }
+        if ($key === '90d') {
+            $key = '30d'; // offered until 2.7, for clicks that were already deleted
+        }
         if (! isset(self::RANGES[$key]) && $request->has('hours')) {
-            $hours = min(max($request->integer('hours', 168), 1), self::MAX_DAYS * 24);
+            $hours = min(max($request->integer('hours', 168), 1), self::keptDays() * 24);
             $key = (string) array_search($hours, self::RANGES, true) ?: $hours.'h';
         } else {
             $hours = self::RANGES[$key] ?? self::RANGES['7d'];

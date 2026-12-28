@@ -64,7 +64,7 @@ class SettingsController extends Controller
     public function exportData(Request $request)
     {
         $user = $request->user();
-        $query = $user->links()->with(['folder', 'tags'])->withCount('clicks');
+        $query = $user->links()->with(['folder', 'tags']);
         if ($request->filled('date_from')) {
             $query->whereDate('created_at', '>=', $request->date_from);
         }
@@ -84,13 +84,13 @@ class SettingsController extends Controller
             });
         }
         if (is_numeric($request->input('min_clicks'))) {
-            $query->having('clicks_count', '>=', $request->input('min_clicks'));
+            $query->where('clicks', '>=', $request->input('min_clicks'));
         }
         $sortBy = $request->input('sort_by', 'created_at');
         if ($sortBy === 'most_clicked') {
-            $query->orderByDesc('clicks_count');
+            $query->orderByDesc('clicks');
         } elseif ($sortBy === 'least_clicked') {
-            $query->orderBy('clicks_count');
+            $query->orderBy('clicks');
         } elseif ($sortBy === 'newest') {
             $query->orderByDesc('created_at');
         } elseif ($sortBy === 'oldest') {
@@ -104,7 +104,9 @@ class SettingsController extends Controller
             'Content-Type' => 'text/csv',
             'Content-Disposition' => "attachment; filename=\"$filename\"",
         ];
-        $callback = function () use ($links) {
+        // Total and last click are kept with the link. Visitors are counted from the click log, which clicks:purge empties.
+        $days = (int) config('shortener.analytics_days');
+        $callback = function () use ($links, $days) {
             $file = fopen('php://output', 'w');
             fputcsv($file, [
                 'Short Link',
@@ -115,18 +117,15 @@ class SettingsController extends Controller
                 'Password Protected',
                 'Status',
                 'Total Clicks',
-                'Unique Visitors',
+                "Unique Visitors (Last {$days} Days)",
                 'Created At',
                 'Expires At',
                 'Last Clicked',
             ]);
             foreach ($links as $link) {
                 $uniqueVisitors = $link->clicks()
-                    ->distinct('ip_address')
-                    ->count('ip_address');
-                $lastClicked = $link->clicks()
-                    ->latest('clicked_at')
-                    ->first();
+                    ->distinct('visitor_hash')
+                    ->count('visitor_hash');
                 fputcsv($file, csv_safe([
                     $link->short_url,
                     $link->target_url,
@@ -135,11 +134,11 @@ class SettingsController extends Controller
                     $link->tags->pluck('name')->join(', '),
                     $link->requiresPassword() ? 'Yes' : 'No',
                     ucfirst($link->status),
-                    $link->clicks_count,
+                    (int) $link->clicks,
                     $uniqueVisitors,
                     $link->created_at->format('Y-m-d H:i:s'),
                     $link->expires_at ? $link->expires_at->format('Y-m-d H:i:s') : 'Never',
-                    $lastClicked ? $lastClicked->clicked_at->format('Y-m-d H:i:s') : 'Never',
+                    $link->last_clicked_at?->format('Y-m-d H:i:s') ?? 'Never',
                 ]));
             }
             fclose($file);
