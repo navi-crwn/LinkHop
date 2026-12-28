@@ -71,8 +71,8 @@ test('a period longer than three days draws one point per day', function () {
     $user = periodClicks();
 
     $timeline = $this->actingAs($user)->get('/analytics?range=30d')->assertOk()->viewData('timeline');
-    expect($timeline)->toHaveCount(4);
-    expect($timeline->keys()->first())->not->toContain(':');
+    expect($timeline)->toHaveCount(31)->and($timeline->sum('total'))->toBe(4);
+    expect($timeline[0]['label'])->not->toContain(':');
 });
 
 test('a custom range starts no earlier than the log', function () {

@@ -573,8 +573,9 @@ class HopContentController extends Controller
         $topCountries = LinkClick::query()
             ->where('clicked_at', '>=', $thirtyDaysAgo)
             ->whereNotNull('country')
-            ->selectRaw('country, country_name, COUNT(*) as clicks')
-            ->groupBy('country', 'country_name')
+            // A country has one row, also when two address databases write its name differently.
+            ->selectRaw('country, MAX(country_name) as country_name, COUNT(*) as clicks')
+            ->groupBy('country')
             ->orderByDesc('clicks')
             ->limit(10)
             ->get();

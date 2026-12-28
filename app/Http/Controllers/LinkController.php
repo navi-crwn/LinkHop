@@ -11,7 +11,6 @@ use App\Models\RetiredSlug;
 use App\Services\LinkService;
 use App\Services\PinnedFetch;
 use App\Services\QuotaService;
-use App\Services\UserAgentService;
 use App\Support\ClickInsights;
 use App\Support\DashboardStats;
 use App\Support\DeepLinks;
@@ -436,14 +435,16 @@ class LinkController extends Controller
         $this->authorizeLink($link);
         $days = config('shortener.analytics_days', 30);
         $startDate = Carbon::now()->subDays($days);
-        $dailyClicks = LinkClick::query()
+        $counts = LinkClick::query()
             ->where('link_id', $link->id)
             ->where('clicked_at', '>=', $startDate)
             ->selectRaw('DATE(clicked_at) as day, COUNT(*) as total')
             ->groupBy('day')
-            ->orderBy('day')
-            ->pluck('total', 'day')
-            ->toArray();
+            ->pluck('total', 'day');
+        $dailyClicks = [];
+        for ($day = $startDate->copy()->startOfDay(); $day->isPast(); $day->addDay()) {
+            $dailyClicks[local_date($day)] = (int) ($counts[$day->toDateString()] ?? 0);
+        }
         $clicksQuery = LinkClick::where('link_id', $link->id)->where('clicked_at', '>=', $startDate);
         $countries = $clicksQuery->clone()
             ->whereNotNull('country')
@@ -452,53 +453,7 @@ class LinkController extends Controller
             ->orderByDesc('total')
             ->limit(10)
             ->get();
-        $cities = $clicksQuery->clone()
-            ->whereNotNull('city')
-            ->selectRaw('city, country, COUNT(*) as total')
-            ->groupBy('city', 'country')
-            ->orderByDesc('total')
-            ->limit(10)
-            ->get();
-        $isps = $clicksQuery->clone()
-            ->whereNotNull('isp')
-            ->selectRaw('isp, COUNT(*) as total')
-            ->groupBy('isp')
-            ->orderByDesc('total')
-            ->limit(8)
-            ->get();
-        $proxyCount = $clicksQuery->clone()->where('is_proxy', true)->count();
-        $totalClicks = $clicksQuery->clone()->count();
-        $proxyPercentage = $totalClicks > 0 ? round(($proxyCount / $totalClicks) * 100, 1) : 0;
-        $devices = $clicksQuery->clone()
-            ->selectRaw('CASE WHEN user_agent LIKE "%Mobile%" THEN "Mobile" ELSE "Desktop" END as device, COUNT(*) as total')
-            ->groupBy('device')
-            ->pluck('total', 'device')
-            ->toArray();
-        $userAgentService = app(UserAgentService::class);
-        $clicksForAgents = $clicksQuery->clone()->whereNotNull('user_agent')->take(500)->get();
-        $browserStats = [];
-        $osStats = [];
-        foreach ($clicksForAgents as $click) {
-            $parsed = $userAgentService->parse($click->user_agent);
-            if (! empty($parsed['browser'])) {
-                $browser = $parsed['browser'];
-                $browserStats[$browser] = ($browserStats[$browser] ?? 0) + 1;
-            }
-            if (! empty($parsed['os'])) {
-                $os = $parsed['os'];
-                $osStats[$os] = ($osStats[$os] ?? 0) + 1;
-            }
-        }
-        arsort($browserStats);
-        arsort($osStats);
-        $browserStats = array_slice($browserStats, 0, 6, true);
-        $osStats = array_slice($osStats, 0, 6, true);
-        $referers = $clicksQuery->clone()
-            ->selectRaw('COALESCE(referer, "(direct)") as referer, COUNT(*) as total')
-            ->groupBy('referer')
-            ->orderByDesc('total')
-            ->limit(8)
-            ->pluck('total', 'referer');
+        $insights = ClickInsights::summarize($clicksQuery);
 
         return view('link-show', [
             'link' => $link->load('tags', 'folder'),
@@ -510,16 +465,9 @@ class LinkController extends Controller
                 ->get(),
             'comments' => $link->comments()->latest()->with('user')->get(),
             'countries' => $countries,
-            'cities' => $cities,
-            'isps' => $isps,
-            'proxyCount' => $proxyCount,
-            'proxyPercentage' => $proxyPercentage,
-            'devices' => $devices,
-            'browserStats' => $browserStats,
-            'osStats' => $osStats,
-            'referers' => $referers,
-            'totalClicks' => $totalClicks,
-            'insights' => ClickInsights::summarize($clicksQuery->clone()),
+            'devices' => array_filter(['Mobile' => $insights['mobile'], 'Desktop' => $insights['total'] - $insights['mobile']]),
+            'totalClicks' => $insights['total'],
+            'insights' => $insights,
         ]);
     }
 
