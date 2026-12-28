@@ -249,6 +249,7 @@ curl -X POST https://link.hel.ink/api/shorten \
 | --- | --- | --- |
 | `url` | required | The destination, with a full host name such as `example.com` (`https://` is added when the scheme is missing). Refused when the safety check flags it. |
 | `alias` | optional | The slug, 3–48 characters of `A-Z a-z 0-9 -` (the rule of the link form); reserved words and taken slugs are refused. Random when omitted. Links made before this rule may hold `_` and keep working. |
+| `title` | optional | Up to 255 characters, as on the link form. Shown in the preview when the link is shared; `search` finds the link by it. |
 | `folder` | optional | Folder name on the account; created when it does not exist. |
 | `expires_at` | optional | ISO date-time in the future. |
 | `password` | optional | 6–50 characters, as on the link form; visitors must type it. |
@@ -257,7 +258,7 @@ curl -X POST https://link.hel.ink/api/shorten \
 HTTP 201
 {"success": true, "message": "Link created successfully",
  "data": {"url": "https://hel.ink/l/my-link", "slug": "my-link", "target_url": "https://example.com",
-          "status": "active", "created_at": "2026-10-28T10:00:00+00:00", "expires_at": null}}
+          "title": null, "status": "active", "created_at": "2026-10-28T10:00:00+00:00", "expires_at": null}}
 ```
 
 Errors keep one shape, `{"success": false, "error": "…", "message": "…"}`: `401` unknown or expired token, `403` missing scope, suspended or unverified account, `422` validation (`messages` lists the fields), `429` daily quota or rate limit (a rate limit also sends `Retry-After` and `retry_after`, in seconds).

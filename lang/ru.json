@@ -1743,5 +1743,6 @@
     "password removed": "удалён пароль",
     "password changed": "изменён пароль",
     "QR colours": "цвета QR-кода",
-    "a HOP app": "приложение HOP"
+    "a HOP app": "приложение HOP",
+    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "До :max символов. Виден в предпросмотре, когда ссылкой делятся, и по нему можно искать свои ссылки."
 }

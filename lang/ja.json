@@ -1743,5 +1743,6 @@
     "password removed": "パスワードを削除",
     "password changed": "パスワードを変更",
     "QR colours": "QR の色",
-    "a HOP app": "HOP アプリ"
+    "a HOP app": "HOP アプリ",
+    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "最大 :max 文字。リンクを共有したときのプレビューに表示され、リンクの検索にも使えます。"
 }

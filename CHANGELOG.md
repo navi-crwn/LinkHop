@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **API limits.** The limit now belongs to your account and is higher: 60 requests a minute and 600 an hour, of which 30 a minute and 300 an hour may create or delete links. All your tokens share it. Before, each token had 100 requests an hour, and a script found out only when it was refused.
 - **API answers.** Every answer to a valid token says how much is left (RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset). A refusal for too many requests says how many seconds to wait. When a field is wrong, the first reason is now also in message, so BioHop and ShareX can show it.
+- **API, title.** POST /api/shorten takes a title and stores it like the link form does. It used to be ignored, so short links made from BioHop had no title.
 - **ShareX.** The config you download now shows the reason when a link could not be made. Download it again to get this.
 - **Deleted and renamed links.** For 90 days nobody else can take the name of a link you deleted or renamed, so visitors with the old address are not sent somewhere else. You can use the name again at once. The names of a deleted account are held too, without keeping whose they were.
 - **Automatic suspension.** When the abuse scan suspends an account, it now asks HOP ID to do it, so the other HOP apps know and API tokens stop as well. If HOP ID cannot be reached, the account is suspended here first and HOP ID is asked again later. Accounts with a role, such as moderators, are never suspended automatically.

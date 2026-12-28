@@ -1743,5 +1743,6 @@
     "password removed": "password removed",
     "password changed": "password changed",
     "QR colours": "QR colours",
-    "a HOP app": "a HOP app"
+    "a HOP app": "a HOP app",
+    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it."
 }

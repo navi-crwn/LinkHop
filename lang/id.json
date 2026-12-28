@@ -1743,5 +1743,6 @@
     "password removed": "kata sandi dihapus",
     "password changed": "kata sandi diganti",
     "QR colours": "warna QR",
-    "a HOP app": "aplikasi HOP"
+    "a HOP app": "aplikasi HOP",
+    "Up to :max characters. Shown in the preview when the link is shared, and you can search your links by it.": "Maksimal :max karakter. Tampil di pratinjau saat tautan dibagikan, dan bisa dipakai untuk mencari tautanmu."
 }
