@@ -1742,5 +1742,6 @@
     "password set": "已设置密码",
     "password removed": "已移除密码",
     "password changed": "已更改密码",
-    "QR colours": "二维码颜色"
+    "QR colours": "二维码颜色",
+    "a HOP app": "HOP 应用"
 }

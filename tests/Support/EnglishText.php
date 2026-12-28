@@ -15,7 +15,7 @@ final class EnglishText
     private const SPOKEN = 'placeholder|title|subtitle|aria-label|aria-description|aria-roledescription|alt|label|heading|text|message|description|summary|empty|hint|note|lead|page-title|data-confirm|data-confirm-message|data-prompt-password|data-prompt-label|data-copied-text|data-title|data-label|data-text|data-message|content';
 
     /** Names and technical words that are the same in every language. */
-    private const NAMES = 'LinkHop|HEL\.ink|HOP ID|HOP|BioHop|PixelHop|PayHop|Imperium|GitHub|Google Play|Google Ads|Google Safe Browsing|Google|App Store|Play Store|Microsoft Store|Mac App Store|Microsoft|WhatsApp Business|WhatsApp|Telegram|Instagram|TikTok|YouTube|Spotify|Twitter|Facebook|LinkedIn|Discord|Slack|Shopee|Tokopedia|Zoom|ShareX|Flameshot|Greenshot|Alfred|Cloudflare Turnstile|Cloudflare|Turnstile|Android|iPhone|iPad|iOS|macOS|Windows|Linux|ChromeOS|Chrome|Safari|Firefox|Edge|Opera|Samsung Internet|cURL|Python|Node\.js|JavaScript|Webhooks?|Wi-Fi|WPA2?|WPA3|WEP|vCard|OpenGraph|Open Graph|UTM|URLs?|UTC|QR|API|CSV|PNG|SVG|PDF|JPG|JPEG|WEBP|WebP|JSON|HTTPS?|HTML|IPv[46]|IP|IDN|ID|A\/B|MIT License|MIT|PHP|Laravel|bash|px|Esc|Ctrl K|Ctrl|Enter|Slug|Status|Tag|Link in Bio';
+    private const NAMES = 'LinkHop|HEL\.ink|HOP ID|HOP|BioHop|PixelHop|NoteHop|FileHop|PayHop|Imperium|GitHub|Google Play|Google Ads|Google Safe Browsing|Google|App Store|Play Store|Microsoft Store|Mac App Store|Microsoft|WhatsApp Business|WhatsApp|Telegram|Instagram|TikTok|YouTube|Spotify|Twitter|Facebook|LinkedIn|Discord|Slack|Shopee|Tokopedia|Zoom|ShareX|Flameshot|Greenshot|Alfred|Cloudflare Turnstile|Cloudflare|Turnstile|Android|iPhone|iPad|iOS|macOS|Windows|Linux|ChromeOS|Chrome|Mobile Safari|Safari|Firefox|Edge|Opera|Samsung Internet|cURL|Python|Node\.js|JavaScript|Webhooks?|Wi-Fi|WPA2?|WPA3|WEP|vCard|OpenGraph|Open Graph|UTM|URLs?|UTC|QR|API|CSV|PNG|SVG|PDF|JPG|JPEG|WEBP|WebP|JSON|HTTPS?|HTML|IPv[46]|IP|IDN|ID|A\/B|MIT License|MIT|PHP|Laravel|bash|px|Esc|Ctrl K|Ctrl|Enter|Slug|Status|Tag|Link in Bio';
 
     /** @return list<string> "line: text" for every piece of English in a Blade view */
     public static function inBlade(string $source): array
@@ -117,7 +117,7 @@ final class EnglishText
     }
 
     /** Whether somebody would read this as English. In code, only strings that look like a sentence or a label count. */
-    private static function isEnglish(string $text, bool $inCode = false): bool
+    public static function isEnglish(string $text, bool $inCode = false): bool
     {
         if ($inCode && isset(self::$translated[$text])) {
             return false;

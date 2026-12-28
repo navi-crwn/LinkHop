@@ -6,7 +6,7 @@ test('homepage follows the family theme cookie, the old saved theme or the syste
         ->assertSee('hop_theme=', false)
         ->assertSee('data-old-key="helink-theme"', false)
         ->assertSee('localStorage.getItem(oldKey)', false)
-        ->assertSee('aria-label="Toggle theme"', false)
+        ->assertSee('aria-label="Switch light or dark theme"', false)
         ->assertDontSee('<html lang="en" class="h-full dark">', false)
         ->assertSee('id="target_url"', false);
 });

@@ -1742,5 +1742,6 @@
     "password set": "установлен пароль",
     "password removed": "удалён пароль",
     "password changed": "изменён пароль",
-    "QR colours": "цвета QR-кода"
+    "QR colours": "цвета QR-кода",
+    "a HOP app": "приложение HOP"
 }
