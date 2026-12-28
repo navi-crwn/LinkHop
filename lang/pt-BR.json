@@ -1825,5 +1825,6 @@
     "One link with all its settings and <code>clicks</code>, the total since it was made.": "Um link com todas as configurações e <code>clicks</code>, o total desde a criação.",
     "Deletes the link and its QR code. The name is held for you for :days days.": "Exclui o link e seu QR code. O nome fica reservado para você por :days dias.",
     "A slug that is not on your account answers 404.": "Um slug que não está na sua conta responde 404.",
-    "Email is not set up on this server, so LinkHop cannot send the email about a destination that stopped answering.": "O e-mail não está configurado neste servidor, então o LinkHop não consegue avisar sobre um destino que parou de responder."
+    "Email is not set up on this server, so LinkHop cannot send the email about a destination that stopped answering.": "O e-mail não está configurado neste servidor, então o LinkHop não consegue avisar sobre um destino que parou de responder.",
+    "Times are UTC unless they name a time zone, like 2027-03-31T23:59+07:00.": "Os horários são em UTC, a menos que indiquem um fuso horário, como 2027-03-31T23:59+07:00."
 }

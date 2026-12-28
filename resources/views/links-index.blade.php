@@ -109,10 +109,10 @@
                                     <span class="chip-gray">{{ ucfirst($link->status) }}</span>
                                 @endif
                                 @if ($link->expires_at && ! $link->isExpired())
-                                    <span class="chip-gray whitespace-nowrap" title="{{ $link->expires_at }}">{{ __('Ends in :when', ['when' => $link->expires_at->diffForHumans(null, \Carbon\CarbonInterface::DIFF_ABSOLUTE, true)]) }}</span>
+                                    <span class="chip-gray whitespace-nowrap" title="{{ $link->expires_at }} UTC">{{ __('Ends in :when', ['when' => $link->expires_at->diffForHumans(null, \Carbon\CarbonInterface::DIFF_ABSOLUTE, true)]) }}</span>
                                 @endif
                                 @if ($link->isNotStarted())
-                                    <span class="chip-gray whitespace-nowrap" title="{{ $link->starts_at }}">{{ __('Starts in :when', ['when' => $link->starts_at->diffForHumans(null, \Carbon\CarbonInterface::DIFF_ABSOLUTE, true)]) }}</span>
+                                    <span class="chip-gray whitespace-nowrap" title="{{ $link->starts_at }} UTC">{{ __('Starts in :when', ['when' => $link->starts_at->diffForHumans(null, \Carbon\CarbonInterface::DIFF_ABSOLUTE, true)]) }}</span>
                                 @endif
                                 @if ($link->isLimitReached())
                                     <span class="chip-red whitespace-nowrap">{{ __('Limit reached') }}</span>

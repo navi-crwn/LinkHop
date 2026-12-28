@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\PatternFiles;
 use DeviceDetector\DeviceDetector;
 use Hop\Bio\Contracts\UserAgentParser;
 
@@ -89,6 +90,7 @@ class UserAgentService implements UserAgentParser
         $bot = $this->botName($userAgent);
         if ($bot === null) {
             $dd = new DeviceDetector($userAgent);
+            $dd->setCache(new PatternFiles);
             $dd->parse();
             if ($dd->isBot()) {
                 $bot = $dd->getBot()['name'] ?? 'Bot';

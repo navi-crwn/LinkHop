@@ -1825,5 +1825,6 @@
     "One link with all its settings and <code>clicks</code>, the total since it was made.": "One link with all its settings and <code>clicks</code>, the total since it was made.",
     "Deletes the link and its QR code. The name is held for you for :days days.": "Deletes the link and its QR code. The name is held for you for :days days.",
     "A slug that is not on your account answers 404.": "A slug that is not on your account answers 404.",
-    "Email is not set up on this server, so LinkHop cannot send the email about a destination that stopped answering.": "Email is not set up on this server, so LinkHop cannot send the email about a destination that stopped answering."
+    "Email is not set up on this server, so LinkHop cannot send the email about a destination that stopped answering.": "Email is not set up on this server, so LinkHop cannot send the email about a destination that stopped answering.",
+    "Times are UTC unless they name a time zone, like 2027-03-31T23:59+07:00.": "Times are UTC unless they name a time zone, like 2027-03-31T23:59+07:00."
 }

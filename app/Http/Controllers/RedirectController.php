@@ -31,15 +31,8 @@ class RedirectController extends Controller
 
     public function __invoke(Request $request, string $slug)
     {
-        $link = Cache::get($this->links->cacheKey($slug));
-        // The copy is kept under the name in small letters. A database that tells "AbC" from "abc" may hold both.
-        if (! $link || $link->slug !== $slug) {
-            $link = Link::with(['user'])->where('slug', $slug)->first();
-            // A row saved before encrypted note links were refused still redirects, but no copy of its key is made.
-            if (! $link || ! app(EncryptedNoteLink::class)->holdsKey($link->getAttributes())) {
-                Cache::put($this->links->cacheKey($slug), $link, 300);
-            }
-        }
+        // No link has a longer name than its column holds, and a key made from one does not fit the cache table.
+        $link = strlen($slug) > Link::SLUG_LENGTH ? null : $this->find($slug);
         if ($link?->isGuestExpired() || (! $link && RetiredSlug::wasGuestLink($slug))) {
             return response()->view('errors.link-missing', ['slug' => $slug, 'expired' => true], 410);
         }
@@ -123,8 +116,11 @@ class RedirectController extends Controller
         if ($request->isMethod('post')) {
             return $this->continueTo($request, $link);
         }
+        // HEAD only asks where the link goes (chat apps, monitors): the same answer, but no visit. It takes no click from a
+        // limit, no turn from a WhatsApp number and is not in the statistics.
+        $isVisit = ! $request->isMethod('head');
         $counted = false;
-        if ($link->max_clicks !== null && ! app(UserAgentService::class)->parse($request->userAgent())['bot']) {
+        if ($isVisit && $link->max_clicks !== null && ! app(UserAgentService::class)->parse($request->userAgent())['bot']) {
             // Take the click before sending the visitor on: when the last one is gone, the next visitor is turned away,
             // however many arrive at once. The log job then records the visit without counting it a second time.
             if (! Link::whereKey($link->id)->whereColumn('clicks', '<', 'max_clicks')->increment('clicks')) {
@@ -137,12 +133,14 @@ class RedirectController extends Controller
         // A WhatsApp rotator hands the visit to one of its numbers (a plain link never reaches this: no query, no parse).
         if ($link->wa_mode !== null && WhatsAppRotator::active($link)) {
             $bot = app(UserAgentService::class)->parse($request->userAgent())['bot'];
-            $pick = WhatsAppRotator::pick($link, ! $bot);
+            $pick = WhatsAppRotator::pick($link, $isVisit && ! $bot);
             $route = ['url' => $pick['url'], 'variant' => $pick['id']];
         } else {
             $route = LinkRouting::resolve($link, $request);
         }
-        $this->logClick($request, $link, $counted, $route['variant']);
+        if ($isVisit) {
+            $this->logClick($request, $link, $counted, $route['variant']);
+        }
         if ($link->enable_preview && $request->query('skip_preview') !== '1') {
             return response()->view('preview', ['targetUrl' => $route['url']]);
         }
@@ -191,8 +189,25 @@ class RedirectController extends Controller
             $counted,
             $variant,
             ClickSource::fromRequest($request),
-            VisitorCountry::header($request)
+            VisitorCountry::header($request),
+            now()->timestamp
         );
+    }
+
+    /** The link with this name, from the cache for five minutes at most. */
+    private function find(string $slug): ?Link
+    {
+        $link = Cache::get($this->links->cacheKey($slug));
+        // The copy is kept under the name in small letters. A database that tells "AbC" from "abc" may hold both.
+        if (! $link || $link->slug !== $slug) {
+            $link = Link::with(['user'])->where('slug', $slug)->first();
+            // A row saved before encrypted note links were refused still redirects, but no copy of its key is made.
+            if ($link && ! app(EncryptedNoteLink::class)->holdsKey($link->getAttributes())) {
+                Cache::put($this->links->cacheKey($slug), $link, 300);
+            }
+        }
+
+        return $link;
     }
 
     /**

@@ -124,7 +124,7 @@
                     <div><dt class="font-mono text-ink">slug</dt><dd class="text-muted">{{ __('Optional. Letters, numbers and hyphens, 3 to 48. Empty makes a random one.') }}</dd></div>
                     <div><dt class="font-mono text-ink">tags</dt><dd class="text-muted">{{ __('Optional. Separate several with ; or , or |. New tags are created.') }}</dd></div>
                     <div><dt class="font-mono text-ink">folder</dt><dd class="text-muted">{{ __('Optional. A new folder is created if needed; empty uses your default folder.') }}</dd></div>
-                    <div><dt class="font-mono text-ink">expires_at</dt><dd class="text-muted">{{ __('Optional. A date in the future, like 2027-03-31 23:59.') }}</dd></div>
+                    <div><dt class="font-mono text-ink">expires_at</dt><dd class="text-muted">{{ __('Optional. A date in the future, like 2027-03-31 23:59.') }} {{ __('Times are UTC unless they name a time zone, like 2027-03-31T23:59+07:00.') }}</dd></div>
                     <div><dt class="font-mono text-ink">max_clicks</dt><dd class="text-muted">{{ __('Optional. The link stops after this many clicks.') }}</dd></div>
                 </dl>
             </section>
