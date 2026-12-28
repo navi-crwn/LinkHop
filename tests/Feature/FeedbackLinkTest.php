@@ -4,6 +4,7 @@ use App\Models\Link;
 use App\Models\User;
 use App\Support\Feedback;
 use Hop\Ui\Locales;
+use Illuminate\Support\Once;
 
 /*
 | The Feedback link only opens the HOP ID form in a new tab: {hub}/feedback?app=linkhop&from=<screen>&v=<version>.
@@ -126,4 +127,14 @@ test('a hub address that is not http(s) gives no link at all', function () {
         config(['hop.hub_url' => $bad]);
         expect(Feedback::url())->toBe('', $bad);
     }
+});
+
+test('the version follows the changelog in use and is not remembered from an earlier one', function () {
+    $committed = json_decode(file_get_contents(resource_path('changelog.json')), true)['sources']['LinkHop'];
+    expect(Feedback::version())->toBe($committed);
+    // What another test does with /changelog must not decide the version for the rest of the process.
+    $this->useOwnStorage();
+    file_put_contents(storage_path('app/changelog.json'), json_encode(['schema' => 1, 'sources' => ['LinkHop' => 'abc'], 'entries' => []]));
+    Once::flush(); // the framework does this between requests and tests
+    expect(Feedback::version())->toBe('abc');
 });

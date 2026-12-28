@@ -203,6 +203,7 @@ test('an expired link can still be edited', function () {
 });
 
 test('urls listed in the local threat feeds are rejected and scanned', function () {
+    $this->useOwnStorage();
     $dir = storage_path('app/threat-feeds');
     File::ensureDirectoryExists($dir);
     file_put_contents("{$dir}/phishing.txt", "phish.example/login\nother.example/x");
@@ -212,9 +213,6 @@ test('urls listed in the local threat feeds are rejected and scanned', function 
     $this->actingAs($user)->postJson('/api/bio/shorten', ['url' => 'https://www.phish.example/login/'])->assertUnprocessable();
     // Same host, different URL: shared platforms are not blocked wholesale.
     $this->actingAs($user)->postJson('/api/bio/shorten', ['url' => 'https://phish.example/about'])->assertCreated();
-
-    unlink("{$dir}/phishing.txt");
-    unlink("{$dir}/malware.txt");
 });
 
 test('vcard values stay data, not script', function () {
