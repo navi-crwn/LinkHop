@@ -34,15 +34,25 @@ class SuspendAtHub implements ShouldQueue
     public function handle(HubAccounts $hub): void
     {
         $user = User::find($this->userId);
-        if (! $user || ! $user->isSuspended()) {
+        if (! $user || ! $this->stillWanted($user)) {
             return;
         }
-        $answer = $hub->suspend($user, $this->reason);
+        $answer = $this->ask($hub, $user);
         if ($answer === HubAccounts::UNAVAILABLE) {
-            throw new RuntimeException("The hub could not be asked to suspend account {$this->userId}; trying again later.");
+            throw new RuntimeException("The hub could not be asked about account {$this->userId} (".class_basename($this).'); trying again later.');
         }
         if ($answer !== HubAccounts::DONE) {
-            Log::warning('the hub refused to suspend an account that is suspended here', ['user_id' => $this->userId, 'answer' => $answer]);
+            Log::warning('the hub refused what was decided about an account here', ['user_id' => $this->userId, 'job' => class_basename($this), 'answer' => $answer]);
         }
+    }
+
+    protected function stillWanted(User $user): bool
+    {
+        return $user->isSuspended();
+    }
+
+    protected function ask(HubAccounts $hub, User $user): string
+    {
+        return $hub->suspend($user, $this->reason);
     }
 }

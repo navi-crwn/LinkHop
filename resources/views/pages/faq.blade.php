@@ -10,7 +10,7 @@
         <p>{{ __('LinkHop no longer sends the IP address of visitors to outside lookup services. It goes by the name of the network, which finds hosting companies and VPN brands but not a home connection used as a proxy. Your click totals do not change.') }}</p>
     @endif
     <h2>{{ __('What happens to the name of a link I delete?') }}</h2>
-    <p>{{ __('It is held for you for :days days, also when you rename a link. Nobody else can take it, and you can use it again at once. Only the name of a link that moderation switched off is closed to you too.', ['days' => config('shortener.retired_slug_days')]) }}</p>
+    <p>{{ __('It is held for you for :days days, also when you rename a link. Nobody else can take it, and you can use it again at once. Only the name of a link that moderation switched off or deleted is closed to you too.', ['days' => config('shortener.retired_slug_days')]) }}</p>
     <h2>{{ __('Are there limits?') }}</h2>
     <p>{{ __('An account can make :day links a day and have :active links switched on, with up to :folders folders, :tags tags and :notes notes on a link. The limits of the API are in the API docs.', ['day' => config('limits.user.max_links_per_day'), 'active' => config('limits.user.max_active_links'), 'folders' => config('limits.user.max_folders'), 'tags' => config('limits.user.max_tags'), 'notes' => config('limits.user.max_comments')]) }}</p>
     <h2>{{ __('Where is my bio page?') }}</h2>

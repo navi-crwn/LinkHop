@@ -27,8 +27,8 @@ class PruneGuestLinks extends Command
                 if ($link->qr_code_path) {
                     Storage::disk('public')->delete($link->qr_code_path);
                 }
-                RetiredSlug::retire($link->slug);
                 $link->delete();
+                RetiredSlug::retire($link->slug);
             }
         });
         if (! $this->option('dry-run')) {

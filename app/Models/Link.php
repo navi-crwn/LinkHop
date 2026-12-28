@@ -249,8 +249,10 @@ class Link extends Model
                 app(QuotaService::class)->countCreated((int) $link->user_id);
             }
         });
-        // However a link goes (its owner, an admin, the API, the purge), its QR picture goes with it.
+        // However a link goes (its owner, an admin, the API, Imperium, the purge), its QR picture goes with it, and nobody
+        // else gets its name for a while. The places where the owner gives it up keep it for them after this.
         static::deleted(function (Link $link) {
+            RetiredSlug::hold($link->slug, null);
             if ($link->qr_code_path) {
                 Storage::disk('public')->delete($link->qr_code_path);
             }

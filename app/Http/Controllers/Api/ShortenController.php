@@ -97,8 +97,10 @@ class ShortenController extends Controller
         $link->comments()->delete();
         $moderated = LinkModeration::stands($link);
         $link->delete();
-        // Held for its owner; the name of a link under moderation for everybody, or it would be a way around the decision.
-        RetiredSlug::hold($link->slug, $moderated ? null : (int) $link->user_id);
+        // Held for its owner; the name of a link under moderation stays closed to them too, or it would be a way around the decision.
+        if (! $moderated) {
+            RetiredSlug::hold($link->slug, (int) $link->user_id);
+        }
         $this->links->forgetCache($link);
         ActivityLog::log('deleted', 'Link', $link->id, "Deleted link via API: {$link->slug}");
 

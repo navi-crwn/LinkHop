@@ -113,7 +113,8 @@ describe('the abuse scan and the hub', function () {
         }, '*' => Http::response([], 500)]);
 
         $this->artisan('abuse:scan', ['--full' => true])->assertSuccessful();
-        expect($user->fresh()->isSuspended())->toBeTrue()->and(Link::where('user_id', $user->id)->where('status', 'active')->count())->toBe(0);
+        expect($user->fresh()->isSuspended())->toBeTrue();
+        $this->get('/l/other-'.$user->id)->assertNotFound();
         Http::assertSentCount(1);
         Queue::assertNothingPushed();
     });

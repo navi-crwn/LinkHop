@@ -98,6 +98,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Deleted links.** The stored QR picture goes with the link in every case, also when the clean-up job deletes it or the link gets a new name.
 - **Old bio code on your own server.** Only for a server that still has it switched on; bio pages are made in BioHop. Deleting an account or a page no longer removes a picture that another account's page still uses.
 - **Signing out.** When you change your password or e-mail address, the window you do it in stays signed in on a server where LinkHop and the hub share a database. A sign-out that reaches LinkHop late no longer ends a sign-in you made after it.
+- **Imperium, restoring an account.** Restoring an account that the abuse scan had suspended now works in every HOP app. It only worked in the apps that share a database with the hub. The links of the account open again with it, except the ones that were switched off themselves.
+- **Links removed by an admin.** The name of a link that an admin or the abuse scan deletes stays closed for 90 days, like every other name. It was free at once, so somebody else could take it and catch the visitors of the old link.
 
 ## [2.7.0] - 2026-12-27 - Tidy many links at once, and a shorter edit page
 
