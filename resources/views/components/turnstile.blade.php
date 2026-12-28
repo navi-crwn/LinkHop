@@ -2,7 +2,7 @@
      size: normal (300x65), flexible (full width, min 300) or compact. --}}
 @props(['size' => 'normal'])
 @if (\App\Services\TurnstileService::missing())
-    <p {{ $attributes->merge(['class' => 'text-sm text-rose-700 dark:text-rose-200']) }} role="alert">{{ \App\Services\TurnstileService::message() }}</p>
+    <p class="text-sm wrap-break-word text-rose-700 dark:text-rose-200" role="alert">{{ \App\Services\TurnstileService::message() }}</p>
 @elseif (\App\Services\TurnstileService::siteKey())
     @once
         <script nonce="{{ Vite::cspNonce() }}" id="turnstile-script" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>

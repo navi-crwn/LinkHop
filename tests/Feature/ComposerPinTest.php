@@ -10,7 +10,7 @@ it('pins hop/ui and hop/auth to tagged releases', function () {
     $lock = json_decode((string) file_get_contents(base_path('composer.lock')), true);
     $locked = fn (string $name) => collect($lock['packages'])->firstWhere('name', $name);
 
-    expect($json['require']['hop/ui'])->toBe('^0.5.0')
+    expect($json['require']['hop/ui'])->toBe('^0.5.2')
         ->and($json['require']['hop/auth'])->toBe('^0.3.0')
         ->and($locked('hop/ui')['version'])->toMatch('/^v0\.5\.\d+$/')
         ->and($locked('hop/auth')['version'])->toMatch('/^v0\.3\.\d+$/')

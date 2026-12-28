@@ -441,7 +441,6 @@ input[type='checkbox'] { border-radius: var(--hop-ctl-radius-sm); }
 html .hop-switcher > summary { width: var(--hop-ctl-h); height: var(--hop-ctl-h); border-radius: var(--hop-ctl-radius); white-space: nowrap; }
 html .hop-switcher-panel > a, html .hop-account-panel form button { min-height: var(--hop-ctl-h); padding-block: 0; border-radius: var(--hop-ctl-radius); }
 html .hop-account-panel form button { height: var(--hop-ctl-h); }
-html:not(.dark) .hop-langmenu .hop-switcher-panel > a small { color: rgb(71 85 105); }
 /* The phone menu lies over the dimmed page: nearly solid, or its grey texts lose their contrast. */
 @media (max-width: 1023px) { aside > .glass { background-color: rgb(var(--glass) / 0.96); } }
 /* A pick-list trigger is a button dressed as a field: the same largest width as a select. */

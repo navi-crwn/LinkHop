@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b2d8b2400b51232fda4df61b1b8aa207",
+    "content-hash": "f2880a4378e599fbbcb076bcebfdbcb8",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1420,16 +1420,16 @@
         },
         {
             "name": "hop/ui",
-            "version": "v0.5.1",
+            "version": "v0.5.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/navi-crwn/hop-ui.git",
-                "reference": "d7b59892d5f8b88ac4830ffa85384f342c5e4196"
+                "reference": "93ef63d6fca13871714ac8005acc123854b3836b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/navi-crwn/hop-ui/zipball/d7b59892d5f8b88ac4830ffa85384f342c5e4196",
-                "reference": "d7b59892d5f8b88ac4830ffa85384f342c5e4196",
+                "url": "https://api.github.com/repos/navi-crwn/hop-ui/zipball/93ef63d6fca13871714ac8005acc123854b3836b",
+                "reference": "93ef63d6fca13871714ac8005acc123854b3836b",
                 "shasum": ""
             },
             "require": {
@@ -1454,10 +1454,10 @@
             ],
             "description": "HOP shared package: ui.",
             "support": {
-                "source": "https://github.com/navi-crwn/hop-ui/tree/v0.5.1",
+                "source": "https://github.com/navi-crwn/hop-ui/tree/v0.5.2",
                 "issues": "https://github.com/navi-crwn/hop-ui/issues"
             },
-            "time": "2026-12-26T23:38:41+00:00"
+            "time": "2026-12-28T16:19:04+00:00"
         },
         {
             "name": "jean85/pretty-package-versions",

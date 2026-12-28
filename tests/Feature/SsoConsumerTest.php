@@ -113,7 +113,10 @@ test('sign-out asks the hub to bring the person back to this app, not to the hub
 });
 
 test('the footer opens with the family row and has no language row', function () {
-    preg_match('~<footer.*</footer>~s', $this->get('/about')->assertOk()->getContent(), $m);
+    $page = $this->get('/about')->assertOk()->getContent();
+    preg_match('~<footer.*</footer>~s', $page, $m);
     expect($m[0])->toContain('<b>HEL.ink</b>')->toContain('Part of')->toContain('href="'.Apps::siteUrl().'"')
-        ->not->toContain('aria-label="Language"')->not->toContain('?lang=');
+        ->not->toContain('hop-langmenu')->not->toContain('?lang=');
+    // the page does have the language button, outside the footer, and its name holds the letters on it
+    expect($page)->toContain('hop-langmenu')->toContain('aria-label="Language: EN"');
 });
